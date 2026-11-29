@@ -4,7 +4,8 @@
 //   npm run store-videos -- [out-dir]
 //   (default out dir: ../../app-store-previews/reptiles, gitignored)
 //
-//   DEVICES=iphone-6.9,ipad,desktop   which to record (default all three)
+//   DEVICES=iphone-6.9,ipad,desktop   which to record (default all four:
+//                                     iphone-duo too)
 //   LEVEL=tile11                      the level (default Tile(1,1))
 //   FULL=1                            the whole board from empty, however long
 //                                     (default: the board's last part, the
@@ -31,8 +32,13 @@
 // The sizes are App Store Connect's app preview sizes, and 1080p:
 //
 //   iphone-6.9  6.9"/6.5" display  886 x 1920   (443 x 960 pt @2, portrait)
+//   iphone-duo  iPhone Duo         1920 x 886   (960 x 443 pt @2, landscape)
 //   ipad        13" display        1200 x 1600  (1032 x 1376 pt, portrait)
 //   desktop     posts (Reddit…)    1920 x 1080  (1280 x 720 @1.5, a mouse)
+//
+// The iPhone Duo's slot takes only those 19.5:9 sizes, which are no shape of
+// its own screens, so its preview is the other one: the game held sideways,
+// the tray down the right (the sideways phone's layout, under 501px tall).
 //
 // An app preview is 15 to 30 seconds, H.264 at up to 30 fps with a stereo AAC
 // track; these are all of that. Needs ffmpeg on the PATH (`brew install
@@ -66,12 +72,15 @@ interface Device {
   /** What BridgeViewController.swift tells the page it runs on. */
   native?: "phone" | "pad";
   /** The device's safe-area insets, in points (see make-store-screenshots.mts). */
-  safe: { top: number; bottom: number };
+  safe: { top: number; bottom: number; left?: number; right?: number };
 }
 
 // prettier-ignore
 const DEVICES: Device[] = [
   { key: "iphone-6.9", viewport: { width: 443, height: 960 }, scale: 2, out: { width: 886, height: 1920 }, touch: true, native: "phone", safe: { top: 62, bottom: 34 } },
+  // Held sideways: no status bar, the home indicator along the bottom, and no
+  // sensor housing to keep the sides clear of (an estimate, as its screenshot's).
+  { key: "iphone-duo", viewport: { width: 960, height: 443 }, scale: 2, out: { width: 1920, height: 886 }, touch: true, native: "phone", safe: { top: 0, bottom: 21 } },
   { key: "ipad", viewport: { width: 1032, height: 1376 }, scale: 1200 / 1032, out: { width: 1200, height: 1600 }, touch: true, native: "pad", safe: { top: 24, bottom: 20 } },
   { key: "desktop", viewport: { width: 1280, height: 720 }, scale: 1.5, out: { width: 1920, height: 1080 }, touch: false, safe: { top: 0, bottom: 0 } },
 ];
@@ -449,12 +458,11 @@ async function record(
   await context.addInitScript(pageSetup, { sound: opts.sound, cursor: !device.touch });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
-  if (device.safe.top || device.safe.bottom)
+  const { top, bottom, left = 0, right = 0 } = device.safe;
+  if (top || bottom || left || right)
     await cdp.send(
       "Emulation.setSafeAreaInsetsOverride" as never,
-      {
-        insets: { top: device.safe.top, bottom: device.safe.bottom, left: 0, right: 0 },
-      } as never,
+      { insets: { top, bottom, left, right } } as never,
     );
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
