@@ -128,23 +128,34 @@ Irregular tiles group, 3.6.3.6's page, and home. It serves the packaged build fr
 `window.__reptiles` seam lays part of a board (`lay(n)`) or all of it (`fill()`),
 in the light scheme, with Chromium emulating the device's safe-area insets so
 the header clears the Dynamic Island. `DEVICES=` and `SHOTS=` render a subset.
+The iPhone Duo's are of its inner display; its status bar inset, 24pt, is an
+estimate until one can be measured, as Hypersweeper's is.
+
+`DEVICES=header` renders the product page banner too: Tile(1,1)'s tiling
+alone, edge to edge, in the game's own colours and strokes, built in the page
+from the game's source (the Spectre's substitution four times over, a window
+of it that the whole banner lies on). It has no focal point, so it reads the
+same however the App Store crops it.
 
 | Folder | Slot | Pixels |
 |---|---|---|
 | `iphone-6.9` | iPhone 6.9" display | 1320 × 2868 |
 | `iphone-6.3` | iPhone 6.1" / 6.3" display | 1206 × 2622 |
+| `iphone-duo` | iPhone Duo (inner display) | 2007 × 2853 |
 | `ipad` | iPad 13" display | 2064 × 2752 |
+| `header` | iOS product page header (iPad and Mac size) | 3840 × 1646 |
 
 ### App previews and promo videos
 
 `npm run store-videos` in `apps/reptiles/` records Tile(1,1) (`?level=tile11`)
 being played to the finish — rotate presses, drags, the confetti and the win
 panel — into `app-store-previews/reptiles/<device>/tile11.mp4` (git-ignored),
-in about three minutes for all three:
+in about four minutes for all four:
 
 | Folder | For | Pixels |
 |---|---|---|
 | `iphone-6.9` | the iPhone 6.9" / 6.5" app preview | 886 × 1920 |
+| `iphone-duo` | the iPhone Duo app preview, landscape: the game held sideways | 1920 × 886 |
 | `ipad` | the iPad 13" app preview | 1200 × 1600 |
 | `desktop` | posts (Reddit and the like), with a drawn mouse pointer | 1920 × 1080 |
 
