@@ -269,29 +269,64 @@ test("the colour scheme: Auto follows the device, Light and Dark override it, an
   expect(errors).toEqual([]);
 });
 
-test("More games links to the shared site: under Tilings on a phone, in the sidebar on a desktop", async ({
+test("More games and the App Store badge: under Tilings on a phone, in the sidebar on a desktop", async ({
   page,
 }) => {
-  // The shared site's own address, as the shared Vite preset reads it.
-  const site = JSON.parse(
-    readFileSync(new URL("../../../../site/site.json", import.meta.url), "utf8"),
-  ).url as string;
+  // Both addresses as the shared Vite preset reads them: the shared site's
+  // own, and this game's App Store page (packaging.json `appStore`).
+  const read = (path: string) =>
+    JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as Record<string, unknown>;
+  const site = read("../../../../site/site.json")["url"] as string;
+  const store = read("../../packaging.json")["appStore"] as string;
   const games = page.locator('[data-action="more-games"]:visible');
+  const badge = page.locator('[data-action="app-store"]:visible');
+  const expectBadge = async () => {
+    await expect(badge).toHaveCount(1);
+    await expect(badge).toHaveAttribute("href", store);
+    await expect(badge).toHaveAttribute("target", "_blank");
+    // Apple's badge, from this origin, drawn at Apple's 40px minimum.
+    const img = badge.locator("img");
+    await expect(img).toHaveAttribute("alt", "Download on the App Store");
+    await expect
+      .poll(() =>
+        img.evaluate((el: HTMLImageElement) => ({
+          src: new URL(el.src).origin,
+          loaded: el.complete && el.naturalWidth > 0,
+          height: el.getBoundingClientRect().height,
+        })),
+      )
+      .toEqual({ src: new URL(page.url()).origin, loaded: true, height: 40 });
+  };
   await page.setViewportSize(PHONE);
   await page.goto("/");
   await expect(games).toHaveCount(1);
   await expect(games).toHaveAttribute("href", site);
   await expect(games).toHaveAttribute("target", "_blank");
-  // under the Tilings row, on the home screen
-  const tilings = await page.locator(".catalog-pick").boundingBox();
-  expect((await games.boundingBox())!.y).toBeGreaterThan(tilings!.y + tilings!.height);
+  await expectBadge();
+  // one row under the Tilings row, on the home screen: More games, then the badge
+  const tilings = (await page.locator(".catalog-pick").boundingBox())!;
+  const more = (await games.boundingBox())!;
+  const app = (await badge.boundingBox())!;
+  expect(more.y).toBeGreaterThan(tilings.y + tilings.height);
+  expect(app.y).toBeGreaterThan(tilings.y + tilings.height);
+  expect(Math.abs(more.y + more.height / 2 - (app.y + app.height / 2))).toBeLessThan(2);
+  expect(more.x + more.width).toBeLessThanOrEqual(app.x);
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(games).toHaveCount(1);
   await expect(page.locator('.side-footer [data-action="more-games"]')).toBeVisible();
   await expect(games).toHaveAttribute("href", site);
-  // no App Store page yet, so nothing tells Safari of one
-  await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveCount(0);
+  await expectBadge();
+  // the sidebar's foot: the badge under Settings
+  const settings = (await page.locator('.side-footer [data-side="settings"]').boundingBox())!;
+  const sideBadge = (await page.locator('.side-footer [data-action="app-store"]').boundingBox())!;
+  expect(sideBadge.y).toBeGreaterThanOrEqual(settings.y + settings.height);
+  // and Safari's own banner is told the app's id
+  const id = /\/id(\d+)/.exec(store)![1];
+  await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveAttribute(
+    "content",
+    `app-id=${id}`,
+  );
 });
 
 test("the privacy policy: linked from Settings, served at /privacy under the site's policy", async ({

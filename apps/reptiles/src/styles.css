@@ -1446,9 +1446,18 @@ button:disabled {
   gap: 10px;
 }
 
-/* More games (home.ts): a quiet link under Tilings, web builds only. */
+/* Under Tilings (home.ts), web builds only: one row, More games at the left
+   and Apple's App Store badge at the right — or either alone, centred. */
+.home-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+/* More games: a quiet link. */
 .home-games {
-  align-self: center;
   padding: 4px 12px;
   color: var(--muted);
   font-size: 0.85rem;
@@ -1459,6 +1468,27 @@ button:disabled {
 .home-games:hover,
 .home-games:focus-visible {
   color: var(--accent);
+}
+
+/* Apple's badge, its file unaltered: at least 40px tall, a quarter of its
+   height clear all round (Apple's terms; Hypersweeper's docs/ui.md). */
+.store-badge {
+  flex: none;
+  display: block;
+  margin: 10px;
+  line-height: 0;
+  border-radius: 7px;
+}
+
+.store-badge img {
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+.store-badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .home-pick {
@@ -2403,7 +2433,7 @@ a.settings-row:active {
     padding: 12px 14px;
   }
 
-  .home-games {
+  .home-links {
     grid-column: 1 / -1;
     justify-self: center;
   }
@@ -2628,6 +2658,12 @@ a.settings-row:active {
     width: 22px;
     height: 22px;
     margin: 0 4px;
+  }
+
+  /* The badge under Settings, its left edge on the rows' icons. */
+  .side-footer .store-badge {
+    width: max-content;
+    margin: 10px 16px 0;
   }
 
   /* -- the pane's header: a title in Caprasimo, the page's hint under it --- */

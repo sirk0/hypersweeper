@@ -538,14 +538,25 @@ the link inside the app; its "Play Rep-tiles" link comes back). Under Tilings on
 site, <https://tiling-games.pages.dev/> (on a desktop, a row at the head of
 the sidebar's foot, above How to play); it opens in a new tab, and like the
 update row it is left out of a packaged build — its address is the shared Vite
-preset's `__GAMES_SITE_URL__`, read from `site/site.json` and null there. The **?** in home's top-right corner (Hypersweeper's, too — drawn
+preset's `__GAMES_SITE_URL__`, read from `site/site.json` and null there. Beside
+it, at the right of the same row, is **Apple's App Store badge** (`appStoreBadge`
+in `home.ts`), linking to the iPhone and iPad app; on a desktop it is the
+sidebar foot's last thing, under Settings. It is Apple's file, unaltered
+(`site/app-store-badge.svg`, which the landing page and Hypersweeper show too),
+at 40px tall with clear space round it, as Apple's terms ask ("More games, and
+the App Store" in `apps/hypersweeper/docs/ui.md`). It opens in a new tab and is
+left out of a packaged build: its address is `__APP_STORE_URL__`, which the preset
+reads from `packaging.json` `appStore` and which is null there. The same `appStore` gives the web
+build Safari's Smart App Banner (`apple-itunes-app`) and the landing page's
+card its badge. The **?** in home's top-right corner (Hypersweeper's, too — drawn
 here, a hook and a dot centred in the ring, not a font's glyph, which sat
 low) opens **How
 to play** (`?help`, `src/view/help.ts`): the puzzle, laying, turning,
 flipping and taking off tiles with their keys, marks, the stars and the hint,
 zoom — drawn as the settings are; every line of it is a statement about the
 code, so it changes with the behaviour it describes. On a desktop both are in
-the sidebar's foot. `smoke.spec.ts` pins all three, and More games. Levels are picked in
+the sidebar's foot. `smoke.spec.ts` pins all three, and More games and the
+badge. Levels are picked in
 Tilings. A level is `?level=<key>`: one header row, Hypersweeper's —
 home and back, then (no clock: the time taken is on the win panel) the hint, restart,
 and a die that deals another board of the same difficulty as this one — then
