@@ -1,4 +1,10 @@
-import { payloadFor, type DeviceClass, type GameFacts } from "./analyticsEvent";
+import {
+  migrationPayload,
+  payloadFor,
+  type DeviceClass,
+  type GameFacts,
+  type MigrationOutcome,
+} from "./analyticsEvent";
 import { deviceClass, shellKind } from "./device";
 
 // Anonymous play counts: which boards get opened, and how often they get won.
@@ -80,6 +86,20 @@ export function trackGame(facts: GameFacts): void {
   });
   if (!payload) return;
   post(JSON.stringify(payload));
+}
+
+/** Report an arrival from the game's old address (src/migration.ts): what it
+ * did, and nothing about the record it carried. Gated like a game: the build,
+ * and the Privacy switch — which, on a record that has just moved in, is the
+ * player's own choice from the old address. */
+export function trackMigration(outcome: MigrationOutcome): void {
+  if (!COLLECTING || !enabled) return;
+  device ??= deviceClass();
+  post(
+    JSON.stringify(
+      migrationPayload(outcome, { device, shell: shellKind(), version: __APP_VERSION__ }),
+    ),
+  );
 }
 
 function post(body: string): void {

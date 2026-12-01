@@ -81,6 +81,7 @@ describe("the collector", () => {
         "desktop",
         "browser",
         "0.2.83",
+        "",
       ],
       doubles: [0, 81, 10, 0, 0, 0, 0, 0, 0, 0, 0],
     });
@@ -104,6 +105,7 @@ describe("the collector", () => {
         "phone",
         "standalone",
         "0.2.83",
+        "",
       ],
       doubles: [41, 271, 60, 211, 58, 2, 40, 12, 61, 2100, 1],
     });
@@ -130,7 +132,21 @@ describe("the collector", () => {
         "",
         "",
         "",
+        "",
       ],
+      doubles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    });
+  });
+
+  it("writes a migration under its own index, every game column empty", async () => {
+    const db = dataset();
+    await handleTally(
+      post({ v: 2, e: "migrate", g: "moved", dv: "phone", sh: "standalone", vr: "0.4.82" }),
+      db,
+    );
+    expect(db.writeDataPoint).toHaveBeenCalledWith({
+      indexes: ["_migrate"],
+      blobs: ["migrate", "", "", "", "", "", "", "", "", "phone", "standalone", "0.4.82", "moved"],
       doubles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     });
   });

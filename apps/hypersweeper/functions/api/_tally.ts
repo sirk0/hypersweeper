@@ -1,4 +1,4 @@
-import { DATASET_BLOBS, DATASET_DOUBLES, parseEvent } from "../../src/analyticsEvent";
+import { DATASET_BLOBS, DATASET_DOUBLES, datasetIndex, parseEvent } from "../../src/analyticsEvent";
 
 // The collector's actual logic, in standard web types only — a `Request` in, a
 // `Response` out, and one hand-written interface for the Analytics Engine
@@ -84,7 +84,7 @@ export async function handleTally(
       // At most one index, 96 bytes. The mode: 179 possible values, and
       // indexing on it means Analytics Engine samples per board, so a board
       // nobody plays keeps its fidelity while a popular one is being sampled.
-      indexes: [event.mode],
+      indexes: [datasetIndex(event)],
       blobs: DATASET_BLOBS.map((column) => column.get(event)),
       doubles: DATASET_DOUBLES.map((column) => column.get(event)),
     });

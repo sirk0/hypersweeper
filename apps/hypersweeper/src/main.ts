@@ -10,10 +10,11 @@ import {
   wonModes,
   type Achievement,
 } from "./achievements";
-import { setAnalyticsEnabled, trackGame } from "./analytics";
+import { setAnalyticsEnabled, trackGame, trackMigration } from "./analytics";
 import { clipBoard, tellClip } from "./appClip";
 import { cloudRecordSupported, startCloudRecord, syncCloudRecord } from "./cloudRecord";
-import { findToken, takeTransferLink, type TransferOutcome } from "./transfer";
+import { migrationIn, takeMigration } from "./migration";
+import type { MigrationOutcome } from "./analyticsEvent";
 import { subscribeFavourites } from "./favourites";
 import type { PreviousState, StartTrigger } from "./analyticsEvent";
 import { applyWebAppIcon, nativeAppIcon, setAppIcon, type AppIconKey } from "./appIcon";
@@ -45,7 +46,6 @@ import { bestTimes, recordTime, type ScoreEntry } from "./leaderboard";
 import { boardFacts } from "./ui/boardFacts";
 import { BoardInfo } from "./ui/boardInfo";
 import { openInfoDialog } from "./ui/infoDialog";
-import { openTransferDialog } from "./ui/transferDialog";
 import { symmetryPictures } from "./ui/symmetryIcon";
 import { boardConditions, Hud } from "./ui/hud";
 import { Menu } from "./ui/menu";
@@ -171,9 +171,6 @@ class App {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly ui: HTMLElement,
-    /** What a transfer link in the address brought (transfer.ts), imported
-     * before this was constructed so every record below reads it. */
-    transfer: TransferOutcome | null = null,
   ) {
     this.paintTheme(); // before anything measures or paints
     applyWebAppIcon(this.settings.appIcon);
@@ -314,10 +311,6 @@ class App {
     if (!this.clip) startMenuBar(this.settings.difficulty);
     if (this.clip) this.startGame(this.clip, this.settings.difficulty, { trigger: "link" });
     else if (!this.startFromDeepLink()) this.showMenu();
-    if (transfer) {
-      // Over the menu (a transfer link names no board): what came across.
-      openTransferDialog(this.ui, { outcome: transfer, animate: this.animationsEnabled });
-    }
     requestAnimationFrame(() => document.body.setAttribute("data-ready", "1"));
   }
 
@@ -1467,19 +1460,25 @@ async function boot(): Promise<void> {
       /* fall back to system fonts */
     }
   }
-  // A transfer link's record goes into storage before anything reads it — the
-  // settings, the best times, the achievements (transfer.ts). Never throws.
-  let transfer: TransferOutcome | null = null;
-  try {
-    transfer = await takeTransferLink(!cloudRecordSupported());
-  } catch {
-    /* storage refused mid-import; boot on what there is */
+  // Arriving from the game's old address: its record goes into storage before
+  // anything reads it (src/migration.ts). The App Store builds are served from
+  // the app itself, never from an address anyone redirects to.
+  let migration: MigrationOutcome | null = null;
+  if (!cloudRecordSupported()) {
+    try {
+      migration = await takeMigration();
+    } catch {
+      /* storage refused mid-import; boot on what there is */
+    }
   }
-  new App(canvas, ui, transfer);
-  // A transfer link opened in a tab already showing the game changes only the
-  // fragment, which loads nothing: reload, so the import above sees it.
+  new App(canvas, ui);
+  // After the App, which has applied the Privacy switch — a record that just
+  // moved in brings the player's own choice with it.
+  if (migration) trackMigration(migration);
+  // A redirect into a tab already showing the game changes only the fragment,
+  // which loads nothing: reload, so the import above sees it.
   window.addEventListener("hashchange", () => {
-    if (findToken(window.location.hash) !== null) window.location.reload();
+    if (migrationIn(window.location.hash) !== null) window.location.reload();
   });
 }
 void boot();
