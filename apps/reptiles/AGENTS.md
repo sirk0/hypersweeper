@@ -942,8 +942,8 @@ in `apps/hypersweeper/docs/deploy.md`):
   installed copy stops showing the old build.
 - **Previews:** `pr-preview.yml` publishes each pull request to
   `https://pr-<number>.tiling-games.pages.dev/rep-tiles/`, beside the other
-  games, with one sticky comment for all of them, and deletes it when the PR
-  closes. `https://alpha.tiling-games.pages.dev/rep-tiles/` is the latest PR's.
+  games, and deletes it when the PR closes. Nothing is posted on the PR: the
+  URL is fixed, and the run summary lists it. `https://alpha.tiling-games.pages.dev/rep-tiles/` is the latest PR's.
 - **What the build adds** — all from the shared preset (`vite.config.ts`, see
   `packages/vite-preset`):
   - the link-preview tags (a text card: there is no `public/og.png`);

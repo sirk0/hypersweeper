@@ -274,10 +274,11 @@ it). Previews used to be one per game, on each game's own project
 (`pr-<number>.hypersweeper.pages.dev`); the teardown and the sweep still clean
 those projects too.
 
-`pr-preview.yml` publishes it on every push to the PR and edits one sticky
-comment with the links, so the change can be checked on a phone rather than on
-a laptop with the branch checked out; `pr-<number>` is also the Cloudflare
-`--branch`, which is both what classifies the deploy as a preview rather than
+`pr-preview.yml` publishes it on every push to the PR, so the change can be
+checked on a phone rather than on a laptop with the branch checked out. Both
+URLs are fixed, so nothing is posted on the pull request: the run's summary
+lists them, with the immutable per-deploy URL. `pr-<number>` is also the
+Cloudflare `--branch`, which is both what classifies the deploy as a preview rather than
 production and what the alias above is derived from. The git branch name is
 deliberately *not* used: Cloudflare lowercases, substitutes and truncates a
 branch into an alias, and a name like `claude/pr-deploy-cloudflare-71qkmu` comes
