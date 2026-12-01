@@ -145,6 +145,7 @@ SELECT
   SUM(double1 * _sample_interval) AS seconds
 FROM ${DATASET}
 WHERE timestamp > NOW() - INTERVAL '${Math.round(days)}' DAY
+  AND (blob1 = 'start' OR blob1 = 'end')
 GROUP BY mode, difficulty, kind, outcome
 FORMAT JSON`;
 

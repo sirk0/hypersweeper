@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MAX_SECONDS,
+  MIGRATION_INDEX,
   boardInfo,
+  datasetIndex,
+  migrationPayload,
   parseEvent,
   payloadFor,
   type EventPayload,
@@ -194,6 +197,7 @@ describe("the client/server contract", () => {
         flagMoves: end ? STATS.flagMoves : 0,
         firstMoveMs: end ? STATS.firstMoveMs : 0,
         viewMoved: end ? 1 : 0,
+        migration: "",
       });
     }
   });
@@ -263,6 +267,7 @@ describe("event validation", () => {
       flagMoves: 0,
       firstMoveMs: 0,
       viewMoved: 0,
+      migration: "",
     });
   });
 
@@ -339,6 +344,64 @@ describe("event validation", () => {
   });
 });
 
+describe("a migration", () => {
+  const CLIENT = { device: "phone", shell: "standalone", version: "1.2.3" } as const;
+
+  it("round-trips through JSON with every game column empty", () => {
+    for (const outcome of ["redirect", "moved", "repeat", "failed"] as const) {
+      const wire = JSON.parse(JSON.stringify(migrationPayload(outcome, CLIENT))) as unknown;
+      expect(wire).toEqual({
+        v: 2,
+        e: "migrate",
+        g: outcome,
+        dv: "phone",
+        sh: "standalone",
+        vr: "1.2.3",
+      });
+      const parsed = parseEvent(wire);
+      expect(parsed).toMatchObject({
+        kind: "migrate",
+        mode: "",
+        difficulty: "",
+        board: "",
+        device: "phone",
+        shell: "standalone",
+        version: "1.2.3",
+        cells: 0,
+        migration: outcome,
+      });
+      expect(datasetIndex(parsed!)).toBe(MIGRATION_INDEX);
+    }
+  });
+
+  it("is written under an index no board can have", () => {
+    expect(parseEvent({ v: 2, e: "start", m: MIGRATION_INDEX, d: "easy" })).toBeNull();
+  });
+
+  it("rejects an outcome it does not know, and a v1 body", () => {
+    const wire = migrationPayload("moved", CLIENT);
+    expect(parseEvent({ ...wire, g: "teleported" })).toBeNull();
+    expect(parseEvent({ ...wire, g: undefined })).toBeNull();
+    expect(parseEvent({ ...wire, v: 1 })).toBeNull();
+  });
+
+  it("carries nothing a poster adds to it", () => {
+    const parsed = parseEvent({
+      ...migrationPayload("moved", CLIENT),
+      m: "square",
+      d: "easy",
+      o: "won",
+      s: 40,
+      c: 81,
+    });
+    expect(parsed).toMatchObject({ mode: "", difficulty: "", outcome: null, seconds: 0, cells: 0 });
+  });
+
+  it("leaves the migration column empty on a game", () => {
+    expect(parseEvent(payloadFor(START))?.migration).toBe("");
+  });
+});
+
 describe("the transport", () => {
   /** Re-import per test: the enabled flag is module state, as haptics.ts's is. */
   async function load() {
@@ -376,6 +439,19 @@ describe("the transport", () => {
       dv: "unknown",
       sh: "browser",
     });
+  });
+
+  it("posts a migration the same way, and not once switched off", async () => {
+    let { trackMigration, setAnalyticsEnabled } = await load();
+    trackMigration("moved");
+    expect(beacon).toHaveBeenCalledTimes(1);
+    const [url, blob] = beacon.mock.calls[0] as [string, Blob];
+    expect(url.endsWith("/api/tally")).toBe(true);
+    expect(JSON.parse(await blob.text())).toMatchObject({ v: 2, e: "migrate", g: "moved" });
+    ({ trackMigration, setAnalyticsEnabled } = await load());
+    setAnalyticsEnabled(false);
+    trackMigration("redirect");
+    expect(beacon).toHaveBeenCalledTimes(1);
   });
 
   it("sends nothing at all once it is switched off", async () => {

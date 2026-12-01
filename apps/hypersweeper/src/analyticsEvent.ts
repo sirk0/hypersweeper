@@ -79,8 +79,31 @@ const MAX_FIRST_MOVE_MS = MAX_SECONDS * 1000;
  * and inside Analytics Engine's 96-byte index limit. */
 const MAX_MODE_LENGTH = 48;
 
-export type EventKind = "start" | "end";
+/** A game's two events. */
+export type GameKind = "start" | "end";
+/** Every event: a game's, or a player arriving from the game's old address
+ * (src/migration.ts). */
+export type EventKind = GameKind | "migrate";
 export type Outcome = "won" | "lost";
+
+/** What an arrival from the old address did. `redirect`: it carried no
+ * record. `moved`: it carried one, imported — the first into this browser.
+ * `repeat`: it carried one, left unread, because one already had been.
+ * `failed`: it carried one that could not be read. */
+export type MigrationOutcome = "redirect" | "moved" | "repeat" | "failed";
+
+const MIGRATIONS: ReadonlySet<string> = new Set<MigrationOutcome>([
+  "redirect",
+  "moved",
+  "repeat",
+  "failed",
+]);
+
+/** The dataset index a migration is written under. Not a mode — no board is
+ * called this, and `MODES` cannot contain it — so a per-board report never
+ * mistakes it for one, and its own index keeps it out of the per-index
+ * sampling of the boards being played. */
+export const MIGRATION_INDEX = "_migrate";
 
 /** How a board came to be opened. Crossed with `PreviousState` this is the
  * whole of "how the game started": a re-roll from the win card is
@@ -115,7 +138,7 @@ export interface GameStats {
 
 /** What a call site names: a board opened, or a board finished. */
 export interface GameEvent {
-  kind: EventKind;
+  kind: GameKind;
   mode: string;
   difficulty: string;
   trigger: StartTrigger;
@@ -144,7 +167,7 @@ export type GameFacts = Omit<GameEvent, "device" | "shell" | "version">;
  * rather than guessed at. */
 export interface EventPayload {
   v: 2;
-  e: EventKind;
+  e: GameKind;
   m: string;
   d: string;
   t: StartTrigger;
@@ -166,6 +189,18 @@ export interface EventPayload {
   vm?: 0 | 1;
 }
 
+/** The wire form of an arrival from the old address: what it did, and the
+ * same three client facts a game carries. Nothing else — no board, no record,
+ * nothing about what was moved. */
+export interface MigrationPayload {
+  v: 2;
+  e: "migrate";
+  g: MigrationOutcome;
+  dv: DeviceClass;
+  sh: ShellKind;
+  vr: string;
+}
+
 /** A validated event, as the collector sees it: every field resolved to a total
  * value, so the write site has no branches left. The board columns are derived
  * here from the (already validated) mode rather than sent, which is what keeps
@@ -173,6 +208,7 @@ export interface EventPayload {
  * vocabulary. */
 export interface ParsedEvent {
   kind: EventKind;
+  /** `""` on a migration, which names no board. */
   mode: string;
   difficulty: string;
   /** `null` on a start. */
@@ -202,6 +238,8 @@ export interface ParsedEvent {
   firstMoveMs: number;
   /** 0 or 1 — a double, because Analytics Engine has no boolean. */
   viewMoved: number;
+  /** What an arrival from the old address did; `""` on a game event. */
+  migration: MigrationOutcome | "";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -250,6 +288,63 @@ export function payloadFor(event: GameEvent): EventPayload | null {
   };
 }
 
+/** The wire form of an arrival from the old address. */
+export function migrationPayload(
+  outcome: MigrationOutcome,
+  client: { device: DeviceClass; shell: ShellKind; version: string },
+): MigrationPayload {
+  return {
+    v: 2,
+    e: "migrate",
+    g: outcome,
+    dv: client.device,
+    sh: client.shell,
+    vr: versionOf(client.version),
+  };
+}
+
+/** The index a parsed event is written under: its mode, or for a migration,
+ * `MIGRATION_INDEX`. */
+export function datasetIndex(event: ParsedEvent): string {
+  return event.kind === "migrate" ? MIGRATION_INDEX : event.mode;
+}
+
+/** A migration body, validated: a closed outcome and the client facts, every
+ * game column empty or zero. */
+function parseMigrationEvent(body: Record<string, unknown>): ParsedEvent | null {
+  if (body["v"] !== 2) return null;
+  const outcome = oneOf<MigrationOutcome>(body["g"], MIGRATIONS);
+  if (outcome === "") return null;
+  const appVersion = body["vr"];
+  return {
+    kind: "migrate",
+    mode: "",
+    difficulty: "",
+    outcome: null,
+    seconds: 0,
+    board: "",
+    tiling: "",
+    surface: "",
+    family: "",
+    trigger: "",
+    from: "",
+    device: oneOf<DeviceClass>(body["dv"], DEVICES),
+    shell: oneOf<ShellKind>(body["sh"], SHELLS),
+    version: versionOf(appVersion),
+    cells: 0,
+    mines: 0,
+    opened: 0,
+    flagsRight: 0,
+    flagsWrong: 0,
+    reveals: 0,
+    chords: 0,
+    flagMoves: 0,
+    firstMoveMs: 0,
+    viewMoved: 0,
+    migration: outcome,
+  };
+}
+
 /** The validated event in an unknown POST body, or `null`. Total: any junk —
  * a string, an array, a version this build does not speak, a board that does
  * not exist — answers `null` rather than throwing. Every field is checked on
@@ -267,6 +362,7 @@ export function parseEvent(body: unknown): ParsedEvent | null {
   const version = body["v"];
   if (version !== 1 && version !== 2) return null;
   const kind = body["e"];
+  if (kind === "migrate") return parseMigrationEvent(body);
   if (kind !== "start" && kind !== "end") return null;
   const mode = body["m"];
   if (typeof mode !== "string" || mode.length > MAX_MODE_LENGTH || !MODES.has(mode)) {
@@ -309,6 +405,7 @@ export function parseEvent(body: unknown): ParsedEvent | null {
       flagMoves: 0,
       firstMoveMs: 0,
       viewMoved: 0,
+      migration: "",
     };
   }
   const outcome = body["o"];
@@ -328,6 +425,7 @@ export function parseEvent(body: unknown): ParsedEvent | null {
     flagMoves: count(body["fl"], MAX_MOVES),
     firstMoveMs: count(body["fm"], MAX_FIRST_MOVE_MS),
     viewMoved: body["vm"] === 1 ? 1 : 0,
+    migration: "",
   };
 }
 
@@ -339,7 +437,7 @@ export type DatasetColumn<T> = Column<ParsedEvent, T>;
  * contract with every dashboard and with `scripts/metrics.mjs`, which reads
  * them by number and has no way to notice they moved. */
 export const DATASET_BLOBS: readonly DatasetColumn<string>[] = [
-  { name: "kind", note: '"start" | "end"', get: (e) => e.kind },
+  { name: "kind", note: '"start" | "end" | "migrate"', get: (e) => e.kind },
   { name: "difficulty", note: '"easy" | "medium" | "hard"', get: (e) => e.difficulty },
   { name: "outcome", note: '"won" | "lost"; "" on a start', get: (e) => e.outcome ?? "" },
   { name: "board", note: 'full name ("Hexagons · Torus")', get: (e) => e.board },
@@ -351,6 +449,11 @@ export const DATASET_BLOBS: readonly DatasetColumn<string>[] = [
   { name: "device", note: '"phone" | "tablet" | "desktop" | "unknown"', get: (e) => e.device },
   { name: "shell", note: '"browser" | "standalone"', get: (e) => e.shell },
   { name: "version", note: 'build version ("0.2.83")', get: (e) => e.version },
+  {
+    name: "migration",
+    note: '"redirect" | "moved" | "repeat" | "failed"; "" on a game',
+    get: (e) => e.migration,
+  },
 ];
 
 /** `double1…` in order. Append only, exactly as above. */

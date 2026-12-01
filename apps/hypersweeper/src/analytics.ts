@@ -1,5 +1,10 @@
 import { createReporter } from "@tiling/tally";
-import { payloadFor, type GameFacts } from "./analyticsEvent";
+import {
+  migrationPayload,
+  payloadFor,
+  type GameFacts,
+  type MigrationOutcome,
+} from "./analyticsEvent";
 
 // Anonymous play counts: which boards get opened, and how often they get won.
 // The whole feature is two events per game (a `start` when a board opens, an
@@ -45,4 +50,13 @@ export function analyticsEnabled(): boolean {
 export function trackGame(facts: GameFacts): void {
   if (!reporter.enabled()) return;
   reporter.send(payloadFor({ ...facts, ...reporter.facts(), version: __APP_VERSION__ }));
+}
+
+/** Report an arrival from the game's old address (src/migration.ts): what it
+ * did, and nothing about the record it carried. Gated like a game: the build,
+ * and the Privacy switch — which, on a record that has just moved in, is the
+ * player's own choice from the old address. */
+export function trackMigration(outcome: MigrationOutcome): void {
+  if (!reporter.enabled()) return;
+  reporter.send(migrationPayload(outcome, { ...reporter.facts(), version: __APP_VERSION__ }));
 }

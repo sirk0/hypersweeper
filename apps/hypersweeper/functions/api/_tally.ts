@@ -1,5 +1,5 @@
 import { handleTally as collect, type AnalyticsDataset } from "@tiling/tally";
-import { DATASET_BLOBS, DATASET_DOUBLES, parseEvent } from "../../src/analyticsEvent";
+import { DATASET_BLOBS, DATASET_DOUBLES, datasetIndex, parseEvent } from "../../src/analyticsEvent";
 
 export type { AnalyticsDataset };
 
@@ -37,7 +37,7 @@ export function handleTally(
       // At most one index, 96 bytes. The mode: 179 possible values, and
       // indexing on it means Analytics Engine samples per board, so a board
       // nobody plays keeps its fidelity while a popular one is being sampled.
-      indexes: [event.mode],
+      indexes: [datasetIndex(event)],
       blobs: DATASET_BLOBS.map((column) => column.get(event)),
       doubles: DATASET_DOUBLES.map((column) => column.get(event)),
     }),

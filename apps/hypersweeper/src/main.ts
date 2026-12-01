@@ -10,9 +10,11 @@ import {
   wonModes,
   type Achievement,
 } from "./achievements";
-import { setAnalyticsEnabled, trackGame } from "./analytics";
+import { setAnalyticsEnabled, trackGame, trackMigration } from "./analytics";
 import { clipBoard, tellClip } from "./appClip";
-import { startCloudRecord, syncCloudRecord } from "./cloudRecord";
+import { cloudRecordSupported, startCloudRecord, syncCloudRecord } from "./cloudRecord";
+import { migrationIn, takeMigration } from "./migration";
+import type { MigrationOutcome } from "./analyticsEvent";
 import { subscribeFavourites } from "./favourites";
 import type { PreviousState, StartTrigger } from "./analyticsEvent";
 import { applyWebAppIcon, nativeAppIcon, setAppIcon, type AppIconKey } from "./appIcon";
@@ -1458,6 +1460,25 @@ async function boot(): Promise<void> {
       /* fall back to system fonts */
     }
   }
+  // Arriving from the game's old address: its record goes into storage before
+  // anything reads it (src/migration.ts). The App Store builds are served from
+  // the app itself, never from an address anyone redirects to.
+  let migration: MigrationOutcome | null = null;
+  if (!cloudRecordSupported()) {
+    try {
+      migration = await takeMigration();
+    } catch {
+      /* storage refused mid-import; boot on what there is */
+    }
+  }
   new App(canvas, ui);
+  // After the App, which has applied the Privacy switch — a record that just
+  // moved in brings the player's own choice with it.
+  if (migration) trackMigration(migration);
+  // A redirect into a tab already showing the game changes only the fragment,
+  // which loads nothing: reload, so the import above sees it.
+  window.addEventListener("hashchange", () => {
+    if (migrationIn(window.location.hash) !== null) window.location.reload();
+  });
 }
 void boot();
