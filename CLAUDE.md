@@ -59,6 +59,12 @@ end the turn: the CI results and review comments arrive as events, and each red
 job is yours to fix and re-push until the PR is green. Do not poll and do not
 `sleep` waiting for CI.
 
+Nothing posts the preview links on the pull request, so the reply that reports
+the new PR gives them: `https://pr-<number>.tiling-games.pages.dev/` (each game
+in its folder, e.g. `/hypersweeper/`, `/rep-tiles/`) and the constant
+`https://alpha.tiling-games.pages.dev/`, which shows the latest push to any PR.
+`pr-preview.yml` deploys them a minute or two after each push.
+
 ## Debug launch
 
 `.claude/launch.json` runs the pygame game (`.venv/bin/python -m minesweeper`).

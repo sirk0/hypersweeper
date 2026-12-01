@@ -102,7 +102,7 @@ with both games importing it.
 | CI `game-e2e (<key>, i/n)` | the Playwright smoke test, one job per shard (`ci.e2eShards`) |
 | CI `template-check` | scaffolds a throwaway game on every change and runs all of the above on it, so the template stays working |
 | `deploy-cloudflare.yml` | on every push to `master`, builds it into the shared site and publishes it at `https://tiling-games.pages.dev/<key>/` |
-| `pr-preview.yml` | `https://pr-<n>.tiling-games.pages.dev/<key>/` per pull request (and `alpha.tiling-games.pages.dev/<key>/`, the latest PR's), in the one sticky comment |
+| `pr-preview.yml` | `https://pr-<n>.tiling-games.pages.dev/<key>/` per pull request (and `alpha.tiling-games.pages.dev/<key>/`, the latest PR's), listed in the run summary |
 | `bump-version.yml` | bumps its patch version on a push that changes its folder, `packages/` or `data/`. Its first push lands at its own version, 0.1.0. With `"sharedVersion": true` in its `packaging.json` (as Rep-tiles has) it has Hypersweeper's version instead, written into its `package.json` on every Hypersweeper bump (`scripts/bump_version.py`), and set it to Hypersweeper's to start |
 | `make desktop-run GAME=<key>`, `make mac-app GAME=<key>` | the offline desktop app (`shells/desktop/README.md`) |
 
