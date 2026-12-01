@@ -1,7 +1,7 @@
 {
   "name": "rep-tiles",
   "private": true,
-  "version": "0.4.71",
+  "version": "0.4.81",
   "license": "MIT",
   "type": "module",
   "description": "Rep-tiles: cover a region with tiles by drag and drop. Built on the shared board geometry (@tiling/geometry, packages/geometry).",
@@ -21,7 +21,8 @@
     "format:check": "prettier --check .",
     "icons": "vite-node scripts/make-icons.mts",
     "e2e": "playwright test",
-    "store-screenshots": "vite-node scripts/make-store-screenshots.mts"
+    "store-screenshots": "vite-node scripts/make-store-screenshots.mts",
+    "store-videos": "vite-node scripts/make-store-videos.mts"
   },
   "dependencies": {
     "@capacitor/core": "^8.5.3",

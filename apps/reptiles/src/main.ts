@@ -1,5 +1,5 @@
 import "./styles.css";
-import { bandOf, type Band } from "./difficulty";
+import { BARS, bandOf, type Band } from "./difficulty";
 import { findExtension, levelMid } from "./extension";
 import { preferences, type Preferences } from "./preferences";
 import { applyScheme } from "./scheme";
@@ -13,7 +13,6 @@ import { haptic, setHapticsEnabled } from "./haptics";
 import {
   allStars,
   bestTimeFor,
-  formatTime,
   onStarsMerged,
   recordStars,
   recordTime,
@@ -22,22 +21,27 @@ import {
 import { forgetBoard, keptCount, keptKeys, loadBoard, saveBoard } from "./saved";
 import { noteFinishForReview } from "./review";
 import { Puzzle } from "./puzzle";
+import { demoPlan, type Move } from "./demoPlan";
+import type { XY } from "./geometry/shape";
 import { renderCatalog, renderGroupIndex, type GroupTally, type Tally } from "./view/catalog";
 import {
   groupOfFamily,
   menuGroup,
   MENU_GROUPS,
   TWO_COLUMNS,
+  SIDEWAYS_QUERY,
   WIDE_QUERY,
   type MenuGroup,
 } from "./view/groups";
+import { throwConfetti } from "./view/confetti";
 import { renderHelp, withKeys } from "./view/help";
 import { markTutorialSeen, tutorialSeen, tutorialSteps } from "./tutorial";
-import { renderHome } from "./view/home";
+import { appStoreBadge, renderHome } from "./view/home";
 import { barsIcon, fillGlyphs, trayIcon, vertexFigure } from "./view/icons";
 import { dropQueued, renderPicker } from "./view/picker";
 import { renderSettings } from "./view/settings";
 import { SvgBoard } from "./view/svgBoard";
+import { fillPanel, panelSize } from "./view/winPanel";
 import { unlockAudio } from "@tiling/sound";
 import { applySound, playSound } from "./sound";
 
@@ -46,10 +50,11 @@ const byId = <T extends HTMLElement>(id: string): T => document.getElementById(i
 const host = byId("board-host");
 const count = byId("count");
 const won = byId("won");
+/** The win panel's size, measured on a hidden copy of it: the room the tray
+ * card keeps for it from the start, so a finish moves nothing. */
+const measurePanel = panelSize(won.querySelector<HTMLElement>(".won-card")!);
 const next = byId<HTMLButtonElement>("next");
 const hintButton = byId<HTMLButtonElement>("hint");
-const undoButton = byId<HTMLButtonElement>("undo");
-const redoButton = byId<HTMLButtonElement>("redo");
 const randomButton = byId<HTMLButtonElement>("random");
 const coach = byId("coach");
 const coachNext = byId<HTMLButtonElement>("coach-next");
@@ -85,6 +90,7 @@ fillGlyphs(document);
  * columns. Every screen renders at either width, and crossing it re-renders
  * the one on show (below). */
 const wide = matchMedia(WIDE_QUERY);
+const sideways = matchMedia(SIDEWAYS_QUERY);
 const twoColumns = matchMedia(TWO_COLUMNS);
 
 // -- the sidebar ----------------------------------------------------------------
@@ -140,6 +146,12 @@ if (__GAMES_SITE_URL__) {
   fillGlyphs(games);
   document.querySelector(".side-footer")?.prepend(games);
 }
+// Apple's App Store badge, the sidebar foot's last thing, under Settings: web
+// builds only, as More games (`appStoreBadge` in home.ts).
+{
+  const badge = appStoreBadge();
+  if (badge) document.querySelector(".side-footer")?.append(badge);
+}
 sideRows.get("home")?.addEventListener("click", () => goHome());
 sideRows.get("help")?.addEventListener("click", () => goHelp());
 sideRows.get("settings")?.addEventListener("click", () => goSettings());
@@ -155,11 +167,19 @@ function tilingsOf(group: MenuGroup): Level[] {
 // on a desktop one group of it, ?group=<key>), one tiling's boards and tiles
 // to pick a level from (?tiling=<key>), How to play (?help), the settings
 // (?settings) and a level (?level=<key>). The privacy policy, /privacy, is a
-// page of its own (public/privacy.html), not a screen of the app. Each move between them is a history entry, so the browser's
-// Back goes back; a tiling's page keeps its pick in its URL (`&pick=<level>`),
-// so Back from a level comes back to the same one.
+// page of its own (public/privacy.html), not a screen of the app. Each move
+// between them is a history entry, so the browser's Back goes back; the
+// header's Back goes one level up instead (`up`), whatever the way in was. A
+// tiling's page keeps its pick in its URL (`&pick=<level>`), so Back from a
+// level comes up to the same one.
 
 const SCREENS = ["home", "catalog", "tiling", "help", "settings", "game"] as const;
+
+/** Where a list page's Back goes: the screen one level up from the one on
+ * show — Tilings' groups under home, a group's page under them (under home
+ * on a desktop, whose sidebar lists the groups), a tiling's page under its
+ * group's. */
+let up: () => void = () => goHome();
 type Screen = (typeof SCREENS)[number];
 
 /** Show `screen`, and in the sidebar highlight `side` (a `data-side`). */
@@ -222,12 +242,16 @@ function goCatalog(push = true, groupKey: string | null = null): void {
   const links = byId("catalog-links");
   links.replaceChildren();
   if (!group) {
+    up = () => goHome();
     renderGroupIndex(list, MENU_GROUPS, groupTally, (key) => goCatalog(true, key));
     byId("catalog-title").textContent = "Tilings";
     show("catalog", "");
     list.scrollTop = 0;
     return;
   }
+  // a group's page is under the phone's index of them; on a desktop the
+  // sidebar lists the groups, so it is under home
+  up = wide.matches ? () => goHome() : () => goCatalog(true);
   const kept = keptKeys();
   renderCatalog(
     list,
@@ -276,6 +300,7 @@ const keepPick =
 function goTiling(level: Level, push = true, pick: string | null = null): void {
   if (push) history.pushState(null, "", `?tiling=${level.key}`);
   const group = groupOfFamily(level.group);
+  up = () => goCatalog(true, group?.key ?? null);
   show("tiling", group ? `group:${group.key}` : "");
   byId("tiling-title").textContent = level.name;
   // the levels in progress, read once for the page's cards
@@ -338,32 +363,26 @@ interface Session {
   board: SvgBoard;
   control: DragControl;
   /** When the first tile went down (performance.now), and when the board was
-   * finished: the time taken, shown only on the win card — no clock runs in
+   * finished: the time taken, shown only on the win panel — no clock runs in
    * the header. */
   started: number | null;
   finished: number | null;
-  /** The win card was closed (Exit): it stays shut while the board stays
-   * finished — the board is locked then (drag.ts), so only an undo or a
-   * restart can unfinish it, and only an undo opens the card to show again. */
-  dismissed: boolean;
   /** How many hints have been shown on this board — any costs the third
-   * star; the win card says how many. */
+   * star; the win panel says how many. */
   hints: number;
   /** The tiles down when the hint was last asked for, by id — a hint on show
    * goes once they change. */
   laidKey: string;
   /** The tiling round the finished board has been asked for (src/extension.ts):
-   * once a finish, again only after an undo and it is finished
-   * anew. */
+   * once a finish. */
   extending: boolean;
-  /** The board was finished at the last change — so the flourish plays once
-   * as it is finished, and again only after an undo and it is
-   * finished anew. */
+  /** The board was finished at the last change — so the flourish plays once,
+   * as it is finished. */
   wasWon: boolean;
   /** The layout last kept (saved.ts): a move since is kept again. */
   kept: unknown;
   /** The level's best time before this finish, and whether this finish beat
-   * it — what the win card says of the time. */
+   * it — what the win panel says of the time. */
   bestBefore: number | null;
   newBest: boolean;
   /** The tutorial's step this board is (src/tutorial.ts), or null for a
@@ -390,26 +409,6 @@ function keep(s: Session): void {
   else saveBoard(s.puzzle.level, s.puzzle.layout, elapsed(s), s.hints);
 }
 
-function undo(): void {
-  const s = session;
-  if (!s) return;
-  s.control.cancel();
-  if (!s.puzzle.undo()) return;
-  // stepping back off a finish: finished anew, the card shows again
-  s.dismissed = false;
-  s.board.draw();
-  changed();
-}
-
-function redo(): void {
-  const s = session;
-  if (!s) return;
-  s.control.cancel();
-  if (!s.puzzle.redo()) return;
-  s.board.draw();
-  changed();
-}
-
 const laidOf = (s: Session): Laid[] =>
   s.puzzle.tiles.map(({ id, kind, pieces }) => ({ id, kind, pieces }));
 
@@ -430,8 +429,6 @@ function changed(): void {
     if (!puzzle.won && s.tutorial === null) hinter.update(puzzle.level, laidOf(s));
   }
   hintButton.disabled = puzzle.won;
-  undoButton.disabled = !puzzle.canUndo;
-  redoButton.disabled = !puzzle.canRedo;
   // a move since the board was last kept: keep it again
   if (puzzle.layout !== s.kept) keep(s);
   // finished, the label says so — with the stars on a level — in place of 100%
@@ -441,13 +438,24 @@ function changed(): void {
       ? "Tiled"
       : `Tiled ${starRow(puzzle.stars(s.hints > 0))}`;
   s.board.svg.classList.toggle("finished", puzzle.won);
+  // finished, the tray card holds the win panel in place of its tiles
+  s.board.svg.classList.toggle("showing-result", puzzle.won && s.tutorial === null);
+  if (puzzle.won !== s.wasWon) s.board.layout();
   if (puzzle.won && !s.wasWon) {
     playSound({ kind: "win", pan: s.control.lastPan() });
     haptic("win");
-    if (s.tutorial === null) noteFinishForReview();
+    if (s.tutorial === null) {
+      noteFinishForReview();
+      // Hypersweeper's confetti, from the last tile laid (view/confetti.ts)
+      const room = byId("stage").getBoundingClientRect();
+      throwConfetti(
+        s.control.lastAt() ?? [room.left + room.width / 2, room.top + room.height / 2],
+        room,
+      );
+    }
   }
   s.wasWon = puzzle.won;
-  won.hidden = !puzzle.won || s.dismissed || s.tutorial !== null;
+  won.hidden = !puzzle.won || s.tutorial !== null;
   if (s.tutorial !== null) {
     drawCoach(s.tutorial, puzzle.won);
     return;
@@ -466,37 +474,18 @@ function changed(): void {
     if (s.newBest) syncCloudStars();
   }
   s.control.setRemoving(false);
-  const ms = elapsed(s);
   const stars = puzzle.stars(s.hints > 0);
-  const stars3 = byId("won-stars");
-  stars3.textContent = starRow(stars);
-  stars3.setAttribute("aria-label", `${stars} of 3 stars`);
   // the piles not at 0: past it (extra tiles) or short of it (another kind
   // laid in their place)
   const off = puzzle.level.need.filter((n, kind) => puzzle.used(kind) !== n).length;
-  const lines = [
-    "★ Covered, no gaps, no overlaps.",
-    s.hints > 0 ? `☆ ${s.hints} ${s.hints === 1 ? "hint" : "hints"} used.` : "★ No hints.",
-    off === 0
-      ? "★ Every pile in the tray down to 0."
-      : `☆ ${off} ${off === 1 ? "pile" : "piles"} in the tray not at 0.`,
-    `Time: ${formatTime(ms)}${
-      s.newBest
-        ? s.bestBefore === null
-          ? ""
-          : " — a new best!"
-        : s.bestBefore === null
-          ? ""
-          : ` · best ${formatTime(s.bestBefore)}`
-    }`,
-  ];
-  byId("won-detail").replaceChildren(
-    ...lines.map((line) => {
-      const li = document.createElement("li");
-      li.textContent = line;
-      return li;
-    }),
-  );
+  fillPanel(won, {
+    stars,
+    hints: s.hints,
+    off,
+    ms: elapsed(s),
+    best: s.bestBefore,
+    newBest: s.newBest,
+  });
   if (stars > starsFor(puzzle.level.key)) {
     recordStars(puzzle.level.key, stars);
     syncCloudStars();
@@ -529,7 +518,8 @@ function open(level: Level, push = true, fresh = false, tutorial: number | null 
   }
   const resumed = saved !== null && puzzle.tiles.length === saved.tiles.length;
   host.replaceChildren();
-  const board = new SvgBoard(host, puzzle);
+  // the tutorial shows no win panel, so its tray keeps no room for one
+  const board = new SvgBoard(host, puzzle, tutorial === null ? measurePanel : null);
   const now = performance.now();
   session = {
     puzzle,
@@ -537,7 +527,6 @@ function open(level: Level, push = true, fresh = false, tutorial: number | null 
     control: attachDrag(board, puzzle, changed),
     started: resumed && (saved.ms > 0 || saved.tiles.length > 0) ? now - saved.ms : null,
     finished: null,
-    dismissed: false,
     hints: resumed ? saved.hints : 0,
     // not the empty board's, so `changed` starts on its hint
     laidKey: "-",
@@ -556,6 +545,14 @@ function open(level: Level, push = true, fresh = false, tutorial: number | null 
   const name = byId("level");
   name.textContent = level.name;
   name.title = level.label;
+  // how hard it is, as the three bars a tiling's page shows (none in the
+  // tutorial, whose boards are not measured)
+  const bandMark = byId("level-band");
+  const band = tutorial === null ? bandOf(level.key) : null;
+  bandMark.replaceChildren(...(band ? [barsIcon(BARS[band])] : []));
+  bandMark.hidden = !band;
+  if (band) bandMark.setAttribute("aria-label", band);
+  else bandMark.removeAttribute("aria-label");
   // a vertex rule's sign: its tray is the plain one, so the name says it
   const rule = byId("level-rule");
   rule.replaceChildren(...(level.rule ? [vertexFigure(level)] : []));
@@ -603,8 +600,8 @@ function drawCoach(step: number, done: boolean): void {
   byId("coach-step").textContent = `${step + 1} of ${steps.length} · ${title}`;
   const text =
     done && last
-      ? `${said} That's all you need. Undo — the hooked arrow, or [Z] — takes back a ` +
-        "move, and the bulb shows a hint when you are stuck."
+      ? `${said} That's all you need. The bulb shows a hint when you are stuck, ` +
+        "and restart clears the board."
       : done
         ? said
         : body;
@@ -680,15 +677,7 @@ function settingsChanged(now: Preferences): void {
   }
 }
 
-/** Close the win card and look at the finished board. */
-function dismiss(): void {
-  if (session) session.dismissed = true;
-  won.hidden = true;
-}
-
 byId("restart").addEventListener("click", restart);
-undoButton.addEventListener("click", undo);
-redoButton.addEventListener("click", redo);
 hintButton.addEventListener("click", () => void showHint());
 document
   .querySelector("#home [data-action=settings]")
@@ -699,44 +688,41 @@ randomButton.addEventListener("click", () => {
   if (session) playBand(bandOf(session.puzzle.level.key));
 });
 byId("again").addEventListener("click", restart);
-byId("exit").addEventListener("click", dismiss);
-won.addEventListener("click", (ev) => {
-  if (ev.target === won) dismiss();
-});
 // Next level: another of the same difficulty, dealt at random — as the die is.
 next.addEventListener("click", () => {
   if (session) playBand(bandOf(session.puzzle.level.key));
 });
-// Back from a level: the page of its tiling, with this level picked.
+// Back from a level: one level up, however it was opened — the page of its
+// tiling, with this level picked; a tiling of one level has no page (Tilings
+// opens the level itself), so its group's. The tutorial is under home.
 byId("back").addEventListener("click", () => {
-  const level = session?.puzzle.level;
+  const s = session;
+  const level = s?.puzzle.level;
   const tiling = level && levelByKey(level.decor?.of ?? level.base);
-  if (level && tiling) goTiling(tiling, true, level.key);
-  else goHome();
+  if (!s || s.tutorial !== null || !level || !tiling) goHome();
+  else if (tallyOf(tiling).levels > 1) goTiling(tiling, true, level.key);
+  else goCatalog(true, groupOfFamily(tiling.group)?.key ?? null);
 });
-// Back from a list page: wherever the player came from, else home.
+// Back from a list page: one level up, never where the player came from —
+// set by the screen on show.
 for (const button of document.querySelectorAll("[data-go-back]"))
-  button.addEventListener("click", () => (history.length > 1 ? history.back() : goHome()));
+  button.addEventListener("click", () => up());
 for (const button of document.querySelectorAll("[data-go-home]"))
   button.addEventListener("click", () => goHome());
 document.addEventListener("keydown", (ev) => {
   if (!session || byId("game").hidden) return;
   const { control, board } = session;
-  if (ev.key === "z" || ev.key === "Z" || ev.key === "y" || ev.key === "Y") {
-    // Z undoes; Shift+Z or Y redoes — with Ctrl or ⌘ too, as elsewhere
-    ev.preventDefault();
-    if (ev.key === "y" || ev.key === "Y" || ev.shiftKey) redo();
-    else undo();
-  } else if (ev.key === "x" || ev.key === "X") control.setRemoving(!board.removing);
-  else if (ev.key === "Escape") {
-    if (!won.hidden) dismiss();
-    else control.setRemoving(false);
-  } else if (ev.key === "r" || ev.key === "R") control.turn(ev.shiftKey ? 1 : -1);
+  if (ev.key === "x" || ev.key === "X") control.setRemoving(!board.removing);
+  else if (ev.key === "Escape") control.setRemoving(false);
+  else if (ev.key === "r" || ev.key === "R") control.turn(ev.shiftKey ? 1 : -1);
   else if (ev.key === "e" || ev.key === "E") control.turn(1);
   else if (ev.key === "f" || ev.key === "F") control.flip();
   else if (ev.key === "h" || ev.key === "H") void showHint();
 });
 new ResizeObserver(() => session?.board.layout()).observe(host);
+// The win panel's room is measured in the page's fonts: once they are in, the
+// tray card is fitted to it again.
+document.fonts?.addEventListener("loadingdone", () => session?.board.layout());
 // Leaving the page, or the app going to the background (where an iPhone may
 // close it): the board in play is kept with the time spent on it so far.
 const keepNow = (): void => {
@@ -748,13 +734,13 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("popstate", route);
 
-/** The level's name: on a phone a faint label on the page behind the board;
- * on a desktop the header's title, between its two clusters of buttons — the
- * one element, moved. */
+/** The level's name: on a phone held upright a faint label on the page
+ * behind the board; on a desktop, or a phone held sideways, the header's
+ * title, between its two clusters of buttons — the one element, moved. */
 function placeName(): void {
   const name = document.querySelector<HTMLElement>(".board-name")!;
   const header = document.querySelector<HTMLElement>("#game .hud")!;
-  if (wide.matches) {
+  if (wide.matches || sideways.matches) {
     if (name.parentElement !== header)
       header.insertBefore(name, header.querySelector(".hud-right"));
   } else if (name.parentElement !== byId("stage")) byId("stage").prepend(name);
@@ -770,6 +756,14 @@ function crossed(): void {
   } else route();
 }
 wide.addEventListener("change", crossed);
+// Turning a phone sideways or back moves the name the same way; any other
+// screen lays itself out by the stylesheet alone.
+sideways.addEventListener("change", () => {
+  if (session && !byId("game").hidden) {
+    placeName();
+    session.board.layout();
+  }
+});
 twoColumns.addEventListener("change", () => {
   if (!byId("tiling").hidden) route();
 });
@@ -789,6 +783,7 @@ requestAnimationFrame(() => document.body.setAttribute("data-ready", "1"));
 // A seam for checking the game by hand or from a script, in dev builds only:
 // `__reptiles.fill()` finishes the board: the board's own tiles that still
 // fit, then a search (backtracking where it must).
+let demo: { key: string; moves: Move[] } | null = null;
 if (import.meta.env.DEV) {
   Object.assign(window, {
     __reptiles: {
@@ -811,6 +806,41 @@ if (import.meta.env.DEV) {
         session.puzzle.commit();
         session.board.draw();
         changed();
+      },
+      /** The board played through as `demoPlan` lays it, for the store
+       * videos (scripts/make-store-videos.mts): each move's presses and the
+       * tile's kind, and where its middle is dropped in board units. */
+      plan(): { kind: number; flip: boolean; turns: number; at: XY }[] {
+        if (!session) return [];
+        const level = session.puzzle.level;
+        if (demo?.key !== level.key) demo = { key: level.key, moves: demoPlan(level) };
+        return demo.moves.map(({ kind, flip, turns, at }) => ({ kind, flip, turns, at }));
+      },
+      /** Lay the plan's first `n` moves at once, the tray held as the last
+       * left it: the part of the board a video starts past. */
+      layPlan(n: number): void {
+        if (!session) return;
+        const level = session.puzzle.level;
+        if (demo?.key !== level.key) demo = { key: level.key, moves: demoPlan(level) };
+        const moves = demo.moves.slice(0, n);
+        for (const m of moves) session.puzzle.place(m.kind, m.spot, m.rot, m.flipped);
+        const last = moves[moves.length - 1];
+        if (last) {
+          session.board.turn = last.rot;
+          session.board.flip = last.flipped;
+        }
+        session.puzzle.commit();
+        session.board.draw();
+        changed();
+      },
+      /** A board point (board units) on the screen, in client pixels. */
+      clientAt(point: XY): XY | null {
+        return session?.board.clientAt(point) ?? null;
+      },
+      /** A tray tile's middle on the screen, in client pixels: pressed there,
+       * the tile is held by its middle. */
+      trayAt(kind: number): XY | null {
+        return session ? session.board.clientAt(session.board.trayCentre(kind)) : null;
       },
     },
   });

@@ -57,13 +57,13 @@ test("the real repo's games: Hypersweeper on its own project, Rep-tiles on the s
   ]);
 });
 
-test("the flagship keeps its analytics, site variable and App Store link", () => {
+test("the flagship keeps its analytics and site variable; both games link their App Store page", () => {
   const games = listGames(ROOT);
   const [hs] = deployMatrix(games);
   assert.equal(hs.analytics, "1");
   assert.equal(hs.siteUrlVariable, "SITE_URL");
   assert.equal(games[0].appStore, "https://apps.apple.com/us/app/hypersweeper/id6822071409");
-  assert.equal(games[1].appStore, null);
+  assert.equal(games[1].appStore, "https://apps.apple.com/us/app/rep-tiles-puzzle/id6838100108");
   assert.ok(games.every((g) => g.description));
 });
 

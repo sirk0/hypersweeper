@@ -13,11 +13,12 @@
 // what taking tiles back off is for.
 //
 // Once the board is finished it is locked: no tile is picked up, laid or
-// taken off, and the tray does not turn or flip, until an undo or a restart
-// (main.ts) leaves it unfinished; pinch, pan and wheel zoom still work.
+// taken off, and the tray does not turn or flip, until a restart (main.ts)
+// leaves it unfinished; pinch, pan and wheel zoom still work.
 //
 // Each finished move — a tile laid, moved or taken off — is committed to the
-// puzzle's undo list (`Puzzle.commit`); a tile lifted and put back is no move.
+// puzzle (`Puzzle.commit`), which is what a board kept is (saved.ts); a tile
+// lifted and put back is no move.
 //
 // A tile lands only as it is held. The rotate controls — one each way (R and
 // Shift+R) — turn every tray tile at once, and the tile in hand, before or
@@ -76,8 +77,10 @@ export interface DragControl {
   /** Where the last tile laid landed across the screen, -1..1: what the win
    * flourish leans toward. */
   lastPan(): number;
-  /** Put a tile in hand back where it came from, ending the drag — before an
-   * undo or a redo lays the board anew. */
+  /** Where the last tile laid landed on the screen (client pixels), or null
+   * before one is: where the win's confetti bursts from. */
+  lastAt(): XY | null;
+  /** Put a tile in hand back where it came from, ending the drag. */
   cancel(): void;
 }
 
@@ -89,6 +92,8 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
   let frame = 0;
   /** Where the last tile landed across the screen (`SvgBoard.panAt`). */
   let lastPan = 0;
+  /** …and where on the screen (`SvgBoard.clientAt`). */
+  let lastAt: XY | null = null;
   /** Every pointer down on the board that is not on a control, where it is now. */
   const touches = new Map<number, XY>();
   /** A pan (one pointer) or a pinch (two) in progress: the pointers, and their
@@ -128,7 +133,7 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
     changed();
   };
 
-  /** The end of a move: on the undo list, if the tiles down changed. */
+  /** The end of a move: the puzzle's layout, if the tiles down changed. */
   const done = (): void => {
     puzzle.commit();
     settle();
@@ -172,6 +177,7 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
     const step = dir * puzzle.level.turn;
     board.turn = mod(board.turn + step);
     board.draw();
+    board.animateTurn(dir);
     if (drag) {
       drag.rot = mod(drag.rot + step);
       drag.outline = board.outline(drag.kind, drag.rot, drag.flip);
@@ -241,7 +247,7 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
     let outline: Loop[];
     let c: XY;
     let origin: Placed | null = null;
-    // A finished board is locked until an undo or a restart: a press on a
+    // A finished board is locked until a restart: a press on a
     // tile, placed or in the tray, only pans, as one on bare board does.
     const tray = puzzle.won ? null : target.closest("[data-tray]");
     const placed = puzzle.won ? null : target.closest("[data-tile]");
@@ -366,7 +372,9 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
       puzzle.place(d.kind, ghost, d.rot, d.flip);
       // A click from where it landed — the tile's middle across the screen;
       // putting a lifted tile back is silent.
-      lastPan = board.panAt(centroidOf(loopsOf(ring, ghost).map((l) => l.xy)));
+      const mid = centroidOf(loopsOf(ring, ghost).map((l) => l.xy));
+      lastPan = board.panAt(mid);
+      lastAt = board.clientAt(mid);
       playSound({ kind: "place", sides: sides(puzzle.level.tiles[d.kind]!), pan: lastPan });
       // The last tile is felt as the finish instead (main.ts), not a tap and
       // then the finish on top of it.
@@ -400,5 +408,5 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
   // Safari's own pinch, which would zoom the page rather than the board.
   for (const type of ["gesturestart", "gesturechange", "gestureend"])
     svg.addEventListener(type, (ev) => ev.preventDefault());
-  return { turn, flip, setRemoving, lastPan: () => lastPan, cancel };
+  return { turn, flip, setRemoving, lastPan: () => lastPan, lastAt: () => lastAt, cancel };
 }

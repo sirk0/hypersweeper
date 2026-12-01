@@ -108,7 +108,6 @@
   --tray-plate: #f0e8dc;
   --button: var(--panel);
   --button-edge: var(--border);
-  --scrim: rgba(30, 28, 24, 0.45);
   --card: var(--panel);
   /* Header controls, on Hypersweeper's scale: every button a fraction of
      `--hud-btn`, which is 44px (Apple's touch target) wherever that fits. */
@@ -198,7 +197,6 @@
     --tray-strip: #2e2b25;
     --tray-plate: #3a362f;
     --tray-shadow: rgba(0, 0, 0, 0.45);
-    --scrim: rgba(0, 0, 0, 0.55);
   }
 }
 
@@ -270,7 +268,6 @@
   --tray-strip: #2e2b25;
   --tray-plate: #3a362f;
   --tray-shadow: rgba(0, 0, 0, 0.45);
-  --scrim: rgba(0, 0, 0, 0.55);
 }
 
 * {
@@ -387,7 +384,7 @@ button.primary {
 }
 
 /* A level's header holds five buttons, two a side and three: no clock — the
-   time taken shows only on the win card — so the middle is left empty. */
+   time taken shows only on the win panel — so the middle is left empty. */
 #game .hud {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
@@ -502,6 +499,23 @@ button.primary {
 .board-name .count::before,
 .board-name .board-of::before {
   content: "· ";
+}
+
+/* The level's difficulty before its name: the three bars, as a tiling's
+   page draws them, in the label's own ink. */
+.board-name .level-band svg {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+}
+
+.board-name .level-band .bar {
+  stroke: currentColor;
+}
+
+.board-name .level-band .bar.on {
+  fill: currentColor;
 }
 
 /* A vertex-rule level's sign beside its name (icons.ts `vertexFigure`): the
@@ -1014,6 +1028,18 @@ button.primary {
   stroke: var(--muted);
 }
 
+/* A rotate control just pressed: its face flashes the accent and fades back
+   (svgBoard.ts's animateTurn, which also pops it and swings its arrow). */
+.knob-face.pressed {
+  animation: knob-pressed 0.32s ease-out;
+}
+
+@keyframes knob-pressed {
+  from {
+    fill: var(--accent);
+  }
+}
+
 .knob-arc {
   fill: none;
   stroke: var(--ink);
@@ -1055,8 +1081,9 @@ button.primary {
   cursor: pointer;
 }
 
-/* A finished board is locked until an undo or a restart (drag.ts): nothing
-   to pick up, and the tray and its controls fade back. */
+/* A finished board is locked until a restart (drag.ts): nothing
+   to pick up, and the tray and its controls fade back — or, on a level (not
+   the tutorial), go, the win panel taking the card (main.ts). */
 .finished .tile,
 .finished .knob {
   cursor: default;
@@ -1066,6 +1093,12 @@ button.primary {
 .finished .tray-controls {
   opacity: 0.4;
   transition: opacity 0.3s ease;
+}
+
+.showing-result .tray-layer,
+.showing-result .tray-controls,
+.showing-result .tray-scroll {
+  display: none;
 }
 
 .removing .tile:not(.in-tray):hover {
@@ -1127,6 +1160,7 @@ button.primary {
   .hint-ghost,
   .hint-off,
   .knob.hinted .knob-face,
+  .knob-face.pressed,
   .hud-btn.thinking svg {
     animation: none;
   }
@@ -1217,47 +1251,109 @@ button:disabled {
   cursor: default;
 }
 
+/* The win panel (view/winPanel.ts): laid over the tray card once the board
+   is finished, in place of its tiles — never over the board. svgBoard.ts
+   places the card and sets its box here (`--card-*`, in the stage's pixels),
+   having kept it big enough for the panel from the start. The card itself is
+   the SVG's; the panel only draws what is in it. */
 .won {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  left: var(--card-x, 0px);
+  top: var(--card-y, 0px);
+  width: var(--card-w, 0px);
+  height: var(--card-h, 0px);
   display: grid;
   place-items: center;
-  background: var(--scrim);
+  pointer-events: none;
 }
 
 .won[hidden] {
   display: none;
 }
 
+/* The hidden copy the panel's size is measured on (`panelSize`). */
+.won-probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* A win's confetti (view/confetti.ts): over the whole screen, the win panel
+   too, and never in the way of a tap. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
 .won-card {
-  position: relative;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 20px 24px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   text-align: center;
-  max-width: calc(100vw - 32px);
+  pointer-events: auto;
 }
 
+/* "Tiled!" and the time, on one line. */
+.won-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.won-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.won-time {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The three stars, each over a word on what earned it or lost it. */
 .won-stars {
-  font-size: 2rem;
-  line-height: 1;
-  margin: 4px 0 10px;
-  color: var(--star);
-  letter-spacing: 0.1em;
-}
-
-.won-detail {
   list-style: none;
   padding: 0;
-  margin: 0 0 14px;
-  text-align: left;
-  font-variant-numeric: tabular-nums;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 
-.won-detail li {
-  margin: 2px 0;
+.won-stars li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.won-star {
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--star);
+}
+
+.won-caption {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.won-stars .lost .won-caption {
+  color: var(--muted);
 }
 
 .stars {
@@ -1273,16 +1369,6 @@ button:disabled {
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
-}
-
-.won-actions [hidden] {
-  display: none;
-}
-
-.won-title {
-  font-size: 1.6rem;
-  font-weight: 700;
-  margin: 0 0 4px;
 }
 
 /* -- screens: home, catalog, a level ------------------------------------- */
@@ -1360,9 +1446,18 @@ button:disabled {
   gap: 10px;
 }
 
-/* More games (home.ts): a quiet link under Tilings, web builds only. */
+/* Under Tilings (home.ts), web builds only: one row, More games at the left
+   and Apple's App Store badge at the right — or either alone, centred. */
+.home-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+/* More games: a quiet link. */
 .home-games {
-  align-self: center;
   padding: 4px 12px;
   color: var(--muted);
   font-size: 0.85rem;
@@ -1373,6 +1468,27 @@ button:disabled {
 .home-games:hover,
 .home-games:focus-visible {
   color: var(--accent);
+}
+
+/* Apple's badge, its file unaltered: at least 40px tall, a quarter of its
+   height clear all round (Apple's terms; Hypersweeper's docs/ui.md). */
+.store-badge {
+  flex: none;
+  display: block;
+  margin: 10px;
+  line-height: 0;
+  border-radius: 7px;
+}
+
+.store-badge img {
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+.store-badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .home-pick {
@@ -1539,8 +1655,8 @@ button:disabled {
    Tilings is the groups' index (view/catalog.ts, `renderGroupIndex`), a card
    each; a group's page is its families, each a grid of small cards that
    wraps — the picture, the name and the stars, no more — so the page scrolls
-   one way only. The desktop block at the foot gives the cards back their
-   size, their bars and their counts. */
+   one way only. The desktop block at the foot keeps them small, a little
+   wider, and gives them back their difficulty bars. */
 .group-list {
   display: flex;
   flex-direction: column;
@@ -1671,10 +1787,27 @@ button:disabled {
   gap: 4px 18px;
 }
 
+/* A board's card and a tile set's are one size, in grids of one column
+   count (`--pick-cols`): four to a row on a phone held upright, the page
+   scrolling where there are more rows than fit; as many as the width takes
+   on one held sideways (below), the boards and the tiles alike. The
+   desktop's two columns size their own (the block at the foot). */
+.picker {
+  --pick-cols: 4;
+  --pick-gap: 6px;
+}
+
 .board-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(64px, calc(25% - 4px)), 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(var(--pick-cols), minmax(0, 1fr));
+  gap: var(--pick-gap);
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .picker:not(.wide) .board-grid,
+  .picker:not(.wide) .pick-tiles .marking-row {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  }
 }
 
 .tiling-groups .board-grid {
@@ -1711,9 +1844,9 @@ button:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
-  padding: 3px 2px 2px;
+  padding: 4px 4px 3px;
   border-radius: 14px;
   box-shadow: var(--shadow);
 }
@@ -1721,7 +1854,6 @@ button:disabled {
 .outline-slot {
   display: block;
   width: 100%;
-  max-width: 72px;
   aspect-ratio: 1;
 }
 
@@ -1809,11 +1941,8 @@ button:disabled {
   /* three to a row, as wide as the page allows on a phone — but no wider
      than leaves a row of them on screen under the boards on a wide, short
      desktop window, where a third of the width is taller than the room */
-  grid-template-columns: repeat(
-    3,
-    minmax(0, max(120px, min(320px, calc((100dvh - 520px) * 1.25))))
-  );
-  gap: 6px;
+  grid-template-columns: repeat(var(--pick-cols), minmax(0, 1fr));
+  gap: var(--pick-gap);
   overflow: visible;
   padding: 2px 16px 8px;
 }
@@ -1828,6 +1957,39 @@ button:disabled {
   display: block;
   width: 100%;
   aspect-ratio: 1.25;
+}
+
+/* On a phone a tile set's card is a board's: the same box, the picture
+   square, one line under it — its difficulty and its stars where a board's
+   has its stars. */
+.picker:not(.wide) .marking-card {
+  gap: 2px;
+  padding: 4px 4px 3px;
+  border-radius: 14px;
+}
+
+.picker:not(.wide) .tray-slot {
+  aspect-ratio: 1;
+}
+
+.picker:not(.wide) .board-card .stars,
+.picker:not(.wide) .marking-card .card-meta {
+  display: flex;
+  align-items: center;
+  height: 16px;
+}
+
+.picker:not(.wide) .marking-card .card-meta {
+  padding: 0 2px;
+}
+
+.picker:not(.wide) .marking-card .card-meta .bars {
+  width: 16px;
+  height: 16px;
+}
+
+.picker:not(.wide) .marking-card .card-meta .star {
+  font-size: 0.7rem;
 }
 
 .tray-slot .tray-icon {
@@ -2208,13 +2370,6 @@ a.settings-row:active {
   text-align: center;
 }
 
-/* The win card's ✕, in its top-right corner: closes it to look at the board. */
-.won-close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-}
-
 /* The tray shelf's scroll bar, under its tiles (beside them in landscape),
    shown only while they run past the strip. The hit area is the bar's whole
    row, so a finger finds it. */
@@ -2232,6 +2387,113 @@ a.settings-row:active {
 
 .tray-scroll-thumb {
   fill: var(--muted);
+}
+
+/* -- a phone held sideways -------------------------------------------------
+   Under 501px tall — `SIDEWAYS_QUERY` in view/groups.ts holds too, and the
+   two must match; never the desktop, which starts at 501px. Home's four
+   picks go two to a row (Easy and Medium, then Hard and Tilings) and
+   Tilings' five groups two to a row, so neither needs to scroll; a level's
+   name moves into its header (main.ts, `placeName`), as on a desktop, and the
+   board takes the line it had over it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --label-room: 0px;
+  }
+
+  .home {
+    overflow-y: auto;
+    padding: max(10px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
+    gap: 2px;
+  }
+
+  .home-title {
+    font-size: 2.25rem;
+  }
+
+  .home-sub {
+    margin: 0 0 10px;
+  }
+
+  .home-picks {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    gap: 10px;
+    width: min(640px, 100%);
+  }
+
+  .home-bands,
+  .home-more {
+    display: contents;
+  }
+
+  .home-pick {
+    padding: 12px 14px;
+  }
+
+  .home-links {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .group-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+    padding: 0 16px 4px;
+  }
+
+  #catalog .catalog-list {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .group-card {
+    gap: 10px;
+    padding: 8px 12px 8px 8px;
+  }
+
+  .group-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .group-name {
+    font-size: 1rem;
+  }
+
+  .group-hint {
+    -webkit-line-clamp: 1;
+  }
+
+  /* A level's header keeps its buttons' size, but not the room under them:
+     the board's own margin is gap enough. */
+  #game .hud {
+    padding-bottom: 2px;
+  }
+
+  /* The level's name in the header, between Back and the hint, as on a
+     desktop — cut short with an ellipsis where it runs long. */
+  #game .hud .board-name {
+    position: static;
+    grid-column: 2;
+    padding: 0 8px;
+    color: var(--ink);
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    opacity: 1;
+  }
+
+  #game .hud .board-name .level {
+    font-weight: 600;
+  }
+
+  #game .hud .board-name .board-of,
+  #game .hud .board-name .count,
+  #game .hud .board-name .thinking {
+    color: var(--muted);
+  }
 }
 
 /* -- the desktop: a sidebar and a pane --------------------------------------
@@ -2398,6 +2660,12 @@ a.settings-row:active {
     margin: 0 4px;
   }
 
+  /* The badge under Settings, its left edge on the rows' icons. */
+  .side-footer .store-badge {
+    width: max-content;
+    margin: 10px 16px 0;
+  }
+
   /* -- the pane's header: a title in Caprasimo, the page's hint under it --- */
   .pane-head {
     display: block;
@@ -2555,47 +2823,30 @@ a.settings-row:active {
     font-size: 1.15rem;
   }
 
+  /* The phone's small cards, a little wider, as many to a row as fit: the
+     picture, the name (two lines at most, every card's room for two, so a
+     row's stars line up) and one line under it — the difficulty bars and the
+     stars. The boards and tile sets counts stay hidden, as on a phone. */
   #catalog-list .family-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
-    gap: 16px;
-    overflow: visible;
-    padding: 4px 0 14px;
-  }
-
-  #catalog-list .card {
-    width: auto;
-    gap: 6px;
-    padding: 14px 12px 10px;
-    border-radius: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    padding: 2px 0 10px;
   }
 
   #catalog-list .card-name {
-    display: flex;
-    font-size: inherit;
+    font-size: 0.78rem;
     min-height: 2.5em;
-    overflow: visible;
-  }
-
-  #catalog-list .card-levels {
-    display: flex;
   }
 
   #catalog-list .card-meta .bars {
     display: block;
+    width: 16px;
+    height: 16px;
   }
 
   #catalog-list .card-meta {
     justify-content: space-between;
-    margin-top: 0;
-  }
-
-  #catalog-list .card-meta .star {
-    font-size: 0.8rem;
-  }
-
-  #catalog-list .card-stars {
-    font-size: 0.75rem;
+    padding: 0 2px;
   }
 
   #catalog-list .card-art {

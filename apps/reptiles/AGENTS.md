@@ -34,7 +34,13 @@ some back off.
   number centred, its ° to the right (`turnGlyph`) — clockwise first (on top
   in landscape, on the left in portrait), and both are left out where nothing
   ever needs turning. No control has a label under it: the step is inside
-  the arrows, and a tooltip names each one and its key.
+  the arrows, and a tooltip names each one and its key. A turn shows itself
+  (`SvgBoard.animateTurn`, called from `turn` in `drag.ts`, a key's too):
+  every tray tile swings from its old way round into the new about its own
+  middle (`.tray-spin`, the tile and its marks), and the control pressed pops,
+  flashes the accent and swings its arrow the same way — about a quarter of a
+  second, none where the device asks for reduced motion (`smoke.spec.ts`, "a
+  turn swings the tray tiles round…").
 - Where a board uses a tile both ways round (the kisrhombille's triangles,
   five of the 2-isohedral levels' tiles, the hat and the turtle),
   a flip control (or F) mirrors every tray tile and the one in hand across
@@ -343,28 +349,25 @@ some back off.
   (`Puzzle.pilesEmpty`) — so a hinted finish with every pile at 0 is two, as
   is an unhinted one with a pile off. No
   clock shows while playing: the time from the first tile down to the last
-  is told only on the win card, with how many hints were shown (a press
+  is told only on the win panel, with how many hints were shown (a press
   again while a hint is on show is not another) — there is no time limit.
   The fastest finish of each level, any number of stars, is kept
-  (`recordTime`, `rep-tiles.times`): the win card says "— a new best!" when
+  (`recordTime`, `rep-tiles.times`): the win panel says "· new best!" when
   one beats it, else "· best m:ss" (a first finish is only its time), and a
   tiling's page shows it on Play ("best 0:42").
-- **Undo and redo** (the hooked arrows at the head of the header's right
-  cluster; Z, and Shift+Z or Y, with or without Ctrl/⌘) step back and forth
-  through moves: a tile laid, moved or taken off. The drag control marks the
-  end of each (`Puzzle.commit`, called by `done` in `drag.ts`); a tile lifted
-  and put back where it was is no move, and a new move clears what was
-  undone. An undo cancels a tile in hand first (`DragControl.cancel`). A
-  hint shown stays shown — undo is not a way back to the no-hint star — and a
-  finished board undone and redone keeps its first finish's time. Undo is
-  the one way back into a finished board, which is otherwise locked (the win
-  card, under Screens).
+- **No undo or redo.** A move — a tile laid, moved or taken off — is taken
+  back by taking the tile off; the header has no undo or redo, and no key
+  does it. The drag control marks the end of each move (`Puzzle.commit`,
+  called by `done` in `drag.ts`; a tile lifted and put back where it was is
+  no move), and the layout it leaves (`Puzzle.layout`) is what a board kept
+  is (below). A finished board is locked; a restart is the way back into it
+  (the win panel, under Screens).
 - **A board left half-covered is kept** (`src/saved.ts`, `rep-tiles.boards`):
   its tiles, the time spent on it so far and the hints shown, saved at every
   move, as a hint is shown, and as the level is left — for another screen,
   another level, or the page hidden (`pagehide`, `visibilitychange`: an
   iPhone may close the app in the background). Opening the level again lays
-  it back (`Puzzle.resume`, nothing to undo), the time running on from where
+  it back (`Puzzle.resume`), the time running on from where
   it was left; on its tiling's page Play reads **Resume**, and a level in
   progress is washed green (`.in-play`, `--fits` — the ✓'s colour — in place
   of the stars' accent): its board's card and its tile set's card there
@@ -428,8 +431,18 @@ some back off.
   unless more are 2% better (`shelfIn`, `fit` in `svgBoard.ts`). Zoomed in,
   a shelf longer than the strip scrolls, with a scroll bar between the
   shelf and the controls: drag its thumb or press its track, drag the
-  strip's bare background, or wheel over it. In landscape the level's name
-  is centred over the board's room, clear of the strip (`--tray-side`). The
+  strip's bare background, or wheel over it. On a phone held sideways
+  (`SIDEWAYS_QUERY`, under 501px tall) the level's name is in the header,
+  between Back and the hint, as on a desktop, and the board takes the line
+  it had over it; a wider landscape screen that is not the desktop keeps it
+  centred over the board's room, clear of the strip (`--tray-side`). The
+  card is never smaller than the **win panel** (Screens, below): measured
+  as the level opens (`PanelSize`), its room is kept from the start, the
+  tray centred across a card it does not fill — so a finish moves and
+  resizes nothing. The panel is about as tall as the plainest tray (the
+  squares' one tile and ✕), so most boards are no smaller for it; one whose
+  tray is shorter gives up a little (the running bond on a 375 × 667 phone,
+  2%). The tutorial keeps no such room. The
   four-kind levels, [3.4.6.4; 4.6.12] and the hat's metatiles, and
   Ammann–Beenker's five coloured tiles, are the ones to check a tray change
   on — on a small phone (375 × 667), a large one, and in landscape.
@@ -439,19 +452,25 @@ grain, Space Grotesk, and Caprasimo for the title — the two fonts bundled in
 `public/fonts`). Home (no query): the title on top; Easy, Medium and Hard,
 the main buttons, in the middle, each dealing a random level of that
 difficulty; Tilings at the foot — all four full-width rows, one under
-another; the difficulties in the accent fill, Tilings in the light one.
+another; the difficulties in the accent fill, Tilings in the light one. On a
+phone held sideways (`SIDEWAYS_QUERY` in `src/view/groups.ts`, under 501px
+tall) the four go two to a row — Easy and Medium, then Hard and Tilings —
+so all of them fit without a scroll (`smoke.spec.ts`, "a phone held
+sideways…").
 Tilings opens the catalog (`?tilings`; old
 `?catalog` links still work, and so do the old Figures screen's `?figures`
 and `?figure=<key>`): on a phone, the five groups the desktop's sidebar
-lists (`MENU_GROUPS`, below), a card each (`renderGroupIndex` in
+lists (`MENU_GROUPS`, below), a card each, two to a row held sideways so
+all five fit (`renderGroupIndex` in
 `src/view/catalog.ts`) — its icon tiling's tray, its name, its hint, how
 many tilings it has and the stars earned of them. A group's card opens its
 page (`?group=<key>`, as on a desktop; Back returns to the groups): its
 families, each a heading over a grid of tiling cards that wraps, four to a
-row on a phone's width, so the page scrolls one way only. A phone's card is
-small — the picture, the name and the stars; the difficulty bars and the
-boards and tile sets counts are a desktop card's (the stylesheet hides them
-below the desktop's width). A card is one picture of the first board's outline with the tray's tiles
+row on a phone's width, so the page scrolls one way only. A card is small —
+the picture, the name and the stars; on a desktop or an iPad it is the same
+small card, 100px or more, as many to a row as fit, with the difficulty bars
+beside the stars (the stylesheet hides the bars below the desktop's width).
+The boards and tile sets counts are in the card but shown nowhere. A card is one picture of the first board's outline with the tray's tiles
 inside it, never crossing it (`src/view/cardArt.ts`, held to it by
 `tests/unit/cardArt.test.ts`). A rep-tile's tile is the outline made small
 (turned at any angle — the right isosceles triangle and the right-angled
@@ -472,7 +491,7 @@ stars earned — its boards' and its tile sets' bests, summed (Piles and stars,
 above) — the card tinted by them; a tiling of one level (the P-pentomino) opens it, any
 other its **page** (`?tiling=<key>`, `src/view/picker.ts`): its boards on
 top, as their outlines in a grid, one dealt at random; under them its
-markings in one row scrolling sideways — Plain first and picked, then its
+markings in a grid under them — Plain first and picked, then its
 matching rules, then its colourings, then its jigsaws — each card the tray's tiles drawn big
 (`trayIcon`), joined edge to edge so they fill the card (`src/view/trayLayout.ts`,
 held to it by `tests/unit/trayLayout.test.ts`): each tile laid with a whole
@@ -488,9 +507,16 @@ The exact ring finds the joins; floats only test overlap and rank the
 arrangements, a beam search keeping those that fill the square round them
 best. Every level's tiles join into one group; one that could not would be
 split into as few joined groups as the search finds, drawn side by side
-(`groupsPlaced`). Three cards to a row, no wider
-than leaves a row of them on screen under the boards on a short desktop
-window, never the board's outline, which is up top, with the level's difficulty. A board's card shows its best stars
+(`groupsPlaced`). On a phone a board's card and a tile set's are **one
+size** — a square picture and one line under it, a board's stars, a tile
+set's difficulty and stars — in grids of one column count: four to a row
+held upright, the page scrolling under its pinned Play where there are more
+rows than fit (every tiling's fit a 390 × 844 screen without; a 375 × 667
+one scrolls the busiest), and held sideways (`orientation: landscape`, under
+500px tall) as many as the width takes, 88px or more, boards and tiles
+alike. The desktop's two columns keep their own: tile sets three to a row,
+wider than tall, the boards smaller. A tile set's card is never the board's
+outline, which is up top, with the level's difficulty. A board's card shows its best stars
 with any tiles, a tile set's its best on any board, each tinted by them; then
 Play, pinned to the foot of the screen, naming the level, with the picked
 board and tiles' own stars (on a desktop, beside its picture instead). A board the picked
@@ -506,33 +532,64 @@ default) or Off — and its volume (below), **Haptics** where the device can buz
 iPhone in the app, an Android browser; on by default), and the tiling past a finished board, a switch, off by
 default (below) — then shows the version, checks for updates (the shared check in `@tiling/platform`) and
 links the **privacy policy** (`public/privacy.html`, served as `/privacy`, in
-a new tab); the update row and the policy link are left out of a packaged
-build. Under Tilings on home, a quiet **More games ↗** links to the shared
+a new tab); the update row is left out of a packaged build, and there the
+policy link opens the bundled `privacy.html` in place (App Review asks for
+the link inside the app; its "Play Rep-tiles" link comes back). Under Tilings on home, a quiet **More games ↗** links to the shared
 site, <https://tiling-games.pages.dev/> (on a desktop, a row at the head of
 the sidebar's foot, above How to play); it opens in a new tab, and like the
 update row it is left out of a packaged build — its address is the shared Vite
-preset's `__GAMES_SITE_URL__`, read from `site/site.json` and null there. The **?** in home's top-right corner (Hypersweeper's, too) opens **How
+preset's `__GAMES_SITE_URL__`, read from `site/site.json` and null there. Beside
+it, at the right of the same row, is **Apple's App Store badge** (`appStoreBadge`
+in `home.ts`), linking to the iPhone and iPad app; on a desktop it is the
+sidebar foot's last thing, under Settings. It is Apple's file, unaltered
+(`site/app-store-badge.svg`, which the landing page and Hypersweeper show too),
+at 40px tall with clear space round it, as Apple's terms ask ("More games, and
+the App Store" in `apps/hypersweeper/docs/ui.md`). It opens in a new tab and is
+left out of a packaged build: its address is `__APP_STORE_URL__`, which the preset
+reads from `packaging.json` `appStore` and which is null there. The same `appStore` gives the web
+build Safari's Smart App Banner (`apple-itunes-app`) and the landing page's
+card its badge. The **?** in home's top-right corner (Hypersweeper's, too — drawn
+here, a hook and a dot centred in the ring, not a font's glyph, which sat
+low) opens **How
 to play** (`?help`, `src/view/help.ts`): the puzzle, laying, turning,
 flipping and taking off tiles with their keys, marks, the stars and the hint,
 zoom — drawn as the settings are; every line of it is a statement about the
 code, so it changes with the behaviour it describes. On a desktop both are in
-the sidebar's foot. `smoke.spec.ts` pins all three, and More games. Levels are picked in
+the sidebar's foot. `smoke.spec.ts` pins all three, and More games and the
+badge. Levels are picked in
 Tilings. A level is `?level=<key>`: one header row, Hypersweeper's —
-home and back, then (no clock: the time taken is on the win card) undo, redo, the hint, restart,
+home and back, then (no clock: the time taken is on the win panel) the hint, restart,
 and a die that deals another board of the same difficulty as this one — then
-the level's name, which board it is (`board 2/6`) and the coverage as a faint
+the level's difficulty as the three bars (`#level-band`; none in the
+tutorial), its name, which board it is (`board 2/6`) and the coverage as a faint
 label on the page behind the board, which fills the rest
 of the screen, the tray on a strip along the bottom (portrait) or the right
-(landscape). The win card has Play again and Next level (another level of
-the same difficulty, dealt at random as the die deals), and an ✕ in its
-corner that closes it to look at the finished board (as do Escape and a tap
-outside it). The card shows once a finish: a finished board is **locked**
-(`drag.ts`) — no tile picked up, laid or taken off, the tray and its controls
-faded and inert (`svg.board.finished`), only zoom and pan — and the coverage
-label reads "Tiled ★★☆" in place of 100%, until an undo steps back off the
-finish (the card shows again if it is finished anew) or a restart. Each move between screens
-is a history entry, so the browser's Back works (a tile's move is not: undo
-is the header's).
+(landscape). A finish throws Hypersweeper's confetti (`src/view/confetti.ts`:
+its colours, its two fountains low on either side and a burst from the last
+tile laid, its speeds and lives, on a 2D canvas over the whole screen that
+takes no taps and goes once the last strip has fallen) — never in the
+tutorial, nor where the device asks for reduced motion. The finish is told
+by the **win panel** (`src/view/winPanel.ts`, `#won`), never a popup: it
+takes the tray card's place, the shelf, scroll bar and controls going from
+it (`svg.board.showing-result`), laid over the card where `svgBoard.ts` says
+it is (`--card-x`, `-y`, `-w`, `-h` on `#stage`) — "Tiled!" and the time on
+one line, the three stars each over a word on what earned or lost it
+("Covered", "No hints" or "2 hints", "Piles at 0" or "1 pile off", the whole
+sentence its tooltip), then Play again and Next level (another level of the
+same difficulty, dealt at random as the die deals). It covers nothing, so
+nothing closes it: no ✕, Escape or tap outside. A finished board is
+**locked** (`drag.ts`) — no tile picked up, laid or taken off, only zoom and
+pan, zoomed in or out the card keeping its size — and the coverage label
+reads "Tiled ★★☆" in place of 100%, until a restart or Play again. In the
+tutorial there is no panel: the tray stays, faded (`svg.board.finished`). Each move between screens
+is a history entry, so the browser's Back works (a tile's move is not). The
+header's **Back goes one level up**, never back to wherever the player came
+from (`up` in `main.ts`): a level to its tiling's page, with it picked (a
+tiling of one level, which has no page, to its group's page), a tiling's
+page to its group's, a group's page to Tilings' groups (home on a desktop,
+whose sidebar lists them), and those to home — however the screen was
+reached, a link or a level dealt from home. `smoke.spec.ts` ("Back goes one
+level up…") pins it.
 
 **The first-run tutorial** (`?tutorial`, `src/tutorial.ts`) — four tiny
 boards, one lesson each: *Drag* (a 2×2 of squares, nothing to turn), *Turn*
@@ -568,8 +625,7 @@ heard while dragged and kept when let go. A click as a tile lands, pitched by
 its shape (Hypersweeper's cell-opening click, `strikeVoice`); a short centred
 beep as the tray turns, gliding up one way round and down the other
 (`glideVoice`; flip is silent); and the win flourish as the board is
-finished (`flourishVoices`) — again only after an undo and it is finished
-anew. Putting a lifted tile back is silent. **Stereo:** a click is
+finished (`flourishVoices`). Putting a lifted tile back is silent. **Stereo:** a click is
 panned to where the tile's middle landed across the screen
 (`SvgBoard.panAt`, -1 at the left edge to +1 at the right — the whole
 screen, as the speakers are, so on a desktop, the tray on the right, the
@@ -593,12 +649,12 @@ viewport behind `#game`, which isolates), lined up with the board's, and the boa
 then be zoomed out past the fit to see more of it: to `WON_MIN_ZOOM` (a
 third), held up where its tiles would be under `MIN_TILE_PX` across or the view
 would outrun how far the tiling is known; the tray keeps its fitted size.
-An undo off the finish takes them away and fits the board again. Where the tiling
+A restart takes them away and fits the board again. Where the tiling
 comes from is `src/extension.ts`, below. Three levels' boards have none
 (pentagon13 and pentagon15, whose windows sit in no wider window, and the
 right-angled fish, which grows once only and shows no period), and the round
 Spectre's outlines are its corners joined straight. `smoke.spec.ts` ("the win
-card's Exit…" with it off, "with its setting on…") pins it.
+panel, in the tray card…" with it off, "with its setting on…") pins it.
 
 **The desktop** — from 900px wide and 501px tall, or a tablet held upright
 (720 × 800): Hypersweeper's own query (`WIDE_QUERY` in
@@ -853,7 +909,7 @@ the desktop's in `tests/e2e/desktop.spec.ts`,
 a tiling's page — a board, its tiles, Play — the card pictures, settings, the header, the hint (followed to a two-star finish), rotating both ways, wheel and pinch zoom, the tray at
 board scale, every tile on screen at first, its rows and, zoomed in, its scroll bar, the family names, the Spectre's round
 edges, the hat's family's flip and 60° turn, a tile of several pieces moving as one, a coloured board's bands and lines, Ammann–Beenker's rule read off its patch and its colouring, a won board and
-its ✕) and every level — every marking on every board — and tiling page opening with no error
+its win panel, which moves nothing) and every level — every marking on every board — and tiling page opening with no error
 (`tests/e2e/every-level.spec.ts`). It packages as an offline desktop app through the
 shared shell — `make desktop-run GAME=reptiles`, `make mac-app GAME=reptiles`
 — from `packaging.json` (see `shells/desktop/README.md`); its data lives in
@@ -927,13 +983,19 @@ npm run colourings   # list each painted tiling's lined and coloured levels into
 npm run levels       # build every first board and list them into src/levelIndex.json (seconds)
 npm run difficulty   # re-measure every board into src/difficulty.json (half an hour on four cores, a process per core; ONLY=missing measures only boards it does not list yet)
 npm run icons        # redraw public/favicon.svg, the PNG icons and packaging/icon.png
+npm run store-screenshots # the App Store screenshots (ios/README.md, "Screenshots")
+npm run store-videos # the App Store app previews and a 1080p promo of Tile(1,1) played through (ios/README.md; needs ffmpeg)
 ```
 
 or from the root: `make reptiles-install`, `make reptiles-run`, `make reptiles-test`,
 `make reptiles-e2e`.
 `?level=<key>` opens a level directly. In dev builds `window.__reptiles.fill()`
 finishes the board (the board's own tiles that still fit, then a search) — the
-quick way to see the win state.
+quick way to see the win state. The same seam serves the store scripts:
+`lay(n)` (part of a board, for the screenshots), and for the videos `plan()`
+(the board played through, `src/demoPlan.ts`), `layPlan(n)` (its first `n`
+moves at once), `clientAt(point)` and `trayAt(kind)` (where a board point and a
+tray tile's middle are on screen).
 
 ## Layout
 
@@ -1203,7 +1265,12 @@ quick way to see the win state.
   holds the mark the tile across must bring (`partner`), a tile lies along it
   only with that mark, whole, and covering a tile leaves its marks' partners.
   The rim takes any mark, but a jigsaw's (`Level.regionMarks`, passed to
-  `Frontier.ofRegion`), which asks for the mark of the tile along it.
+  `Frontier.ofRegion`), which asks for the mark of the tile along it — so a
+  marked side laid along the rim may be cut by the rim's own flat points,
+  where two of the board's tiles met (`fitsOne`: the mirrored sphinx in
+  `sphinx.rules`' corner), though never by a corner where it turns, nor by a
+  placed tile's. `tests/unit/markedRim.test.ts` holds every marked board's
+  empty rim to its plain one's fits.
 - `src/colourings.ts` — **the colourings**: `paintings` tries every linear
   colouring of a periodic board in 2 or 3 colours — a tile of translation
   class t at lattice point (i, j) is colour (a·i + b·j + c[t]) mod k — with
@@ -1475,7 +1542,7 @@ quick way to see the win state.
   held by `tests/unit/tally.test.ts`.
 - `src/saved.ts` — the boards in play, kept per level (`saveBoard`,
   `loadBoard`, `forgetBoard`, `hasBoard`, `keptCount`; `fingerprint`), held by
-  `tests/unit/history.test.ts` with undo and redo.
+  `tests/unit/history.test.ts` with `Puzzle.commit`.
 - `src/tutorial.ts` — the first-run tutorial's four boards
   (`tutorialSteps`) and whether it has been seen (`tutorialSeen`,
   `markTutorialSeen`); the coach and the routing are `main.ts`'s
@@ -1491,9 +1558,9 @@ quick way to see the win state.
   there first (blind, it gets lost on V[3.4².6; 3.6.3.6]; on the
   Socolar–Taylor board it takes a quarter of a minute, so its test is left
   out), and `layOwn`, which lays every one of the board's own tiles that
-  still fits — what the dev seam's `fill()` does first. Undo and redo:
-  `commit` marks the end of a move (the layout it leaves is `layout`),
-  `undo`, `redo`, `canUndo`, `canRedo`; `resume` lays a kept board back.
+  still fits — what the dev seam's `fill()` does first. `commit` marks the end of a
+  move (the layout it leaves is `layout`, what a kept board is); `resume`
+  lays a kept board back.
 - `src/view/curve.ts` — drawing a tile: a `Loop` per piece (`loopsOf`),
   drawn as one path with a sub-path each (`loopsPath`), bounded by
   `loopsReach`; and round edges: `outlinePath` (a polygon as an
@@ -1549,7 +1616,11 @@ quick way to see the win state.
   pinned strip the shelf (at the world's scale, its slots in one to three
   rows, `shelfIn`, all on screen at zoom 1, `fit`; clipped to its room and,
   zoomed in, scrolled, `scrollTray`), its scroll bar (`scrollBarBy`,
-  `scrollBarTo`) and the controls' row (a fixed size).
+  `scrollBarTo`) and the controls' row (a fixed size); the card made room
+  for the win panel from the start (`PanelSize`, from `winPanel.ts`).
+- `src/view/winPanel.ts` — the win panel's words (`timeLine`, `starLines`,
+  `fillPanel`) and its size, measured on a hidden copy holding the widest it
+  can say (`panelSize`); `tests/unit/winPanel.test.ts` holds the words.
 - `src/view/home.ts`, `src/view/catalog.ts`, `src/view/cardArt.ts`,
   `src/view/picker.ts`, `src/view/settings.ts`, `src/view/help.ts` — the first screen, Tilings
   (the catalog) and its cards' pictures, a tiling's page (a board, then its
@@ -1566,6 +1637,12 @@ quick way to see the win state.
   tooltip.
 - `src/input/drag.ts` — pointer drag and drop, rotate and flip, the ✕
   remove mode, and pinch, pan and wheel zoom.
+- `src/demoPlan.ts` — a board played through move by move, as a person
+  might: the board's own tiles, each where a drop snaps it (a placement at an
+  open corner), with the flip and rotate presses that hold it so, the one
+  needing fewest presses near the last tile taken next, so the board fills as
+  a sweep. What `npm run store-videos` (`scripts/make-store-videos.mts`) plays;
+  `tests/unit/demoPlan.test.ts` holds every move to one a drag can make.
 
 The geometry is the `@tiling/geometry` workspace package (`packages/geometry`),
 the shared data the `@tiling/data` one (`data/`) and the sound `@tiling/sound`
@@ -1589,7 +1666,13 @@ the shared data the `@tiling/data` one (`data/`) and the sound `@tiling/sound`
   cos one ulp off, up, down and by turns, and fails on any level that comes
   out differently; `tests/e2e/every-level.spec.ts` opens every level and
   every tiling's page, in Chromium (WebKit is not run: the unit test is what
-  catches a level Safari's floats build differently).
+  catches a level Safari's floats build differently). A tile's marks are
+  drawn in floats too, so nothing `decor.ts` chooses may hang on the last
+  bit: a branch's hit on its line takes a hair past a sample point, its
+  angle is read off the line's tangent, and a flat point is no star's.
+  `tests/unit/decorStable.test.ts` draws every marked tray tile at every turn
+  and side with its corners an ulp off and fails on any drawing that changes
+  — a 5-gon's lines once changed as it turned, on an iPhone only.
 - **A level follows a Hypersweeper board** — but for the star tilings, which
   Hypersweeper has no board for: defined in `src/geometry/stars.ts` and
   checked by `tests/unit/stars.test.ts` (a period's tiles a lattice cell's

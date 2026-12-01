@@ -105,6 +105,7 @@ field, to paste as is:
 
 | File | Field | Limit |
 |---|---|---|
+| `subtitle.txt` | Subtitle (words in it, as in the name, are searched: keep them out of the keywords) | 30 |
 | `promotional-text.txt` | Promotional Text | 170 |
 | `description.txt` | Description | 4000 |
 | `keywords.txt` | Keywords (comma-separated, no spaces needed) | 100 |
@@ -112,25 +113,68 @@ field, to paste as is:
 
 Every claim in them is the code's. `apps/reptiles/tests/unit/storeListing.test.ts`
 checks each file against its limit, that "more than N levels" stays below the
-levels the game has (every board of every tiling, plain and marked), and that
-"N tilings" is no more than it has.
+levels the game has (every board of every tiling, plain and marked) but within
+a tenth of it, that "N tilings" is what it has and "fourteen families" as many
+as Tilings lists — so the listing neither promises more than the game nor
+sells it short.
 
 ### Screenshots
 
-`npm run store-screenshots` in `apps/reptiles/` renders eight scenes per slot into
+`npm run store-screenshots` in `apps/reptiles/` renders nine scenes per slot into
 `app-store-screenshots/reptiles/<slot>/` (git-ignored): the Penrose rhombi, the
-hat and Ammann–Beenker's colouring part-covered, the Tilings catalog, a tiling's
-page, the Spectre, a finished kites-and-darts board with its matching rules,
-and home. It serves the packaged build from a Vite dev server, whose
+hat and Ammann–Beenker's colouring part-covered, 3.4.6.4's jigsaw and the
+Cairo pentagonal tiling's lines part-covered, the Tilings catalog, the
+Irregular tiles group, 3.6.3.6's page, and home. It serves the packaged build from a Vite dev server, whose
 `window.__reptiles` seam lays part of a board (`lay(n)`) or all of it (`fill()`),
 in the light scheme, with Chromium emulating the device's safe-area insets so
 the header clears the Dynamic Island. `DEVICES=` and `SHOTS=` render a subset.
+The iPhone Duo's are of its inner display; its status bar inset, 24pt, is an
+estimate until one can be measured, as Hypersweeper's is.
+
+`DEVICES=header` renders the product page banner too: Tile(1,1)'s tiling
+alone, edge to edge, in the game's own colours and strokes, built in the page
+from the game's source (the Spectre's substitution four times over, a window
+of it that the whole banner lies on). It has no focal point, so it reads the
+same however the App Store crops it.
 
 | Folder | Slot | Pixels |
 |---|---|---|
 | `iphone-6.9` | iPhone 6.9" display | 1320 × 2868 |
 | `iphone-6.3` | iPhone 6.1" / 6.3" display | 1206 × 2622 |
+| `iphone-duo` | iPhone Duo (inner display) | 2007 × 2853 |
 | `ipad` | iPad 13" display | 2064 × 2752 |
+| `header` | iOS product page header (iPad and Mac size) | 3840 × 1646 |
+
+### App previews and promo videos
+
+`npm run store-videos` in `apps/reptiles/` records Tile(1,1) (`?level=tile11`)
+being played to the finish — rotate presses, drags, the confetti and the win
+panel — into `app-store-previews/reptiles/<device>/tile11.mp4` (git-ignored),
+in about four minutes for all four:
+
+| Folder | For | Pixels |
+|---|---|---|
+| `iphone-6.9` | the iPhone 6.9" / 6.5" app preview | 886 × 1920 |
+| `iphone-duo` | the iPhone Duo app preview, landscape: the game held sideways | 1920 × 886 |
+| `ipad` | the iPad 13" app preview | 1200 × 1600 |
+| `desktop` | posts (Reddit and the like), with a drawn mouse pointer | 1920 × 1080 |
+
+Each is H.264 (High, yuv420p) at 30 fps with a 48 kHz stereo AAC track of the
+game's own sounds: what App Store Connect asks of an app preview. Without
+`FULL=1` the clip is the board's last part, laid off-camera up to where the
+rest fits in 15–30 s, the preview's limits; `FULL=1` plays it from empty (past
+30 s: for posts only). `DEVICES=`, `LEVEL=<key>`, `SOUND=0` (a silent track) and
+`SCHEME=dark` change the rest. It needs `ffmpeg` on the `PATH` (`brew install
+ffmpeg`).
+
+It plays the board as `src/demoPlan.ts` lays it (`plan()` and `layPlan(n)` on
+the dev seam), with real input — touches on the iPhone and iPad, the mouse on
+the desktop — and renders every frame rather than filming: the page runs on
+Playwright's paused fake clock, stepped a thirtieth of a second a frame, every
+running animation set to that time, and each frame screenshot at the output's
+size. The sound is rendered the same way, through an `OfflineAudioContext` in
+the place of `AudioContext`. So a clip comes out smooth however slow the
+machine is, and the same every run.
 
 ## Releasing
 
@@ -151,8 +195,9 @@ both apps. Every upload needs a commit that has not been uploaded before, as
 the build number is the commit count. The build appears in TestFlight; add it
 to the version and submit it for review there.
 
-Before the first submission, feel the haptics on a real iPhone
-(`make ios-run GAME=reptiles`): the simulator has no Taptic Engine. Once the
-app is live, put its App Store URL in `apps/reptiles/packaging.json` as
-`appStore`, which adds the Smart App Banner to the website and Apple's badge to
-the landing page's card.
+Before a release that changes them, feel the haptics on a real iPhone
+(`make ios-run GAME=reptiles`): the simulator has no Taptic Engine. The app is
+live at <https://apps.apple.com/us/app/rep-tiles-puzzle/id6838100108>.
+`apps/reptiles/packaging.json` holds that URL as `appStore`, and from it the website gets
+Safari's Smart App Banner, Apple's badge beside More games on home (under
+Settings in the desktop sidebar), and the badge on the landing page's card.

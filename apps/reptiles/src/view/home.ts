@@ -6,6 +6,7 @@
 // as its Tilings card draws it, never the board tiled, which would give it
 // away — and no Tilings row: the sidebar lists the tilings.
 
+import APP_STORE_BADGE from "../../../../site/app-store-badge.svg?url";
 import { BARS, type Band } from "../difficulty";
 import { levelByKey } from "../levels";
 import { cardArt } from "./cardArt";
@@ -72,9 +73,11 @@ export function renderHome(
   grid.setAttribute("aria-hidden", "true");
   grid.textContent = "▦";
   more.appendChild(pick("catalog-pick", grid, "Tilings", "Every tiling, in five groups", catalog));
-  // …and under it the way to the other games, a quiet link: only in a web
-  // build (null in a packaged one), in a new tab so the game stays put. The
-  // desktop's is in the sidebar's foot (main.ts), and this row is hidden there.
+  // …and under it one row out to the rest: the other games, a quiet link at
+  // the left, and Apple's App Store badge at the right — only in a web build
+  // (both null in a packaged one), in a new tab so the game stays put. The
+  // desktop's are in the sidebar's foot (main.ts), and this row is hidden there.
+  const links: HTMLElement[] = [];
   if (__GAMES_SITE_URL__) {
     const games = document.createElement("a");
     games.className = "home-games";
@@ -84,9 +87,43 @@ export function renderHome(
     games.dataset["action"] = "more-games";
     games.title = "Every game, on tiling-games.pages.dev";
     games.textContent = "More games ↗";
-    more.appendChild(games);
+    links.push(games);
+  }
+  const badge = appStoreBadge();
+  if (badge) links.push(badge);
+  if (links.length > 0) {
+    const row = document.createElement("div");
+    row.className = "home-links";
+    row.append(...links);
+    more.appendChild(row);
   }
   host.append(bands, more);
+}
+
+/** Apple's own "Download on the App Store" badge, black, linking to this
+ * game's App Store page (on an iPhone or iPad the link opens the App Store).
+ * The artwork is Apple's file as published, unaltered (site/app-store-badge.svg,
+ * which the landing page and Hypersweeper show too), served from this origin:
+ * the CSP allows no other. Apple asks for it at 40px tall or more with clear
+ * space round it (styles.css). Only a web build has it — `__APP_STORE_URL__`
+ * is null in a packaged one, and the App Store app does not advertise itself.
+ * Beside More games under Tilings on a phone, under Settings at the foot of
+ * the sidebar on a desktop (main.ts). */
+export function appStoreBadge(): HTMLAnchorElement | null {
+  if (!__APP_STORE_URL__) return null;
+  const link = document.createElement("a");
+  link.className = "store-badge";
+  link.href = __APP_STORE_URL__;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.dataset["action"] = "app-store";
+  const img = document.createElement("img");
+  img.src = APP_STORE_BADGE;
+  img.alt = "Download on the App Store";
+  img.width = 120;
+  img.height = 40;
+  link.append(img);
+  return link;
 }
 
 function pick(

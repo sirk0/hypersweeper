@@ -269,29 +269,64 @@ test("the colour scheme: Auto follows the device, Light and Dark override it, an
   expect(errors).toEqual([]);
 });
 
-test("More games links to the shared site: under Tilings on a phone, in the sidebar on a desktop", async ({
+test("More games and the App Store badge: under Tilings on a phone, in the sidebar on a desktop", async ({
   page,
 }) => {
-  // The shared site's own address, as the shared Vite preset reads it.
-  const site = JSON.parse(
-    readFileSync(new URL("../../../../site/site.json", import.meta.url), "utf8"),
-  ).url as string;
+  // Both addresses as the shared Vite preset reads them: the shared site's
+  // own, and this game's App Store page (packaging.json `appStore`).
+  const read = (path: string) =>
+    JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as Record<string, unknown>;
+  const site = read("../../../../site/site.json")["url"] as string;
+  const store = read("../../packaging.json")["appStore"] as string;
   const games = page.locator('[data-action="more-games"]:visible');
+  const badge = page.locator('[data-action="app-store"]:visible');
+  const expectBadge = async () => {
+    await expect(badge).toHaveCount(1);
+    await expect(badge).toHaveAttribute("href", store);
+    await expect(badge).toHaveAttribute("target", "_blank");
+    // Apple's badge, from this origin, drawn at Apple's 40px minimum.
+    const img = badge.locator("img");
+    await expect(img).toHaveAttribute("alt", "Download on the App Store");
+    await expect
+      .poll(() =>
+        img.evaluate((el: HTMLImageElement) => ({
+          src: new URL(el.src).origin,
+          loaded: el.complete && el.naturalWidth > 0,
+          height: el.getBoundingClientRect().height,
+        })),
+      )
+      .toEqual({ src: new URL(page.url()).origin, loaded: true, height: 40 });
+  };
   await page.setViewportSize(PHONE);
   await page.goto("/");
   await expect(games).toHaveCount(1);
   await expect(games).toHaveAttribute("href", site);
   await expect(games).toHaveAttribute("target", "_blank");
-  // under the Tilings row, on the home screen
-  const tilings = await page.locator(".catalog-pick").boundingBox();
-  expect((await games.boundingBox())!.y).toBeGreaterThan(tilings!.y + tilings!.height);
+  await expectBadge();
+  // one row under the Tilings row, on the home screen: More games, then the badge
+  const tilings = (await page.locator(".catalog-pick").boundingBox())!;
+  const more = (await games.boundingBox())!;
+  const app = (await badge.boundingBox())!;
+  expect(more.y).toBeGreaterThan(tilings.y + tilings.height);
+  expect(app.y).toBeGreaterThan(tilings.y + tilings.height);
+  expect(Math.abs(more.y + more.height / 2 - (app.y + app.height / 2))).toBeLessThan(2);
+  expect(more.x + more.width).toBeLessThanOrEqual(app.x);
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(games).toHaveCount(1);
   await expect(page.locator('.side-footer [data-action="more-games"]')).toBeVisible();
   await expect(games).toHaveAttribute("href", site);
-  // no App Store page yet, so nothing tells Safari of one
-  await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveCount(0);
+  await expectBadge();
+  // the sidebar's foot: the badge under Settings
+  const settings = (await page.locator('.side-footer [data-side="settings"]').boundingBox())!;
+  const sideBadge = (await page.locator('.side-footer [data-action="app-store"]').boundingBox())!;
+  expect(sideBadge.y).toBeGreaterThanOrEqual(settings.y + settings.height);
+  // and Safari's own banner is told the app's id
+  const id = /\/id(\d+)/.exec(store)![1];
+  await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveAttribute(
+    "content",
+    `app-id=${id}`,
+  );
 });
 
 test("the privacy policy: linked from Settings, served at /privacy under the site's policy", async ({
@@ -326,12 +361,17 @@ test("the level screen: one header row, no level list, a random level of the sam
 }) => {
   const errors = watchErrors(page);
   await page.goto("/?level=cairo");
-  // home, back, undo, redo, the hint, restart and the die — and no clock:
-  // the time taken shows only once the board is finished
-  await expect(page.locator("#game .hud .hud-btn:visible")).toHaveCount(7);
-  await expect(page.locator("#clock")).toHaveCount(0);
+  // home, back, the hint, restart and the die — no undo or redo, and no
+  // clock: the time taken shows only once the board is finished
+  await expect(page.locator("#game .hud .hud-btn:visible")).toHaveCount(5);
+  await expect(page.locator("#undo, #redo, #clock")).toHaveCount(0);
   await expect(page.locator("#game nav, #levels")).toHaveCount(0);
   await expect(page.locator("#level")).toHaveText(/V3²\.4\.3\.4/);
+  // its difficulty before its name: hard, three bars of three
+  const band = page.locator("#level-band");
+  await expect(band).toBeVisible();
+  await expect(band).toHaveAttribute("aria-label", "hard");
+  await expect(band.locator(".bar.on")).toHaveCount(3);
   // Cairo is hard; the die deals another hard level.
   // every level measured hard: from `HARD` (1.0, src/difficulty.ts) up
   const measured = JSON.parse(
@@ -383,6 +423,55 @@ test("rotate turns the tray either way", async ({ page }) => {
   expect(turned).not.toEqual(start);
   await page.locator('[data-turn="-1"]').click();
   await expect(tile).toHaveAttribute("d", start!);
+});
+
+// What a turn's animation runs on: the tray tiles' groups, the control
+// pressed, its arrow and its face (`SvgBoard.animateTurn`).
+const turnAnimations = (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.playState === "running")
+      .map((a) => {
+        const target = (a.effect as KeyframeEffect | null)?.target as Element | null;
+        return target?.getAttribute("class") ?? "";
+      }),
+  );
+
+test("a turn swings the tray tiles round, and the control pressed pops", async ({ page }) => {
+  await page.goto("/?level=tile11");
+  await expect(page.locator("svg.board .tile.in-tray")).toBeVisible();
+  expect(await turnAnimations(page)).toEqual([]);
+  await page.locator('[data-turn="-1"]').click();
+  const running = await turnAnimations(page);
+  expect(running).toContain("tray-spin");
+  expect(running.some((c) => c.includes("knob-rotate-cw"))).toBe(true);
+  expect(running).toContain("knob-arc");
+  expect(running.some((c) => c.includes("knob-face pressed"))).toBe(true);
+  // the R key turns them the same way
+  await expect.poll(() => turnAnimations(page)).toEqual([]);
+  await page.keyboard.press("r");
+  expect(await turnAnimations(page)).toContain("tray-spin");
+  // and it settles: each tile ends exactly where the turn put it
+  await expect.poll(() => turnAnimations(page)).toEqual([]);
+  expect(
+    await page
+      .locator("svg.board .tray-spin")
+      .evaluateAll((gs) => gs.map((g) => getComputedStyle(g).transform)),
+  ).toEqual(["none"]);
+});
+
+test.describe("asking for reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("a turn moves nothing but the tiles' new way round", async ({ page }) => {
+    await page.goto("/?level=tile11");
+    const tile = page.locator("svg.board .tile.in-tray");
+    const start = await tile.getAttribute("d");
+    await page.locator('[data-turn="1"]').click();
+    expect(await tile.getAttribute("d")).not.toEqual(start);
+    expect(await turnAnimations(page)).toEqual([]);
+  });
 });
 
 test("the wheel zooms the board in, and the tray tiles grow with it", async ({ page }) => {
@@ -540,16 +629,18 @@ async function wheelOut(page: Page, steps: number): Promise<number> {
   return (await page.locator("svg.board path.region").boundingBox())!.width;
 }
 
-test("the win card's Exit closes it, leaving the finished board", async ({ page }) => {
+test("the win panel, in the tray card: three stars, the time, no ✕", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/?level=squares");
   await finishSquares(page);
-  // no hint, every pile at 0: three stars
-  await expect(page.locator("#won-stars")).toHaveText("★★★");
-  await expect(page.locator("#won-detail")).toContainText("No hints.");
-  await expect(page.locator("#won-detail")).toContainText(/Time: \d+:\d\d/);
-  await page.locator("#exit").click();
-  await expect(page.locator("#won")).toBeHidden();
+  // no hint, every pile at 0: three stars, each with its word
+  await expect(page.locator("#won-stars")).toHaveAttribute("aria-label", "3 of 3 stars");
+  await expect(page.locator("#won-stars li")).toHaveText(["★Covered", "★No hints", "★Piles at 0"]);
+  await expect(page.locator("#won-time")).toHaveText(/^\d+:\d\d$/);
+  // nothing closes it — it covers nothing: no ✕, and Escape leaves it
+  await expect(page.locator("#won button")).toHaveText(["Play again", "Next level"]);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#won")).toBeVisible();
   // the label behind the board says it is finished, with its stars
   await expect(page.locator("#count")).toHaveText("Tiled ★★★");
   // The tiling past the board is a setting, off by default: no outlines, and
@@ -561,45 +652,96 @@ test("the win card's Exit closes it, leaving the finished board", async ({ page 
   expect(errors).toEqual([]);
 });
 
-test("a finished board is locked, its win card shown once, until an undo", async ({ page }) => {
+test("a finished board is locked, its win panel staying, until a restart", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/?level=squares");
   await finishSquares(page);
-  await page.locator("#exit").click();
-  await expect(page.locator("#won")).toBeHidden();
   await expect(page.locator("svg.board")).toHaveClass(/finished/);
+  // the panel has the card: the tray's tiles and controls are gone from it
+  await expect(page.locator("svg.board .tile.in-tray")).toBeHidden();
+  await expect(page.locator("svg.board .tray-controls")).toBeHidden();
   const tiles = page.locator("svg.board [data-tile]");
   const first = tiles.first();
   const at = (await first.boundingBox())!;
-  // a placed tile dragged a little and let go: nothing moves, no card again
+  // a placed tile dragged a little and let go: nothing moves
   await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
   await page.mouse.down();
   await page.mouse.move(at.x + at.width, at.y + at.height / 2, { steps: 6 });
   await page.mouse.up();
   await page.waitForTimeout(300);
-  await expect(page.locator("#won")).toBeHidden();
   await expect(tiles).toHaveCount(16);
   expect(await first.boundingBox()).toEqual(at);
   // …nor dragged off over the tray, nor taken off in ✕ mode
-  const t = (await page.locator("svg.board .tile.in-tray").first().boundingBox())!;
+  // (to the card's corner, clear of the panel's buttons)
+  const t = (await page.locator("svg.board .tray-zone").boundingBox())!;
   await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
   await page.mouse.down();
-  await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2, { steps: 6 });
+  await page.mouse.move(t.x + 6, t.y + 6, { steps: 6 });
   await page.mouse.up();
   await page.keyboard.press("x");
   await expect(page.locator("svg.board")).not.toHaveClass(/removing/);
   await first.click();
   await expect(tiles).toHaveCount(16);
-  await expect(page.locator("#won")).toBeHidden();
-  await expect(page.locator("#count")).toHaveText("Tiled ★★★");
-  // an undo steps back off the finish and unlocks it; laid again, the card
-  // is back
-  await page.keyboard.press("Control+z");
-  await expect(tiles).toHaveCount(15);
-  await expect(page.locator("svg.board")).not.toHaveClass(/finished/);
-  await expect(page.locator("#count")).toHaveText("93%");
-  await page.keyboard.press("Shift+Z");
   await expect(page.locator("#won")).toBeVisible();
+  await expect(page.locator("#count")).toHaveText("Tiled ★★★");
+  // Z is no undo: the board stays finished
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("z");
+  await expect(tiles).toHaveCount(16);
+  await expect(page.locator("svg.board")).toHaveClass(/finished/);
+  // a restart clears and unlocks it, the tray back in its card; finished
+  // again, the panel is back
+  await page.locator("#restart").click();
+  await expect(tiles).toHaveCount(0);
+  await expect(page.locator("svg.board")).not.toHaveClass(/finished/);
+  await expect(page.locator("#won")).toBeHidden();
+  await expect(page.locator("svg.board .tile.in-tray")).toBeVisible();
+  await expect(page.locator("#count")).toHaveText("0%");
+  await finishSquares(page);
+  await expect(page.locator("#won")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+/** An element's box on screen, rounded to the pixel. */
+async function boxOf(page: Page, selector: string): Promise<[number, number, number, number]> {
+  const b = (await page.locator(selector).boundingBox())!;
+  return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)];
+}
+
+test("a finish moves nothing: the tray card was sized for the win panel from the start", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  // upright on a small phone, sideways, and a desktop
+  for (const size of [
+    { width: 375, height: 667 },
+    { width: 844, height: 390 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto("/?level=squares");
+    const region = await boxOf(page, "svg.board path.region");
+    const card = await boxOf(page, "svg.board .tray-zone");
+    await finishSquares(page);
+    await page.waitForTimeout(200);
+    // the board and the card stay just as they were
+    expect(await boxOf(page, "svg.board path.region")).toEqual(region);
+    expect(await boxOf(page, "svg.board .tray-zone")).toEqual(card);
+    // and the panel lies inside the card, clear of the board
+    const [px, py, pw, ph] = await boxOf(page, "#won .won-card");
+    const [cx, cy, cw, ch] = card;
+    expect(px).toBeGreaterThanOrEqual(cx);
+    expect(py).toBeGreaterThanOrEqual(cy);
+    expect(px + pw).toBeLessThanOrEqual(cx + cw);
+    expect(py + ph).toBeLessThanOrEqual(cy + ch);
+    const [rx, ry, rw, rh] = region;
+    expect(px >= rx + rw || py >= ry + rh).toBe(true);
+    // its buttons work: Play again is a fresh board, the tray back
+    await page.locator("#again").click();
+    await expect(page.locator("#won")).toBeHidden();
+    await expect(page.locator("svg.board [data-tile]")).toHaveCount(0);
+    expect(await boxOf(page, "svg.board .tray-zone")).toEqual(card);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -623,7 +765,6 @@ test("with its setting on, a finished board shows the tiling past it and zooms o
   const fitted = (await page.locator("svg.board path.region").boundingBox())!;
   expect(await wheelOut(page, 6)).toBeCloseTo(fitted.width, 0);
   await finishSquares(page);
-  await page.locator("#exit").click();
   // The finished board's tiling, carried on past its edge as outlines
   // (src/extension.ts, worked out in a worker), and with it zoom out past the
   // fit — to a third of it, and no further.
@@ -651,9 +792,9 @@ test("with its setting on, a finished board shows the tiling past it and zooms o
   const out = await wheelOut(page, 12);
   expect(out).toBeLessThan(fitted.width * 0.4);
   expect(out).toBeGreaterThan(fitted.width / 3 - 1);
-  // An undo un-finishes it (the finished board is locked, nothing taken off
+  // A restart un-finishes it (the finished board is locked, nothing taken off
   // by hand): the outlines go, and the board is fitted again.
-  await page.keyboard.press("Control+z");
+  await page.locator("#restart").click();
   await expect(page.locator(".board-backdrop path.beyond")).toHaveCount(0);
   const back = (await page.locator("svg.board path.region").boundingBox())!;
   expect(back.width).toBeCloseTo(fitted.width, 0);
@@ -688,7 +829,7 @@ test("the hint shows a tile to lay, goes with the next move, and costs a star", 
   await expect(ghost).toHaveCount(0);
 
   // the H key asks again; following the hint to the end finishes the
-  // board — with two stars, not three, and the win card counts the hints:
+  // board — with two stars, not three, and the win panel counts the hints:
   // one for each of the 16 tiles
   for (let laid = 1; laid < 16; laid++) {
     await page.keyboard.press("h");
@@ -702,9 +843,10 @@ test("the hint shows a tile to lay, goes with the next move, and costs a star", 
     await expect(page.locator("svg.board [data-tile]")).toHaveCount(laid + 1);
   }
   await expect(page.locator("#won")).toBeVisible();
-  await expect(page.locator("#won-stars")).toHaveText("★★☆");
-  await expect(page.locator("#won-detail")).toContainText("16 hints used.");
-  await expect(page.locator("#won-detail")).toContainText(/Time: \d+:\d\d/);
+  await expect(page.locator("#won-stars")).toHaveAttribute("aria-label", "2 of 3 stars");
+  await expect(page.locator("#won-stars li.lost")).toHaveText("☆16 hints");
+  await expect(page.locator("#won-stars li.lost")).toHaveAttribute("title", "16 hints used.");
+  await expect(page.locator("#won-time")).toHaveText(/^\d+:\d\d/);
   await expect(page.locator("#hint")).toBeDisabled();
   expect(errors).toEqual([]);
 });
@@ -1119,43 +1261,34 @@ async function dropSquareAt(page: Page, col: number): Promise<void> {
   await page.mouse.up();
 }
 
-test("undo and redo take a move back and make it again, by button and by key", async ({ page }) => {
+test("Back goes one level up, however the screen was reached", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/?level=squares");
-  const tiles = page.locator("svg.board [data-tile]");
-  const undo = page.locator("#undo");
-  const redo = page.locator("#redo");
-  await expect(undo).toBeDisabled();
-  await expect(redo).toBeDisabled();
-  await dropSquareAt(page, 0);
-  await dropSquareAt(page, 1);
-  await expect(tiles).toHaveCount(2);
-  await expect(undo).toBeEnabled();
-
-  await undo.click();
-  await expect(tiles).toHaveCount(1);
-  await expect(redo).toBeEnabled();
-  await page.keyboard.press("z");
-  await expect(tiles).toHaveCount(0);
-  await expect(page.locator("#count")).toHaveText("0%");
-  await expect(undo).toBeDisabled();
-
-  await page.keyboard.press("Shift+Z");
-  await expect(tiles).toHaveCount(1);
-  await redo.click();
-  await expect(tiles).toHaveCount(2);
-  await expect(redo).toBeDisabled();
-
-  // taking a tile off is a move too; a new move leaves nothing to redo
-  await page.keyboard.press("x");
-  await tiles.first().click();
-  await expect(tiles).toHaveCount(1);
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Control+z");
-  await expect(tiles).toHaveCount(2);
-  await dropSquareAt(page, 2);
-  await expect(tiles).toHaveCount(3);
-  await expect(redo).toBeDisabled();
+  await page.setViewportSize(PHONE);
+  // a level opened straight from a link: up to its tiling's page, it picked
+  await page.goto("/?level=trihex-2");
+  await page.locator("#back").click();
+  await expect(page).toHaveURL(/\?tiling=trihex&pick=trihex-2$/);
+  await expect(page.locator('.board-card[data-board="trihex-2"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  // …then its group's page, Tilings' groups and home
+  await page.locator("#tiling [data-go-back]").click();
+  await expect(page).toHaveURL(/\?group=regular$/);
+  await page.locator("#catalog [data-go-back]").click();
+  await expect(page).toHaveURL(/\?tilings$/);
+  await expect(page.locator("#catalog-list .group-card")).toHaveCount(5);
+  await page.locator("#catalog [data-go-back]").click();
+  await expect(page.locator("#home")).toBeVisible();
+  // a level dealt from home goes up to its tiling's page too, not home
+  await page.locator("#home .home-pick").first().click();
+  await expect(page.locator("#game")).toBeVisible();
+  await page.locator("#back").click();
+  await expect(page.locator("#tiling")).toBeVisible();
+  // a tiling of one level has no page: up from it is its group's
+  await page.goto("/?level=ppentomino");
+  await page.locator("#back").click();
+  await expect(page).toHaveURL(/\?group=nonperiodic$/);
   expect(errors).toEqual([]);
 });
 
@@ -1170,11 +1303,10 @@ test("a board left half-covered opens as it was, and Restart starts it afresh", 
   await expect(tiles).toHaveCount(2);
   const coverage = await page.locator("#count").textContent();
 
-  // a reload: the same tiles, nothing to undo
+  // a reload: the same tiles
   await page.reload();
   await expect(tiles).toHaveCount(2);
   await expect(page.locator("#count")).toHaveText(coverage ?? "");
-  await expect(page.locator("#undo")).toBeDisabled();
 
   // its tiling's page offers to resume it, and does
   await page.goto("/?tiling=squares&pick=squares");
@@ -1280,16 +1412,16 @@ test("a hint shown is kept with the board: leaving does not win back the no-hint
   await expect(page.locator('svg.board [data-hint="place"]')).toHaveCount(1);
   await page.reload();
   await finishSquares(page);
-  await expect(page.locator("#won-stars")).toHaveText("★★☆");
-  await expect(page.locator("#won-detail")).toContainText("1 hint used.");
+  await expect(page.locator("#won-stars")).toHaveAttribute("aria-label", "2 of 3 stars");
+  await expect(page.locator("#won-stars li.lost")).toHaveText("☆1 hint");
 });
 
-test("the best time: on the win card, beaten or not, and on Play", async ({ page }) => {
+test("the best time: on the win panel, beaten or not, and on Play", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/?level=squares");
   await finishSquares(page);
   // a first finish is only its time
-  await expect(page.locator("#won-detail")).toContainText(/Time: \d+:\d\d$/);
+  await expect(page.locator("#won-time")).toHaveText(/^\d+:\d\d$/);
   const best = await page.evaluate(
     () => JSON.parse(localStorage.getItem("rep-tiles.times") ?? "{}") as Record<string, number>,
   );
@@ -1303,13 +1435,13 @@ test("the best time: on the win card, beaten or not, and on Play", async ({ page
   }, 1);
   await page.reload();
   await finishSquares(page);
-  await expect(page.locator("#won-detail")).toContainText(/Time: \d+:\d\d · best 0:00/);
+  await expect(page.locator("#won-time")).toHaveText(/^\d+:\d\d · best 0:00$/);
   await page.evaluate(() => {
     localStorage.setItem("rep-tiles.times", JSON.stringify({ squares: 3_600_000 }));
   });
   await page.reload();
   await finishSquares(page);
-  await expect(page.locator("#won-detail")).toContainText(/Time: \d+:\d\d — a new best!/);
+  await expect(page.locator("#won-time")).toHaveText(/^\d+:\d\d · new best!$/);
 
   await page.goto("/?tiling=squares&pick=squares");
   await expect(page.locator(".pick-play .play-best")).toHaveText(/^best \d+:\d\d$/);
@@ -1319,8 +1451,15 @@ test("the best time: on the win card, beaten or not, and on Play", async ({ page
 /** Drop the tray's first tile with its middle at a share of the region's box:
  * `fx` across from its left, `fy` down from its top. */
 async function dropInRegion(page: Page, fx: number, fy: number): Promise<void> {
-  const t = (await page.locator("svg.board .tile.in-tray").first().boundingBox())!;
-  const r = (await page.locator("svg.board path.region").boundingBox())!;
+  // the board is drawn anew after a move or a Next: a box read mid-redraw is
+  // null, so read each until it is there
+  const boxOf = async (l: Locator) => {
+    let box: Awaited<ReturnType<Locator["boundingBox"]>> = null;
+    await expect.poll(async () => (box = await l.boundingBox()) !== null).toBe(true);
+    return box!;
+  };
+  const t = await boxOf(page.locator("svg.board .tile.in-tray").first());
+  const r = await boxOf(page.locator("svg.board path.region"));
   await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2);
   await page.mouse.down();
   await page.mouse.move(r.x + fx * r.width, r.y + fy * r.height, { steps: 6 });
@@ -1358,7 +1497,7 @@ test.describe("the first-run tutorial", () => {
       await dropInRegion(page, fx, fy);
     await expect(tiles).toHaveCount(4);
     await expect(next).toBeVisible();
-    // finishing a step is no level finished: no win card, nothing starred
+    // finishing a step is no level finished: no win panel, nothing starred
     await expect(page.locator("#won")).toBeHidden();
     await next.click();
 
@@ -1447,4 +1586,90 @@ test.describe("the first-run tutorial", () => {
     await expect(page.locator("#coach-step")).toHaveText("1 of 4 · Drag");
     expect(errors).toEqual([]);
   });
+});
+
+/** A small phone held sideways: under 501px tall (`SIDEWAYS_QUERY`). */
+const SIDEWAYS = { width: 667, height: 375 };
+
+/** Whether the element is wholly inside the viewport. */
+async function onScreen(page: Page, l: Locator): Promise<boolean> {
+  const b = (await l.boundingBox())!;
+  const v = page.viewportSize()!;
+  return b.x >= 0 && b.y >= 0 && b.x + b.width <= v.width && b.y + b.height <= v.height;
+}
+
+test("a phone held sideways: home's picks and Tilings' groups two to a row, all on screen", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize(SIDEWAYS);
+  await page.goto("/");
+  const picks = page.locator(".home-pick");
+  await expect(picks).toHaveCount(4);
+  for (let i = 0; i < 4; i++) expect(await onScreen(page, picks.nth(i))).toBe(true);
+  // Easy and Medium side by side, Hard and Tilings under them
+  const [easy, medium, hard, tilings] = await Promise.all(
+    [0, 1, 2, 3].map(async (i) => (await picks.nth(i).boundingBox())!),
+  );
+  expect(medium!.y).toBeCloseTo(easy!.y, 0);
+  expect(medium!.x).toBeGreaterThan(easy!.x + easy!.width);
+  expect(hard!.y).toBeGreaterThan(easy!.y + easy!.height);
+  expect(tilings!.y).toBeCloseTo(hard!.y, 0);
+  await expect(page.locator(".catalog-pick")).toHaveText(/Tilings/);
+
+  await page.locator(".catalog-pick").click();
+  const groups = page.locator(".group-card");
+  await expect(groups).toHaveCount(5);
+  for (let i = 0; i < 5; i++) expect(await onScreen(page, groups.nth(i))).toBe(true);
+  const [a, b] = await Promise.all([0, 1].map(async (i) => (await groups.nth(i).boundingBox())!));
+  expect(b!.y).toBeCloseTo(a!.y, 0);
+  expect(errors).toEqual([]);
+});
+
+test("a phone held sideways: a level's name in the header, the board taking its line", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize(SIDEWAYS);
+  await page.goto("/?level=squares");
+  const name = page.locator(".board-name");
+  await expect(page.locator("#game .hud .board-name")).toHaveCount(1);
+  // between Back and the hint
+  const back = (await page.locator("#back").boundingBox())!;
+  const hint = (await page.locator("#hint").boundingBox())!;
+  const n = (await name.boundingBox())!;
+  expect(n.x).toBeGreaterThanOrEqual(back.x + back.width);
+  expect(n.x + n.width).toBeLessThanOrEqual(hint.x);
+  const sideways = (await page.locator("svg.board path.region").boundingBox())!.height;
+  // held upright again, the name goes back over the board, which gives up
+  // its line for it
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(page.locator("#stage > .board-name")).toHaveCount(1);
+  await page.setViewportSize(SIDEWAYS);
+  await expect(page.locator("#game .hud .board-name")).toHaveCount(1);
+  await expect
+    .poll(async () => (await page.locator("svg.board path.region").boundingBox())!.height)
+    .toBeCloseTo(sideways, 0);
+  expect(errors).toEqual([]);
+});
+
+test("a finish throws Hypersweeper's confetti — but not where motion is reduced", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto("/?level=squares");
+  await finishSquares(page);
+  const confetti = page.locator("canvas.confetti");
+  await expect(confetti).toHaveCount(1);
+  // it takes no taps: the win panel's buttons under it still work
+  await expect(confetti).toHaveCSS("pointer-events", "none");
+  // and is gone once the last strip has fallen
+  await expect(confetti).toHaveCount(0, { timeout: 5000 });
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?level=squares");
+  await finishSquares(page);
+  await page.waitForTimeout(100);
+  await expect(confetti).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
