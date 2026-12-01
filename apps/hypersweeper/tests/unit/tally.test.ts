@@ -13,7 +13,7 @@ function dataset(): AnalyticsDataset & { writeDataPoint: ReturnType<typeof vi.fn
 }
 
 function post(body: unknown, headers: Record<string, string> = {}): Request {
-  return new Request("https://hypersweeper.pages.dev/api/tally", {
+  return new Request("https://tiling-games.pages.dev/hypersweeper/api/tally", {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
@@ -155,7 +155,7 @@ describe("the collector", () => {
     for (const method of ["GET", "PUT", "DELETE", "OPTIONS"]) {
       const db = dataset();
       const res = await handleTally(
-        new Request("https://hypersweeper.pages.dev/api/tally", { method }),
+        new Request("https://tiling-games.pages.dev/hypersweeper/api/tally", { method }),
         db,
       );
       expect(res.status, method).toBe(405);

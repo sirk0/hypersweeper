@@ -9,8 +9,8 @@
 # Pages Functions: a game's own functions/ is re-exported under its folder,
 # site/functions/<path>/ — Rep-tiles' play-count collector is
 # site/functions/rep-tiles/api/tally.ts, serving /rep-tiles/api/tally from
-# apps/reptiles/functions/api/tally.ts. When Hypersweeper moves here, its
-# /api/tally and GAME_EVENTS binding join the same way.
+# apps/reptiles/functions/api/tally.ts — and Hypersweeper's is
+# site/functions/hypersweeper/api/tally.ts, serving /hypersweeper/api/tally.
 
 name = "tiling-games"            # must match the Pages project name (and site/site.json)
 compatibility_date = "2025-01-01"
@@ -27,3 +27,11 @@ pages_build_output_dir = "dist"
 [[analytics_engine_datasets]]
 binding = "REPTILES_EVENTS"
 dataset = "reptiles_game_events"
+
+# Hypersweeper's play counts (apps/hypersweeper/functions/api/tally.ts). The same
+# dataset the game wrote to from its own Pages project, hypersweeper.pages.dev,
+# before it moved here: the dashboards read one table across the move. Check
+# this binding is listed alongside REPTILES_EVENTS after a deploy.
+[[analytics_engine_datasets]]
+binding = "GAME_EVENTS"
+dataset = "hypersweeper_game_events"

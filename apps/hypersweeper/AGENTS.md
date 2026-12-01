@@ -1,7 +1,8 @@
 # The TypeScript app (`apps/hypersweeper/`)
 
-This is **the deployed game** — `deploy-cloudflare.yml` publishes it to
-Cloudflare Pages at the site root on every push to `master`. The pygame build in
+This is **the deployed game** — `deploy-cloudflare.yml` publishes it on every
+push to `master`, in its folder of the shared site,
+<https://tiling-games.pages.dev/hypersweeper/>. The pygame build in
 `minesweeper/` is the reference implementation and is not published.
 
 **When a request does not say which front-end it means, it means this one.**

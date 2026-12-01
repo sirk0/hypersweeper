@@ -3,7 +3,7 @@
 Minesweeper on almost any surface and tiling: a flat aperiodic Penrose mosaic,
 the hyperbolic plane, a Goldberg sphere, a Möbius strip, a trefoil knot.
 
-**Play:** <https://hypersweeper.pages.dev/>. It runs in the browser, can be
+**Play:** <https://tiling-games.pages.dev/hypersweeper/>. It runs in the browser, can be
 installed, and works offline once loaded. It is also available as a Mac app and
 an iPhone app.
 
@@ -73,7 +73,7 @@ the games go. It uses no account, no cookie and no identifier, and records
 nothing about the request (no IP address, country or user agent). It can be
 turned off in Settings › Privacy. The Mac and iPhone apps are built without
 the counter. The full policy is at
-<https://hypersweeper.pages.dev/privacy>.
+<https://tiling-games.pages.dev/hypersweeper/privacy>.
 
 ## Apps
 

@@ -11,7 +11,7 @@ for one game is available to all of them.
 Minesweeper on almost any surface and tiling: Penrose mosaics, the hyperbolic
 plane, Goldberg spheres, a Möbius strip, a Klein bottle, a trefoil knot.
 
-**Play:** <https://hypersweeper.pages.dev/>. Read more in
+**Play:** <https://tiling-games.pages.dev/hypersweeper/>. Read more in
 [`apps/hypersweeper/README.md`](apps/hypersweeper/README.md).
 
 <table>

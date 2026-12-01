@@ -16,10 +16,10 @@ name: PR preview
 # URLs are fixed, so nothing is posted on the pull request; the run summary
 # lists them, with the immutable per-deploy URL.
 #
-# Every game is built into the preview, Hypersweeper included, even though its
-# production deploy is still a Pages project of its own (deploy-cloudflare.yml):
-# scripts/build-site.mjs's `preview` mode is the shared site with every game in
-# it. Previews used to be one per game, on each game's own project; the
+# Every game is built into the preview, as production builds it
+# (deploy-cloudflare.yml): scripts/build-site.mjs's `preview` mode is the shared
+# site with every game in it, the play counter left out. Previews used to be one
+# per game, on each game's own project; the
 # teardown and the daily sweep still clean those up (scripts/games.mjs
 # `projects`).
 #

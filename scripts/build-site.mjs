@@ -23,23 +23,30 @@
 //
 // Cloudflare reads _headers and _redirects at the root of the upload only, so
 // each game's are moved under its folder and joined into the root files
-// (scripts/lib/site.mjs). A preview also gets `X-Robots-Tag: noindex`.
+// (scripts/lib/site.mjs). A preview also gets `X-Robots-Tag: noindex`. A
+// game's own 404.html has its root links moved under the folder too.
 //
 // `moved` writes, for a Pages project a game has left (packaging.json
 // `web.movedFrom`): a 301 for each path it used to serve, a service worker that
-// retires the old one, and a 404 page that redirects too.
+// retires the old one, and a 404 page that redirects too. A game with a
+// handoff page — an `apps/<game>/moved/` folder, Hypersweeper's — has a record
+// in the old origin's localStorage to carry over: its folder is published
+// instead, its index.html (the new address filled in) at `/` and as the 404
+// page, and only the other paths 301.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { listGames, readSite } from "./lib/games.mjs";
 import {
+  handoffPage,
   KILL_SWITCH_WORKER,
   movedNotFound,
   movedRedirects,
   NOINDEX_HEADERS,
   prefixHeaders,
   prefixRedirects,
+  prefixRootLinks,
   renderLanding,
   siteAnalytics,
   standaloneRedirects,
@@ -105,6 +112,10 @@ if (command === "site") {
     });
     const dest = join(out, game.web.path);
     cpSync(join(ROOT, game.dir, "dist"), dest, { recursive: true });
+    const notFound = join(dest, "404.html");
+    if (existsSync(notFound)) {
+      writeFileSync(notFound, prefixRootLinks(readFileSync(notFound, "utf8"), prefix));
+    }
     for (const [file, prefixed, into] of [
       ["_headers", prefixHeaders, headers],
       ["_redirects", prefixRedirects, redirects],
@@ -136,10 +147,23 @@ if (command === "site") {
   const out = resolve(option("out") ?? die("--out is required"));
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, "_redirects"), movedRedirects(game.web.url) + "\n");
+  const handoff = join(ROOT, game.dir, "moved");
+  if (existsSync(handoff)) {
+    // Its .d.ts (the types its unit test reads) stays behind.
+    cpSync(handoff, out, { recursive: true, filter: (src) => !src.endsWith(".d.ts") });
+    const page = handoffPage(readFileSync(join(handoff, "index.html"), "utf8"), game.web.url);
+    writeFileSync(join(out, "index.html"), page);
+    writeFileSync(join(out, "404.html"), page);
+  } else {
+    writeFileSync(join(out, "404.html"), movedNotFound(game.web.url, game.productName));
+  }
+  const rules = movedRedirects(game.web.url, { handoff: existsSync(handoff) });
+  writeFileSync(join(out, "_redirects"), rules + "\n");
   writeFileSync(join(out, "sw.js"), KILL_SWITCH_WORKER);
-  writeFileSync(join(out, "404.html"), movedNotFound(game.web.url, game.productName));
-  console.log(`wrote ${out}: ${project}.pages.dev -> ${game.web.url}`);
+  console.log(
+    `wrote ${out}: ${project}.pages.dev -> ${game.web.url}` +
+      (existsSync(handoff) ? ` (handing the record over: ${game.dir}/moved/)` : ""),
+  );
 } else {
   die(
     "usage: node scripts/build-site.mjs site --mode production|preview [--site-url <url>] [--out <dir>]\n" +

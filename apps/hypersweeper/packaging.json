@@ -6,10 +6,9 @@
   "bundledAssets": ["fonts/Rubik-Bold.ttf", "fonts/DSEG7Classic-Bold.ttf"],
   "web": {
     "path": "hypersweeper",
-    "project": "hypersweeper",
-    "url": "https://hypersweeper.pages.dev/",
-    "analytics": true,
-    "siteUrlVariable": "SITE_URL"
+    "url": "https://tiling-games.pages.dev/hypersweeper/",
+    "movedFrom": "hypersweeper",
+    "analytics": true
   },
   "desktop": {
     "appId": "com.sirk0.hypersweeper",

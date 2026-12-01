@@ -57,9 +57,12 @@ relatively. The game's `public/_headers` is moved under its folder by
 `scripts/build-site.mjs`.
 
 A game that should not be deployed yet can drop `web` from `packaging.json`.
-A game that needs a Pages project of its own (Hypersweeper, for now) sets
-`web.project`; the shared site then redirects its folder there
-(`scripts/lib/games.mjs` explains the fields).
+A game that needs a Pages project of its own (none does now; Hypersweeper had
+one until it moved to the shared site) sets `web.project`; the shared site then
+redirects its folder there (`scripts/lib/games.mjs` explains the fields). A game
+that leaves a project names it in `web.movedFrom`, and an `apps/<game>/moved/`
+folder, if it has one, is the page that project then serves — Hypersweeper's
+hands the player's record over ("Deploy" in `apps/hypersweeper/docs/deploy.md`).
 
 ## 3. Make it the game
 

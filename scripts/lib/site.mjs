@@ -47,6 +47,17 @@ export function prefixRedirects(text, prefix) {
   return out.join("\n");
 }
 
+/** A game's own `404.html` moved under its folder: every root-relative link
+ * (`href="/…"`, `src="/…"`) gains the prefix, so "Play" leads back into the
+ * game rather than to the landing page. The page is a plain file from
+ * `public/`, which Vite copies as it is, and Cloudflare serves it for any
+ * missing path in the folder, at any depth — so its links cannot be relative,
+ * and only the site build knows the folder. A protocol-relative `//host` is
+ * left alone. */
+export function prefixRootLinks(html, prefix) {
+  return html.replace(/\b(href|src)="\/(?!\/)/g, `$1="${prefix}/`);
+}
+
 /** The shared site's rules for a game deployed to a Pages project of its own:
  * its folder redirects to where it is. A 302, because this is meant to move —
  * a browser caches a 301 for good, and would keep following it after the game
@@ -116,9 +127,26 @@ export const MOVED_PATHS = [
   ["/privacy.html", "privacy"],
 ];
 
-export function movedRedirects(url) {
+/** The moved project's `_redirects`. With a handoff page (`handoff`), the
+ * game's front door is that page rather than a 301 — it has a record to read
+ * before it sends the player on — so only the other paths redirect. */
+export function movedRedirects(url, { handoff = false } = {}) {
   const to = url.replace(/\/*$/, "/");
-  return MOVED_PATHS.map(([from, rest]) => `${from} ${to}${rest} 301`).join("\n");
+  return MOVED_PATHS.filter(([, rest]) => !handoff || rest !== "")
+    .map(([from, rest]) => `${from} ${to}${rest} 301`)
+    .join("\n");
+}
+
+/** The placeholder a game's handoff page (`apps/<game>/moved/index.html`)
+ * names its new address by. */
+export const MOVED_TO = "%MOVED_TO%";
+
+/** A game's handoff page with its new address filled in. */
+export function handoffPage(template, url) {
+  if (!template.includes(MOVED_TO)) {
+    throw new Error(`a handoff page must name its new address as ${MOVED_TO}`);
+  }
+  return template.replaceAll(MOVED_TO, escapeHtml(url.replace(/\/*$/, "/")));
 }
 
 /** The service worker a moved project serves at /sw.js, where the game's own

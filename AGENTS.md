@@ -17,7 +17,7 @@ need the board geometry, and a new tiling does not need the renderer.
 
 | Game | Folder | Site | Guide |
 |---|---|---|---|
-| Hypersweeper | `apps/hypersweeper/` (and the pygame reference, `minesweeper/`) | <https://hypersweeper.pages.dev/> | [`apps/hypersweeper/AGENTS.md`](apps/hypersweeper/AGENTS.md) |
+| Hypersweeper | `apps/hypersweeper/` (and the pygame reference, `minesweeper/`) | <https://tiling-games.pages.dev/hypersweeper/> | [`apps/hypersweeper/AGENTS.md`](apps/hypersweeper/AGENTS.md) |
 | Rep-tiles | `apps/reptiles/` | <https://tiling-games.pages.dev/rep-tiles/> | [`apps/reptiles/AGENTS.md`](apps/reptiles/AGENTS.md) |
 
 **A request that names no game means Hypersweeper's TypeScript app**: change
@@ -30,8 +30,9 @@ game.
 
 **One site for every game:** <https://tiling-games.pages.dev/> (`site/`) is a
 landing page and each game in a folder of its own, built by
-`scripts/build-site.mjs`. Rep-tiles lives there; Hypersweeper still deploys to
-its own project, and the shared site's `/hypersweeper` redirects to it. Every
+`scripts/build-site.mjs`. Both games live there; their old addresses,
+`hypersweeper.pages.dev` and `rep-tiles.pages.dev`, send players on (Hypersweeper's
+with their record). Every
 pull request gets one preview of the whole site,
 `pr-<number>.tiling-games.pages.dev`, also published as
 `alpha.tiling-games.pages.dev`. See "Deploy" in

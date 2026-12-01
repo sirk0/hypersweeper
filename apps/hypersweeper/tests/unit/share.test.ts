@@ -113,18 +113,23 @@ describe("shareBoard", () => {
 });
 
 describe("shareBaseFor", () => {
-  const SITE = "https://hypersweeper.pages.dev/";
+  const SITE = "https://tiling-games.pages.dev/hypersweeper/";
 
   it("uses the page's own address in a browser, preview deploys included", () => {
-    const here = { origin: "https://pr-12.hypersweeper.pages.dev", pathname: "/" };
+    const here = { origin: "https://pr-12.tiling-games.pages.dev", pathname: "/hypersweeper/" };
     expect(shareBaseFor(false, SITE, here)).toBe(here);
   });
 
   it("points a packaged app's links at the published site", () => {
     for (const origin of ["capacitor://localhost", "app://local"]) {
       const base = shareBaseFor(true, SITE, { origin, pathname: "/" });
-      expect(base).toEqual({ origin: "https://hypersweeper.pages.dev", pathname: "/" });
-      expect(shareUrlFor(BOARD, base)).toMatch(/^https:\/\/hypersweeper\.pages\.dev\/\?/);
+      expect(base).toEqual({
+        origin: "https://tiling-games.pages.dev",
+        pathname: "/hypersweeper/",
+      });
+      expect(shareUrlFor(BOARD, base)).toMatch(
+        /^https:\/\/tiling-games\.pages\.dev\/hypersweeper\/\?/,
+      );
     }
   });
 

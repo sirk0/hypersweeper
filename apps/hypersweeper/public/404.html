@@ -23,6 +23,11 @@
       inside the offline macOS and iPhone bundles (dead weight there, but it
       has to stay self-contained). The service worker does not precache it
       either; see globIgnores in vite.config.ts.
+
+      Its links are root-relative ("/", "/favicon.svg"), which is right where
+      the game is served from the root (`vite preview`, a packaged app). On the
+      shared site, tiling-games.pages.dev/hypersweeper/, scripts/build-site.mjs
+      moves them under the folder (`prefixRootLinks`).
     -->
     <style>
       :root {

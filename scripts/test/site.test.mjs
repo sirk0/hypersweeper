@@ -9,11 +9,14 @@ import { fileURLToPath } from "node:url";
 
 import { listGames } from "../lib/games.mjs";
 import {
+  handoffPage,
+  MOVED_TO,
   movedNotFound,
   movedRedirects,
   NOINDEX_HEADERS,
   prefixHeaders,
   prefixRedirects,
+  prefixRootLinks,
   renderLanding,
   siteAnalytics,
   standaloneRedirects,
@@ -49,12 +52,24 @@ test("a game's _redirects move under its folder; absolute destinations stay", ()
   );
 });
 
-test("a game with a project of its own: its folder 302s there, deep links included", () => {
-  const [hs] = listGames(ROOT);
+test("a game's 404 page: its root links move under its folder, nothing else does", () => {
   assert.equal(
-    standaloneRedirects(hs),
-    "/hypersweeper https://hypersweeper.pages.dev/ 302\n" +
-      "/hypersweeper/* https://hypersweeper.pages.dev/:splat 302",
+    prefixRootLinks('<link href="/favicon.svg" /><a href="/">Play</a><img src="/i.png" />', "/g"),
+    '<link href="/g/favicon.svg" /><a href="/g/">Play</a><img src="/g/i.png" />',
+  );
+  assert.equal(
+    prefixRootLinks('<a href="//x.dev/">x</a><a href="privacy">p</a>', "/g"),
+    '<a href="//x.dev/">x</a><a href="privacy">p</a>',
+  );
+  const html = readFileSync(`${ROOT}/apps/hypersweeper/public/404.html`, "utf8");
+  assert.doesNotMatch(prefixRootLinks(html, "/hypersweeper"), /(href|src)="\/(?!hypersweeper\/)/);
+});
+
+test("a game with a project of its own: its folder 302s there, deep links included", () => {
+  const game = { web: { path: "solo", project: "solo", url: "https://solo.pages.dev" } };
+  assert.equal(
+    standaloneRedirects(game),
+    "/solo https://solo.pages.dev/ 302\n/solo/* https://solo.pages.dev/:splat 302",
   );
 });
 
@@ -115,10 +130,40 @@ test("a moved project: explicit 301s (never /sw.js), and a page that redirects t
   );
 });
 
+test("a moved project with a handoff page: `/` is the page, only the other paths 301", () => {
+  assert.deepEqual(
+    movedRedirects("https://tiling-games.pages.dev/hypersweeper/", { handoff: true }).split("\n"),
+    [
+      "/privacy https://tiling-games.pages.dev/hypersweeper/privacy 301",
+      "/privacy.html https://tiling-games.pages.dev/hypersweeper/privacy 301",
+    ],
+  );
+  // Hypersweeper's: the new address filled in everywhere the page names it,
+  // the canonical link first — which is where handoff.js sends the player.
+  const [hs] = listGames(ROOT);
+  assert.equal(hs.web.movedFrom, "hypersweeper");
+  const template = readFileSync(`${ROOT}/${hs.dir}/moved/index.html`, "utf8");
+  const page = handoffPage(template, hs.web.url);
+  assert.doesNotMatch(page, new RegExp(MOVED_TO));
+  assert.match(
+    page,
+    /<link rel="canonical" href="https:\/\/tiling-games\.pages\.dev\/hypersweeper\/" \/>/,
+  );
+  // An absolute script path: the same page is the 404 page at any depth.
+  assert.match(page, /<script type="module" src="\/handoff\.js"><\/script>/);
+  assert.ok(existsSync(`${ROOT}/${hs.dir}/moved/handoff.js`));
+  // No refresh: it would leave before the script has read the record.
+  assert.doesNotMatch(page, /http-equiv="refresh"/);
+  assert.throws(() => handoffPage("<html></html>", hs.web.url));
+});
+
 test("the play counter: built in only where a game asks, in production, with its collector there", () => {
   const games = listGames(ROOT).filter((g) => g.web && !g.web.project);
   const counted = games.filter((g) => g.web.analytics === true);
-  assert.ok(counted.some((g) => g.key === "reptiles"), "Rep-tiles reports its plays");
+  assert.ok(
+    counted.some((g) => g.key === "reptiles"),
+    "Rep-tiles reports its plays",
+  );
   for (const game of games) {
     assert.equal(siteAnalytics(game, "preview"), false, `${game.key}: never in a preview`);
     assert.equal(siteAnalytics(game, "production"), game.web.analytics === true, game.key);
