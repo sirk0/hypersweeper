@@ -17,6 +17,10 @@
 //               with one gets a 302 from its folder to its own site instead
 //   preview     every game, so a PR is one preview with every game in it
 //
+// A game whose packaging.json sets `web.analytics` is built with
+// VITE_ANALYTICS=1 in production, and never in a preview
+// (`siteAnalytics`, scripts/lib/site.mjs).
+//
 // Cloudflare reads _headers and _redirects at the root of the upload only, so
 // each game's are moved under its folder and joined into the root files
 // (scripts/lib/site.mjs). A preview also gets `X-Robots-Tag: noindex`.
@@ -37,6 +41,7 @@ import {
   prefixHeaders,
   prefixRedirects,
   renderLanding,
+  siteAnalytics,
   standaloneRedirects,
 } from "./lib/site.mjs";
 
@@ -92,6 +97,10 @@ if (command === "site") {
         ...process.env,
         VITE_BASE: `${prefix}/`,
         VITE_SITE_URL: `${siteUrl}${game.web.path}/`,
+        // The play counter (`web.analytics`), in production only: its Pages
+        // Function is the site's (site/functions/<path>/), and a preview's
+        // plays are not data.
+        VITE_ANALYTICS: siteAnalytics(game, mode) ? "1" : "",
       },
     });
     const dest = join(out, game.web.path);

@@ -91,7 +91,7 @@ browser logs that failure to the console itself** — no care taken in
 `analytics.ts` can swallow it, so a build with nowhere to report to must not
 carry a reporter. (`sound.spec.ts` asserts a played board logs no console errors
 and is what caught this.) A build that does carry it is served locally by the
-`tallyStub` middleware in `vite.config.ts`, which answers `204` exactly as the
+`tallyStub` middleware (`@tiling/vite-preset`, used in `vite.config.ts`), which answers `204` exactly as the
 Function does, so `vite preview` and `npm run dev` behave like the deployed
 host; to exercise the real Function, `wrangler pages dev`.
 

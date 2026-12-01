@@ -1,0 +1,975 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Every column Rep-tiles reports, one row per event. The explorer — start here when a number on the overview looks wrong. Schema: docs/agents/metrics-reptiles.md.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "type": "stat",
+      "id": 1,
+      "title": "Events in range",
+      "description": "Counts are SUM(_sample_interval), never COUNT(*) — Analytics Engine stores a sample and each stored row stands for _sample_interval real events. 'Stored rows' is the unweighted row count, shown only so the sampling ratio is visible. Every number is a floor.",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "vertamedia-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "vertamedia-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "format": "table",
+          "editorMode": "sql",
+          "query": "SELECT\n  sum(if(blob1 = 'start', _sample_interval, 0)) AS started,\n  sum(if(blob1 = 'end', _sample_interval, 0)) AS finished,\n  sum(if(blob1 = 'leave', _sample_interval, 0)) AS left_unfinished,\n  sum(_sample_interval) AS events,\n  count() AS stored_rows\nFROM reptiles_game_events\nWHERE timestamp >= toDateTime(${__from:date:seconds})\n  AND timestamp <= toDateTime(${__to:date:seconds})\n  AND ('$band'    = 'all' OR blob2 = '$band')\n  AND ('$family'  = 'all' OR blob4 = '$family')\n  AND ('$marking' = 'all' OR blob5 = '$marking')\n  AND ('$device'  = 'all' OR blob9 = '$device')\n  AND ('$shell'   = 'all' OR blob10 = '$shell')\n  AND ('$kind'    = 'all' OR blob1 = '$kind')\n  AND ('$level'   = ''    OR index1 = '$level')\n  AND ('$version' = ''    OR blob11 = '$version')",
+          "database": "",
+          "table": "",
+          "dateTimeType": "DATETIME",
+          "dateColDataType": "",
+          "dateTimeColDataType": "timestamp",
+          "extrapolate": false,
+          "skip_comments": true,
+          "add_metadata": false,
+          "round": "0s",
+          "intervalFactor": 1,
+          "interval": "",
+          "adHocFilters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "started"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Boards opened"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "finished"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Boards finished"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "left_unfinished"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Left unfinished"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "events"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Events (weighted)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "stored_rows"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Stored rows (unweighted)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "percentChangeColorMode": "standard",
+        "showPercentChange": false
+      },
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "started",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "finished",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "left_unfinished",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "events",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "stored_rows",
+                "destinationType": "number"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": 2,
+      "title": "Every event, every column",
+      "description": "One row per reported event — a `start` as a board opens, an `end` as it is first finished, a `leave` as play stops short of that. This is the raw dataset: index1, blob1..11, double1..12 and _sample_interval, under the names in docs/agents/metrics-reptiles.md. Newest first, capped by the Rows variable.",
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "vertamedia-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "vertamedia-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "format": "table",
+          "editorMode": "sql",
+          "query": "SELECT\n  toUInt32(timestamp) * 1000 AS t,\n  index1   AS level,\n  blob1    AS kind,\n  blob2    AS band,\n  blob3    AS tiling,\n  blob4    AS family,\n  blob5    AS marking,\n  blob6    AS label,\n  blob7    AS trigger,\n  blob8    AS resumed,\n  blob9    AS device,\n  blob10   AS shell,\n  blob11   AS version,\n  double1  AS seconds,\n  double2  AS active_seconds,\n  double3  AS board,\n  double4  AS tiles,\n  double5  AS coverage,\n  double6  AS hints,\n  double7  AS stars,\n  double8  AS piles_off,\n  double9  AS moves,\n  double10 AS turns,\n  double11 AS flips,\n  double12 AS first_move_ms,\n  _sample_interval AS sample_interval\nFROM reptiles_game_events\nWHERE timestamp >= toDateTime(${__from:date:seconds})\n  AND timestamp <= toDateTime(${__to:date:seconds})\n  AND ('$band'    = 'all' OR blob2 = '$band')\n  AND ('$family'  = 'all' OR blob4 = '$family')\n  AND ('$marking' = 'all' OR blob5 = '$marking')\n  AND ('$device'  = 'all' OR blob9 = '$device')\n  AND ('$shell'   = 'all' OR blob10 = '$shell')\n  AND ('$kind'    = 'all' OR blob1 = '$kind')\n  AND ('$level'   = ''    OR index1 = '$level')\n  AND ('$version' = ''    OR blob11 = '$version')\nORDER BY t DESC\nLIMIT $limit",
+          "database": "",
+          "table": "",
+          "dateTimeType": "DATETIME",
+          "dateColDataType": "",
+          "dateTimeColDataType": "timestamp",
+          "extrapolate": false,
+          "skip_comments": true,
+          "add_metadata": false,
+          "round": "0s",
+          "intervalFactor": 1,
+          "interval": "",
+          "adHocFilters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "t"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              },
+              {
+                "id": "displayName",
+                "value": "Time (UTC)"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "band"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "": {
+                        "text": "— (tutorial)",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tiling"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "": {
+                        "text": "— (tutorial)",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "family"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "": {
+                        "text": "— (tutorial)",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "device"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "": {
+                        "text": "—",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shell"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "": {
+                        "text": "—",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "version"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "": {
+                        "text": "—",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "seconds"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "active_seconds"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "coverage"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "first_move_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sample_interval"
+            },
+            "properties": [
+              {
+                "id": "description",
+                "value": "How many real events this stored row stands for."
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "t",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "t",
+                "destinationType": "time"
+              },
+              {
+                "targetField": "seconds",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "active_seconds",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "board",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "tiles",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "coverage",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "hints",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "stars",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "piles_off",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "moves",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "turns",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "flips",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "first_move_ms",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "sample_interval",
+                "destinationType": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "preload": false,
+  "refresh": "",
+  "schemaVersion": 42,
+  "tags": [
+    "reptiles",
+    "analytics-engine"
+  ],
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "description": "The ClickHouse datasource pointed at the Analytics Engine SQL API.",
+        "query": "vertamedia-clickhouse-datasource",
+        "current": {},
+        "options": [],
+        "regex": "",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "kind",
+        "label": "Kind",
+        "description": "start = a board opened; end = first finished; leave = play stopped short of that.",
+        "query": "all,start,end,leave",
+        "current": {
+          "selected": true,
+          "text": "all",
+          "value": "all"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "all",
+            "value": "all"
+          },
+          {
+            "selected": false,
+            "text": "start",
+            "value": "start"
+          },
+          {
+            "selected": false,
+            "text": "end",
+            "value": "end"
+          },
+          {
+            "selected": false,
+            "text": "leave",
+            "value": "leave"
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "band",
+        "label": "Band",
+        "description": "Empty in the tutorial: pick Marking = tutorial for those.",
+        "query": "all,easy,medium,hard",
+        "current": {
+          "selected": true,
+          "text": "all",
+          "value": "all"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "all",
+            "value": "all"
+          },
+          {
+            "selected": false,
+            "text": "easy",
+            "value": "easy"
+          },
+          {
+            "selected": false,
+            "text": "medium",
+            "value": "medium"
+          },
+          {
+            "selected": false,
+            "text": "hard",
+            "value": "hard"
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "family",
+        "label": "Family",
+        "description": "The plain tiling's family.",
+        "query": "all,regular,uniform,2-uniform,star-angle,star,laves,2-isohedral,pentagonal,girih,isogonal,rectangle,reptile,spiral,aperiodic",
+        "current": {
+          "selected": true,
+          "text": "all",
+          "value": "all"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "all",
+            "value": "all"
+          },
+          {
+            "selected": false,
+            "text": "regular",
+            "value": "regular"
+          },
+          {
+            "selected": false,
+            "text": "uniform",
+            "value": "uniform"
+          },
+          {
+            "selected": false,
+            "text": "2-uniform",
+            "value": "2-uniform"
+          },
+          {
+            "selected": false,
+            "text": "star-angle",
+            "value": "star-angle"
+          },
+          {
+            "selected": false,
+            "text": "star",
+            "value": "star"
+          },
+          {
+            "selected": false,
+            "text": "laves",
+            "value": "laves"
+          },
+          {
+            "selected": false,
+            "text": "2-isohedral",
+            "value": "2-isohedral"
+          },
+          {
+            "selected": false,
+            "text": "pentagonal",
+            "value": "pentagonal"
+          },
+          {
+            "selected": false,
+            "text": "girih",
+            "value": "girih"
+          },
+          {
+            "selected": false,
+            "text": "isogonal",
+            "value": "isogonal"
+          },
+          {
+            "selected": false,
+            "text": "rectangle",
+            "value": "rectangle"
+          },
+          {
+            "selected": false,
+            "text": "reptile",
+            "value": "reptile"
+          },
+          {
+            "selected": false,
+            "text": "spiral",
+            "value": "spiral"
+          },
+          {
+            "selected": false,
+            "text": "aperiodic",
+            "value": "aperiodic"
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "marking",
+        "label": "Marking",
+        "description": "",
+        "query": "all,plain,rules,colourings,jigsaw,vertex,tutorial",
+        "current": {
+          "selected": true,
+          "text": "all",
+          "value": "all"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "all",
+            "value": "all"
+          },
+          {
+            "selected": false,
+            "text": "plain",
+            "value": "plain"
+          },
+          {
+            "selected": false,
+            "text": "rules",
+            "value": "rules"
+          },
+          {
+            "selected": false,
+            "text": "colourings",
+            "value": "colourings"
+          },
+          {
+            "selected": false,
+            "text": "jigsaw",
+            "value": "jigsaw"
+          },
+          {
+            "selected": false,
+            "text": "vertex",
+            "value": "vertex"
+          },
+          {
+            "selected": false,
+            "text": "tutorial",
+            "value": "tutorial"
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "device",
+        "label": "Device",
+        "description": "",
+        "query": "all,phone,tablet,desktop,unknown",
+        "current": {
+          "selected": true,
+          "text": "all",
+          "value": "all"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "all",
+            "value": "all"
+          },
+          {
+            "selected": false,
+            "text": "phone",
+            "value": "phone"
+          },
+          {
+            "selected": false,
+            "text": "tablet",
+            "value": "tablet"
+          },
+          {
+            "selected": false,
+            "text": "desktop",
+            "value": "desktop"
+          },
+          {
+            "selected": false,
+            "text": "unknown",
+            "value": "unknown"
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "shell",
+        "label": "Shell",
+        "description": "",
+        "query": "all,browser,standalone",
+        "current": {
+          "selected": true,
+          "text": "all",
+          "value": "all"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "all",
+            "value": "all"
+          },
+          {
+            "selected": false,
+            "text": "browser",
+            "value": "browser"
+          },
+          {
+            "selected": false,
+            "text": "standalone",
+            "value": "standalone"
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "textbox",
+        "name": "level",
+        "label": "Level key",
+        "description": "Exact level key, e.g. trihex.lines-2. Empty means every level.",
+        "query": "",
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "textbox",
+        "name": "version",
+        "label": "Version",
+        "description": "Exact build, e.g. 0.4.81. Empty means every build.",
+        "query": "",
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "custom",
+        "name": "limit",
+        "label": "Rows",
+        "description": "Row cap on the table below. The stat row above is not capped.",
+        "query": "500,100,1000,5000",
+        "current": {
+          "selected": true,
+          "text": "500",
+          "value": "500"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "500",
+            "value": "500"
+          },
+          {
+            "selected": false,
+            "text": "100",
+            "value": "100"
+          },
+          {
+            "selected": false,
+            "text": "1000",
+            "value": "1000"
+          },
+          {
+            "selected": false,
+            "text": "5000",
+            "value": "5000"
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "timezone": "utc",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "title": "Rep-tiles · Raw events",
+  "uid": "reptiles-events",
+  "version": 1,
+  "weekStart": ""
+}

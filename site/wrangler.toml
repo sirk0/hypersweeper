@@ -6,9 +6,24 @@
 # (site/dist). The project's production branch is `master`; site/site.json
 # names the same project.
 #
-# No Pages Functions yet. When a game with a functions/ folder (Hypersweeper's
-# /api/tally) moves here, its functions go under site/functions/<path>/.
+# Pages Functions: a game's own functions/ is re-exported under its folder,
+# site/functions/<path>/ — Rep-tiles' play-count collector is
+# site/functions/rep-tiles/api/tally.ts, serving /rep-tiles/api/tally from
+# apps/reptiles/functions/api/tally.ts. When Hypersweeper moves here, its
+# /api/tally and GAME_EVENTS binding join the same way.
 
 name = "tiling-games"            # must match the Pages project name (and site/site.json)
 compatibility_date = "2025-01-01"
 pages_build_output_dir = "dist"
+
+# Rep-tiles' play counts (apps/reptiles/functions/api/tally.ts): one dataset per
+# game, since a dataset's columns are numbered, not named, and the two games'
+# columns mean different things (docs/agents/metrics.md). Datasets are created
+# implicitly on their first write; there is nothing to provision. A PR preview
+# deploys this binding too, but its build carries no counter (no
+# VITE_ANALYTICS), so nothing posts there. If the report stays empty after a
+# deploy, check this binding is listed under the tiling-games project ->
+# Settings -> Functions -> Bindings.
+[[analytics_engine_datasets]]
+binding = "REPTILES_EVENTS"
+dataset = "reptiles_game_events"

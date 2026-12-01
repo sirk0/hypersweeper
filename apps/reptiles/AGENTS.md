@@ -529,8 +529,9 @@ player's choices — the **colour scheme**, Auto (the device's
 `prefers-color-scheme`, the default), Light or Dark, as a three-way pill
 (`src/scheme.ts`, below), the **sound** theme — Chime, Arcade, Blocks (the
 default) or Off — and its volume (below), **Haptics** where the device can buzz (an
-iPhone in the app, an Android browser; on by default), and the tiling past a finished board, a switch, off by
-default (below) — then shows the version, checks for updates (the shared check in `@tiling/platform`) and
+iPhone in the app, an Android browser; on by default), the tiling past a finished board, a switch, off by
+default (below), and **Privacy › Analytics** where the build carries the play
+counter (below; on by default) — then shows the version, checks for updates (the shared check in `@tiling/platform`) and
 links the **privacy policy** (`public/privacy.html`, served as `/privacy`, in
 a new tab); the update row is left out of a packaged build, and there the
 policy link opens the bundled `privacy.html` in place (App Review asks for
@@ -954,6 +955,12 @@ in `apps/hypersweeper/docs/deploy.md`):
   this `package.json` and its lockfile entry — never a patch of its own, so a
   hand-edited version comes back in step at the next bump.
   `tests/test_bump_version.py` fails if the two differ.
+- **The play counts:** the `site` job builds this folder with
+  `VITE_ANALYTICS=1` (`web.analytics` in `packaging.json`), and the shared
+  site serves its collector at `/rep-tiles/api/tally`, writing to the
+  `reptiles_game_events` dataset through the `REPTILES_EVENTS` binding
+  (`site/wrangler.toml`). A preview carries no counter. See
+  [`docs/agents/metrics-reptiles.md`](../../docs/agents/metrics-reptiles.md).
 - **The privacy policy:** `public/privacy.html`, a flat page served as
   `/privacy` (Cloudflare Pages and `vite preview` both resolve it; the service
   worker precaches it and `vite.config.ts` keeps it off the app shell's
@@ -1533,6 +1540,29 @@ tray tile's middle are on screen).
   `:root:not([data-scheme="light"])`, and on `:root[data-scheme="dark"]` — as
   plain CSS cannot join a media query and a selector; `tests/unit/scheme.test.ts`
   holds them equal, so a colour changes in both.
+- `src/analytics.ts`, `src/analyticsEvent.ts`, `functions/api/` — **the
+  anonymous play counts**, the website's only: a `start` as a board opens, an
+  `end` as it is first finished, a `leave` as play stops short of that
+  (another level, another screen, the page hidden — once until play comes
+  back), posted to the shared site's `/rep-tiles/api/tally` and stored in the
+  `reptiles_game_events` Analytics Engine dataset. `report` and `leave` in
+  `main.ts` send them (`Session.play` holds how the board was opened, its moves
+  and the clock already reported, so each `end`/`leave` carries only the time
+  it adds); the drag control counts turns and flips (`presses`).
+  `analyticsEvent.ts` is the contract both the page and the Worker import —
+  what an event is, the level vocabulary (`levelInfo`, from `levelIndex.json`)
+  and the dataset's column layout; the wire, the client facts and the
+  collector's gates are `@tiling/tally`'s, shared with Hypersweeper. The
+  function is re-exported by `site/functions/rep-tiles/api/tally.ts` (a
+  Function only runs from the deployed project's folder) and its binding is in
+  `site/wrangler.toml`; `npm run typecheck` compiles it a second time with no
+  DOM (`tsconfig.functions.json`). Only the production site build carries it
+  (`packaging.json` `web.analytics`, `scripts/build-site.mjs`; never a preview,
+  a dev server or a packaged app). The schema, the queries and the privacy line
+  are [`docs/agents/metrics-reptiles.md`](../../docs/agents/metrics-reptiles.md);
+  `tests/unit/analytics.test.ts`, `collector.test.ts`,
+  `analyticsSchema.test.ts` and `tests/e2e/analytics.spec.ts` pin it, and
+  `public/privacy.html` lists every field.
 - `src/progress.ts` — the best stars per level, in `localStorage` (guarded;
   the game works without it; the old finished-levels list reads as one star
   each), and the fastest finish per level (`rep-tiles.times`, milliseconds).

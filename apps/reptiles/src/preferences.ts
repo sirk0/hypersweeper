@@ -29,6 +29,10 @@ export interface Preferences {
    * something can buzz — an iPhone in the App Store app, or an Android
    * browser. */
   haptics: boolean;
+  /** Whether anonymous play counts are reported (src/analytics.ts). On
+   * unless the player turns it off; Settings offers it only in a build that
+   * carries the counter. */
+  analytics: boolean;
 }
 
 const DEFAULTS: Preferences = {
@@ -37,6 +41,7 @@ const DEFAULTS: Preferences = {
   sound: DEFAULT_THEME,
   volume: DEFAULT_VOLUME,
   haptics: true,
+  analytics: true,
 };
 
 /** A stored theme, or the default for anything this build does not know. An
@@ -61,6 +66,8 @@ function load(): Preferences {
     volume:
       typeof stored?.["volume"] === "number" ? clampVolume(stored["volume"]) : DEFAULTS.volume,
     haptics: typeof stored?.["haptics"] === "boolean" ? stored["haptics"] : DEFAULTS.haptics,
+    analytics:
+      typeof stored?.["analytics"] === "boolean" ? stored["analytics"] : DEFAULTS.analytics,
   };
 }
 

@@ -1,17 +1,27 @@
 # Grafana dashboards
 
-Three dashboards over `hypersweeper_game_events`, the Cloudflare Workers
-Analytics Engine dataset the deployed game writes to. **These files are the
-source of truth** — Grafana is where they are looked at, not where they live.
+Dashboards over the Cloudflare Workers Analytics Engine datasets the deployed
+games write to — one dataset per game, since each has its own column layout:
+three over `hypersweeper_game_events`, two over `reptiles_game_events`. **These
+files are the source of truth** — Grafana is where they are looked at, not
+where they live.
 
 | File | Dashboard | Answers |
 |---|---|---|
 | `hypersweeper-events.json` | Raw events | Every column, one row per event. The explorer — start here when a number on another dashboard looks wrong. |
 | `hypersweeper-overview.json` | Overview & trends | Games per day and the trend, starts vs finishes, wins and losses, win rate, the easy/medium/hard split and its trend, device and shell mix, how a deploy rolls out. |
 | `hypersweeper-boards.json` | Boards & engagement | Which boards get played, win rate and mean game per board, how games get started, how far a loss gets, whether the controls are being found. |
+| `reptiles-events.json` | Rep-tiles · Raw events | Every column of Rep-tiles' dataset, one row per `start`, `end` or `leave`. |
+| `reptiles-overview.json` | Rep-tiles · Overview & per day | Boards opened, finished and left per day, the share finished, time to finish and time played, a day-by-day table, levels by plays, the band split, how boards are opened, devices — and both games' starts side by side. |
 
-The column map they are all built from is
-[`docs/agents/metrics.md`](../docs/agents/metrics.md).
+The column maps they are built from are
+[`docs/agents/metrics.md`](../docs/agents/metrics.md) (Hypersweeper) and
+[`docs/agents/metrics-reptiles.md`](../docs/agents/metrics-reptiles.md)
+(Rep-tiles); each game's `tests/unit/dashboards.test.ts` holds its own files to
+its own schema. All five use the one datasource below — the SQL API reaches
+every dataset in the account with the same token. Rep-tiles' panels error
+("unknown table") until its first event has been written: Analytics Engine
+creates a dataset on its first write.
 
 ## The datasource
 
@@ -207,8 +217,8 @@ consequence is that the device pies do not add up to the trend totals, and the
 **Schema coverage** panel on *Overview & trends* is there to show exactly how
 big that gap is. It closes on its own as 0.2.83+ traffic accumulates.
 
-Retention is about 14 days in practice on the current plan, so all three
-dashboards open on **Last 7 days** and the picker has little room past that.
+Retention is about 14 days in practice on the current plan, so every
+dashboard opens on **Last 7 days** and the picker has little room past that.
 They are also all set to the **UTC** timezone: the dataset buckets in UTC, and
 rendering those buckets in browser-local time slices every day across two bars.
 

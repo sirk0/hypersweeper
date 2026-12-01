@@ -1,4 +1,4 @@
-import { buildFlags, gameConfig, STAMP_FILE } from "@tiling/vite-preset";
+import { analyticsFlag, buildFlags, gameConfig, STAMP_FILE, tallyStub } from "@tiling/vite-preset";
 import { defineConfig } from "vite";
 
 // The build every game shares is `@tiling/vite-preset` (packages/vite-preset):
@@ -18,6 +18,15 @@ import { defineConfig } from "vite";
 // "/rep-tiles/" on the shared site.
 const { base } = buildFlags();
 
+// VITE_ANALYTICS=1 builds the bundle that carries the anonymous play counter
+// (src/analytics.ts): the production site build (deploy-cloudflare.yml's `site`
+// job) and the e2e run (playwright.config.ts) set it; `npm run dev`, a PR
+// preview and — whatever the flag says — the packaged apps do not. Why it is
+// opt-in per build is `analyticsFlag` in @tiling/vite-preset. `tallyStub`
+// answers `/rep-tiles/api/tally` with the deployed Function's 204 on the dev
+// and preview servers.
+const analytics = analyticsFlag();
+
 const DESCRIPTION =
   "Cover the board, tile by tile: a drag-and-drop puzzle on the uniform and Laves tilings.";
 
@@ -27,6 +36,8 @@ export default defineConfig(
     name: "Rep-tiles",
     // A text-only link card: there is no public/og.png (yet), so no imageAlt.
     site: { url: "https://tiling-games.pages.dev/rep-tiles/", description: DESCRIPTION },
+    define: { __APP_ANALYTICS__: analytics },
+    plugins: [tallyStub()],
     pwa: {
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
@@ -59,7 +70,13 @@ export default defineConfig(
         // precache answers /privacy with it already (Workbox's `cleanURLs`),
         // and this keeps the app shell from ever answering it instead. Under
         // the base the build is mounted at, as the worker sees full paths.
-        navigateFallbackDenylist: [new RegExp(`^${escapeRegExp(base)}privacy(\\.html)?$`)],
+        // And the Pages Function under api/ (functions/api/tally.ts): a POST is
+        // no navigation, so this only says so, and keeps it true if the
+        // fallback is ever widened.
+        navigateFallbackDenylist: [
+          new RegExp(`^${escapeRegExp(base)}api/`),
+          new RegExp(`^${escapeRegExp(base)}privacy(\\.html)?$`),
+        ],
       },
     },
     overrides: {

@@ -13,5 +13,6 @@
 !packages/native/package.json
 !packages/platform/package.json
 !packages/sound/package.json
+!packages/tally/package.json
 !packages/vite-preset/package.json
 !data/package.json

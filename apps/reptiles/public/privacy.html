@@ -6,7 +6,7 @@
     <title>Privacy policy — Rep-tiles</title>
     <meta
       name="description"
-      content="What Rep-tiles collects: nothing. Your stars, best times, boards in play and settings stay in your browser or on your computer."
+      content="What Rep-tiles collects: anonymous play counts on the website, which you can switch off; nothing in the apps. Your stars, best times, boards in play and settings stay on your device."
     />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <meta name="theme-color" content="#f5ead8" media="(prefers-color-scheme: light)" />
@@ -28,9 +28,20 @@
 
       Every claim below is checked against the code that makes it true. If any
       of these change, this page changes in the same commit:
-        - the game sends nothing: no analytics, no events (there is no
-          __APP_ANALYTICS__ collector in this game, and nothing in src/ calls
-          fetch but the update check);
+        - the website's anonymous play counts (src/analytics.ts, the contract
+          src/analyticsEvent.ts, the collector in functions/ — re-exported
+          under the shared site's site/functions/ — and the client facts and
+          gates in packages/tally; the endpoint's path is not written here,
+          since scripts/check-offline-assets.mjs rejects it in any packaged
+          file): the list under "Anonymous play counts" is every
+          field `payloadFor` sends and `DATASET_BLOBS`/`DATASET_DOUBLES` store,
+          and the collector stores nothing about the request. Only the
+          production site build carries it (`web.analytics` in packaging.json,
+          scripts/build-site.mjs); the packaged apps never do (VITE_PACKAGED
+          vetoes __APP_ANALYTICS__, scripts/check-offline-assets.mjs checks the
+          endpoint is absent). Settings › Privacy › Analytics switches it off
+          (src/preferences.ts, `analytics`). Nothing else in src/ calls fetch
+          but the update check;
         - what is kept on the device: the stars, in localStorage under
           "rep-tiles.stars", and the best times, under "rep-tiles.times"
           (src/progress.ts), the boards left half-covered, under
@@ -209,20 +220,24 @@
     <main>
       <a class="wordmark" href="./">Rep-tiles</a>
       <h1>Privacy policy</h1>
-      <p class="effective">Effective 19 November 2026</p>
+      <p class="effective">Effective 1 December 2026</p>
 
       <section class="summary" aria-labelledby="short">
         <h2 id="short">In short</h2>
         <ul>
           <li>
-            Rep-tiles collects nothing. It sends no analytics, no play counts and nothing about you
-            to any server.
+            <strong>The website</strong> counts plays anonymously: which levels are played, finished
+            and left, and for how long. You can switch that off in Settings.
           </li>
+          <li><strong>The apps</strong> (iPhone, iPad and desktop) send no play counts.</li>
           <li>
             Your stars, best times, boards in play and settings are kept in your browser, or on your
             computer in the desktop app, and never leave it.
           </li>
-          <li>No accounts, no ads, no cookies, and no tracking across other apps or websites.</li>
+          <li>
+            No accounts, no ads, no cookies, no identifiers, and no tracking across other apps or
+            websites.
+          </li>
         </ul>
       </section>
 
@@ -241,6 +256,52 @@
         </p>
       </section>
 
+      <section aria-labelledby="counts">
+        <h2 id="counts">Anonymous play counts</h2>
+        <p>
+          On the website, tiling-games.pages.dev/rep-tiles, the game sends one small event to the
+          website's own server when a level opens, when it is finished, and when you leave it
+          unfinished. The events tell us which levels people play, which ones they finish, where
+          they give up and how long they spend.
+        </p>
+        <p id="what-a-play-count-holds">An event holds only:</p>
+        <ul>
+          <li>
+            the level: its name, its tiling, its marking (plain, lines, colours, jigsaw or vertex
+            rule), which board of it, and its difficulty (easy, medium or hard);
+          </li>
+          <li>whether the level is opening, finished or being left;</li>
+          <li>
+            how it went: the time on its clock, how much of that was played since the last event,
+            how many tiles are down and how much of the board is covered, how many hints were shown,
+            the stars earned and how many piles were off at the finish, how many moves, turns and
+            flips were made, and how long the first move took;
+          </li>
+          <li>
+            how the level was opened (from a tiling's page, Easy, Medium or Hard, the die, Next
+            level, Restart, a link, or the tutorial) and whether it was a board you had left
+            half-covered;
+          </li>
+          <li>whether the device is a phone, tablet or desktop;</li>
+          <li>whether the game runs in a browser tab or as an installed app;</li>
+          <li>the game's version number.</li>
+        </ul>
+        <p>
+          Nothing else is stored with it: no IP address, no country, no browser or device model, no
+          referring page, no cookie, and no identifier of any kind. Where your tiles are and your
+          settings are not sent. No two events can be linked to each other or to you.
+        </p>
+        <p>
+          <strong>To switch it off:</strong> Settings › Privacy › Analytics. It takes effect at
+          once, including for the level in play, and the choice is saved in your browser.
+        </p>
+        <p>
+          The events are stored by Cloudflare in Workers Analytics Engine, which deletes them
+          automatically after a short retention period of at most three months. We use them only as
+          counts and averages.
+        </p>
+      </section>
+
       <section aria-labelledby="desktop">
         <h2 id="desktop">The desktop app</h2>
         <p>
@@ -255,8 +316,8 @@
         <p>
           Cloudflare hosts the website at tiling-games.pages.dev. Like any web host, it receives
           your IP address and browser details with each request, in order to deliver the pages and
-          protect the site. It handles them under its own privacy policy. The game itself adds
-          nothing to them.
+          protect the site. It handles them under its own privacy policy. Our play counts do not
+          include them.
         </p>
       </section>
 
@@ -264,7 +325,7 @@
         <h2 id="children">Children</h2>
         <p>
           The game is for everyone. It asks for no personal information and collects none, from
-          children or anyone else.
+          children or anyone else: the website's play counts identify no one.
         </p>
       </section>
 

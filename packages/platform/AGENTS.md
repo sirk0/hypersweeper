@@ -25,8 +25,8 @@ iCloud record; Rep-tiles' stars (`apps/reptiles/src/progress.ts`); both games'
 settings page, for the update check.
 
 A module joins this package when a **second** game needs it (see "Packages" in
-the root `AGENTS.md`). Hypersweeper's `device.ts` and `share.ts` are the likely
-next ones. What a game asks of its native shell — haptics, the rating prompt,
+the root `AGENTS.md`). Hypersweeper's `share.ts` is the likely
+next one (`device.ts` went to `@tiling/tally`, with the play counter). What a game asks of its native shell — haptics, the rating prompt,
 iCloud — went to a package of its own, `@tiling/native` (`packages/native/`), so
 a game that never ships natively takes on no Capacitor dependency.
 

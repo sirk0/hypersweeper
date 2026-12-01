@@ -1,0 +1,14 @@
+{
+  // No DOM lib, on purpose: this package is bundled into the games *and* into
+  // their Pages Functions, which are Workers with no DOM. What it needs from
+  // the browser it reaches through `globalThis` with interfaces of its own
+  // (src/device.ts, src/client.ts); `Request`, `Response`, `Blob` and `fetch`
+  // come from @types/node here, and from @cloudflare/workers-types or the DOM
+  // lib where a game compiles it.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"]
+  },
+  "include": ["src", "tests", "vitest.config.ts"]
+}

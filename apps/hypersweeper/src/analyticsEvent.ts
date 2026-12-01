@@ -21,6 +21,20 @@
 // lean on a Vite-only alias.
 import catalogData from "@tiling/data/catalog.json";
 import presetsData from "@tiling/data/presets.json";
+import {
+  count,
+  DEVICES,
+  MAX_SECONDS,
+  oneOf,
+  seconds,
+  SHELLS,
+  versionOf,
+  type DatasetColumn as Column,
+  type DeviceClass,
+  type ShellKind,
+} from "@tiling/tally";
+
+export { MAX_SECONDS, type DeviceClass, type ShellKind };
 
 /** Every board this build knows, as a set. A `Set` rather than `Object.hasOwn`
  * on the preset record, and emphatically not `in`: mode names arrive over the
@@ -54,10 +68,6 @@ export function boardInfo(mode: string): BoardInfo | null {
   return BOARDS.get(mode) ?? null;
 }
 
-/** Longest a clock is believed, in seconds. Ten hours is past any real game and
- * keeps a hand-posted number from dragging a mean around. */
-export const MAX_SECONDS = 36_000;
-
 /** Ceilings for the rest of the numbers, in the same spirit: past anything the
  * catalogue can produce, and low enough that a hand-posted row cannot move an
  * average. The largest shipped board is a few thousand cells. */
@@ -68,10 +78,6 @@ const MAX_FIRST_MOVE_MS = MAX_SECONDS * 1000;
 /** Longest mode name accepted, well past the longest real one (19 characters)
  * and inside Analytics Engine's 96-byte index limit. */
 const MAX_MODE_LENGTH = 48;
-
-/** Longest version string accepted. `0.2.83` is six. */
-const MAX_VERSION_LENGTH = 16;
-const VERSION_SHAPE = /^\d+\.\d+\.\d+$/;
 
 /** A game's two events. */
 export type GameKind = "start" | "end";
@@ -108,21 +114,8 @@ export type StartTrigger = "menu" | "random" | "again" | "link";
  * there was no board before it — the first of a visit. */
 export type PreviousState = "" | "playing" | "won" | "lost";
 
-export type DeviceClass = "phone" | "tablet" | "desktop" | "unknown";
-
-/** A browser tab, or a home-screen/installed launch. The macOS and iPhone apps
- * do not report at all, so there is no native value here. */
-export type ShellKind = "browser" | "standalone";
-
 const TRIGGERS: ReadonlySet<string> = new Set<StartTrigger>(["menu", "random", "again", "link"]);
 const PREVIOUS: ReadonlySet<string> = new Set<PreviousState>(["", "playing", "won", "lost"]);
-const DEVICES: ReadonlySet<string> = new Set<DeviceClass>([
-  "phone",
-  "tablet",
-  "desktop",
-  "unknown",
-]);
-const SHELLS: ReadonlySet<string> = new Set<ShellKind>(["browser", "standalone"]);
 
 /** How far a game got. Only an `end` carries these. */
 export interface GameStats {
@@ -253,24 +246,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Whole seconds on the wire, clamped into a range worth believing. */
-function seconds(ms: number): number {
-  return Math.min(MAX_SECONDS, Math.max(0, Math.round(ms / 1000)));
-}
-
-/** A count as it goes on the wire: a whole number in `[0, max]`. Junk becomes
- * 0 rather than rejecting the event — losing a game's outcome over a bad move
- * counter would be the wrong trade. */
-function count(value: unknown, max: number): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return 0;
-  return Math.min(max, Math.max(0, Math.round(value)));
-}
-
-/** One of a closed set, or the empty string. */
-function oneOf<T extends string>(value: unknown, allowed: ReadonlySet<string>): T | "" {
-  return typeof value === "string" && allowed.has(value) ? (value as T) : "";
-}
-
 /** The wire form of a game event, or `null` when there is nothing worth
  * sending — an unknown board, an unknown difficulty, an end with no outcome.
  * Dropping it here rather than at the collector means a build that has drifted
@@ -287,7 +262,7 @@ export function payloadFor(event: GameEvent): EventPayload | null {
     f: event.from,
     dv: event.device,
     sh: event.shell,
-    vr: VERSION_SHAPE.test(event.version) ? event.version : "",
+    vr: versionOf(event.version),
     c: count(event.cells, MAX_CELLS),
     n: count(event.mines, MAX_CELLS),
   };
@@ -324,7 +299,7 @@ export function migrationPayload(
     g: outcome,
     dv: client.device,
     sh: client.shell,
-    vr: VERSION_SHAPE.test(client.version) ? client.version : "",
+    vr: versionOf(client.version),
   };
 }
 
@@ -355,12 +330,7 @@ function parseMigrationEvent(body: Record<string, unknown>): ParsedEvent | null 
     from: "",
     device: oneOf<DeviceClass>(body["dv"], DEVICES),
     shell: oneOf<ShellKind>(body["sh"], SHELLS),
-    version:
-      typeof appVersion === "string" &&
-      appVersion.length <= MAX_VERSION_LENGTH &&
-      VERSION_SHAPE.test(appVersion)
-        ? appVersion
-        : "",
+    version: versionOf(appVersion),
     cells: 0,
     mines: 0,
     opened: 0,
@@ -414,12 +384,7 @@ export function parseEvent(body: unknown): ParsedEvent | null {
     from: oneOf<PreviousState>(body["f"], PREVIOUS),
     device: oneOf<DeviceClass>(body["dv"], DEVICES),
     shell: oneOf<ShellKind>(body["sh"], SHELLS),
-    version:
-      typeof appVersion === "string" &&
-      appVersion.length <= MAX_VERSION_LENGTH &&
-      VERSION_SHAPE.test(appVersion)
-        ? appVersion
-        : "",
+    version: versionOf(appVersion),
     cells: count(body["c"], MAX_CELLS),
     mines: count(body["n"], MAX_CELLS),
   };
@@ -466,11 +431,7 @@ export function parseEvent(body: unknown): ParsedEvent | null {
 
 /** One stored column: where it sits is its position in the array, what it means
  * is `note`, and what goes in it is `get`. */
-export interface DatasetColumn<T> {
-  name: string;
-  note: string;
-  get: (event: ParsedEvent) => T;
-}
+export type DatasetColumn<T> = Column<ParsedEvent, T>;
 
 /** `blob1…` in order. **Append only, never renumber** — the positions are the
  * contract with every dashboard and with `scripts/metrics.mjs`, which reads

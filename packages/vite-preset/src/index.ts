@@ -337,3 +337,43 @@ export function securityHeaders(rules: readonly HeaderRule[]): Plugin {
     configurePreviewServer: (server) => void server.middlewares.use(apply),
   };
 }
+
+/** VITE_ANALYTICS=1: a build that carries the anonymous play counter
+ * (`@tiling/tally`). Opt-in per build, because the counter posts to a
+ * Cloudflare Pages Function and only the deployed site has one — everywhere
+ * else the post would 404, and the *browser* logs a failed load to the
+ * console, which no game code can swallow. So: on for the Cloudflare deploy
+ * and the e2e run, off for `npm run dev` (your own clicks are not data) and
+ * for a PR preview, and off for the packaged apps twice over — VITE_PACKAGED
+ * vetoes it, whatever the flag says. A game passes the result as its
+ * `__APP_ANALYTICS__` define. */
+export function analyticsFlag(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env["VITE_ANALYTICS"] === "1" && !buildFlags(env).packaged;
+}
+
+/** Answer a game's `api/tally` the way the deployed host does, so a dev server
+ * and `vite preview` are faithful to it: in production it is a Cloudflare
+ * Pages Function that always replies 204; without this, the same post here is
+ * a 404, and a failed load is logged to the console by the browser — noise no
+ * game code can swallow, and noise the e2e suites would then have to learn to
+ * ignore. Nothing is recorded: to exercise a real Function, run
+ * `wrangler pages dev`. */
+export function tallyStub(): Plugin {
+  const stub = (
+    req: { url?: string | undefined; method?: string | undefined },
+    res: { statusCode: number; end(): void },
+    next: () => void,
+  ): void => {
+    if (req.method !== "POST" || !(req.url ?? "").split("?")[0]!.endsWith("/api/tally")) {
+      next();
+      return;
+    }
+    res.statusCode = 204;
+    res.end();
+  };
+  return {
+    name: "tiling:tally-stub",
+    configureServer: (server) => void server.middlewares.use(stub),
+    configurePreviewServer: (server) => void server.middlewares.use(stub),
+  };
+}

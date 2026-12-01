@@ -1,5 +1,5 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
-import { shellKind } from "./device";
+import { shellKind } from "@tiling/tally";
 
 // Which app icon this copy of the game wears: a pentagon, a hexagon or an
 // octagon cell with the mine on it. Three, so a player with the game twice on
