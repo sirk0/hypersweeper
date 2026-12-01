@@ -81,7 +81,7 @@ to post to:
 
 | build | counter | why |
 | --- | --- | --- |
-| Cloudflare deploy | **yes** | the host that serves the Function |
+| shared site, production | **yes** | the host that serves the Function |
 | e2e (`playwright.config.ts` sets it) | **yes** | `analytics.spec.ts` drives it |
 | `npm run dev` | no | your own clicks are not data |
 | packaged (macOS, iOS) | no | vetoed by `packaged`, whatever the flag says |
@@ -93,7 +93,8 @@ carry a reporter. (`sound.spec.ts` asserts a played board logs no console errors
 and is what caught this.) A build that does carry it is served locally by the
 `tallyStub` middleware (`@tiling/vite-preset`, used in `vite.config.ts`), which answers `204` exactly as the
 Function does, so `vite preview` and `npm run dev` behave like the deployed
-host; to exercise the real Function, `wrangler pages dev`.
+host; to exercise the real Function, `wrangler pages dev` on the built shared
+site (see "Deploy").
 
 Where the flag is off, `COLLECTING` is a false constant and the compiler removes
 the transport, the endpoint string and the Privacy row along with it. For the
@@ -102,9 +103,9 @@ packaged builds that is asserted rather than assumed:
 of same-origin paths, because its URL scan only ever saw absolute `https?://`
 ones and would have let a relative endpoint straight through.
 
-The `GAME_EVENTS` binding the collector writes through is declared in
-`apps/hypersweeper/wrangler.toml`; "Deploy" below says why that file has to live in `apps/hypersweeper/` and
-what to check after the first deploy. Analytics Engine datasets are created on
+The `GAME_EVENTS` binding the collector writes through is declared in the
+shared site's `site/wrangler.toml`; "Deploy" below says why it lives there and
+what to check after a deploy. Analytics Engine datasets are created on
 their **first write** — there is nothing to provision, and a dataset that does
 not exist reads as an unknown table rather than as an empty result.
 
@@ -116,73 +117,83 @@ Cloudflare Pages on every push to `master` — **it is the deployed game**; the
 pygbag build of the pygame version is no longer published (it is still
 buildable locally with `make web-package`).
 
-Hypersweeper is the one game with a Pages project of its own
-(`packaging.json` `web.project`), so it is the one entry in the workflow's
-`deploy` matrix. Every other game lives on the shared site,
-<https://tiling-games.pages.dev/> (`site/`, built by `scripts/build-site.mjs`,
-published by the same workflow's `site` job): a landing page linking every
-game, and each game in a folder of its own — Rep-tiles at
-[`/rep-tiles/`](https://tiling-games.pages.dev/rep-tiles/), with
-`rep-tiles.pages.dev` republished by the `moved` job as a 301 to it. The shared
-site's `/hypersweeper` is, for now, a **302** to <https://hypersweeper.pages.dev/>
-(deep links and the query string carried over) — a 302 because Hypersweeper is
-meant to move there too, and a browser would hold on to a 301.
+Every game lives on the shared site, <https://tiling-games.pages.dev/>
+(`site/`, built by `scripts/build-site.mjs`, published by the workflow's `site`
+job): a landing page linking every game, and each game in a folder of its own —
+Hypersweeper at [`/hypersweeper/`](https://tiling-games.pages.dev/hypersweeper/),
+Rep-tiles at [`/rep-tiles/`](https://tiling-games.pages.dev/rep-tiles/).
+`packaging.json`'s `web` says so: `url` is the folder, and `movedFrom` names the
+Pages project the game had before, `hypersweeper`, which the `moved` job
+republishes as the way to the new address.
 
-Moving it is an edit to `packaging.json`: drop `web.project`, set `web.url` to
-`https://tiling-games.pages.dev/hypersweeper/` and add
-`"movedFrom": "hypersweeper"`. Two things go with it. `functions/` (the
-`/api/tally` collector) and the `GAME_EVENTS` binding move to the shared site's
-`site/functions/hypersweeper/` and `site/wrangler.toml`, since a Function only
-runs from the deployed project's root. And `public/404.html`'s absolute links
-go relative to the folder. **Progress does not follow by itself**: the record is
-the old origin's `localStorage`, which the new one cannot read. So the old
-project must not answer `/` with a bare 301 the way `moved` does today; it has
-to serve a page whose script reads the `ms:*` keys and redirects to
-`<new address>#migrate=<token>` (or bare `#migrate` when there is nothing to
-send). The app imports the record on arrival, at most once per browser, with
-nothing shown to the player — the format, the merge and the once-only rule are
-in `src/migration.ts` — and reports every arrival as a `migrate` event, so the
-overview dashboard tells redirects from records actually moved ("Moving
-address" in [`metrics.md`](../../../docs/agents/metrics.md)). When records
-moved has read 0 for 14 days, the handoff page can become a plain redirect.
+The build is `build-site.mjs`'s: `VITE_BASE=/hypersweeper/`,
+`VITE_SITE_URL=https://tiling-games.pages.dev/hypersweeper/` (the link-preview
+tags, and `vite.config.ts`'s default too, which is where a packaged app's share
+links point) and, in production only, `VITE_ANALYTICS=1`. The base is baked into
+the bundle — asset URLs, the PWA manifest, the service worker scope all derive
+from it — and the app is subpath-clean for it: the code reads
+`import.meta.env.BASE_URL`, Vite rewrites the fonts' `url("/fonts/…")`,
+`privacy.html` links relatively, and the worker's `navigateFallbackDenylist` is
+built from the base. Two things in `public/` are plain files Vite does not
+rewrite, so the site build moves them under the folder: the `_headers` rules
+(`prefixHeaders`, every pattern gains `/hypersweeper`) and `404.html`'s
+root-relative links (`prefixRootLinks`). Locally, `vite preview` and the
+packaged apps still serve the game from `/`, where those need nothing.
 
-It is served from the domain root, so the job sets no `VITE_BASE` and takes
-`vite.config.ts`'s default `"/"`. That path is baked into the bundle at build
-time — asset URLs, the PWA manifest, the service worker scope all derive from
-it — so the shared site's copy (in a PR preview, below) is a build of its own,
-with `VITE_BASE=/hypersweeper/`, rather than a copy of this one. The app is
-subpath-clean for it: the code reads `import.meta.env.BASE_URL`, Vite rewrites
-the fonts' `url("/fonts/…")`, `privacy.html` links relatively, and the
-worker's `navigateFallbackDenylist` is built from the base.
+**The play counter.** A Pages Function runs only from the deployed project's
+own `functions/` folder, so the collector stays in `functions/api/tally.ts`,
+beside the contract it validates against, and the shared site re-exports it as
+`site/functions/hypersweeper/api/tally.ts` — `/hypersweeper/api/tally`, which is
+where the app posts (`${BASE_URL}api/tally`). Its `GAME_EVENTS` binding is in
+`site/wrangler.toml`, writing to the same `hypersweeper_game_events` dataset as
+before the move, so the dashboards read one table across it. `npm run
+typecheck` compiles the re-export with the function (`tsconfig.functions.json`).
 
-The job needs two repository secrets, `CLOUDFLARE_API_TOKEN` (a token with the
-*Cloudflare Pages: Edit* permission) and `CLOUDFLARE_ACCOUNT_ID`, and a Pages
-project that already exists — a direct-upload project named `hypersweeper`
-whose production branch is `master`
-(`wrangler pages project create hypersweeper --production-branch=master`).
-`wrangler pages deploy` does not create one in CI.
+After a deploy, check that **tiling-games → Settings → Functions → Bindings**
+lists `GAME_EVENTS` beside `REPTILES_EVENTS`. That is the most likely thing to
+be wrong, and its failure is silent — the Function still answers `204` by
+design, and the report simply stays empty. If config-file bindings are not
+honoured for the project, add it in the dashboard for Production *and* Preview.
 
-That job runs wrangler **from `apps/hypersweeper/`** (`workingDirectory: apps/hypersweeper`), which is the
-whole reason `apps/hypersweeper/wrangler.toml` exists: wrangler's project root is the config
-file's directory, and `functions/` — the analytics collector — has to sit beside
-it to be picked up at all. The config also carries the deploy directory
-(`pages_build_output_dir = "dist"`), the project name and the `GAME_EVENTS`
-Analytics Engine binding, which is why the deploy command passes neither a
-directory nor `--project-name` (passing the directory positionally alongside
-that setting is an error). Run from the repo root instead and the deploy quietly
-uploads `dist/` alone: the site works and the collector does not exist.
+Locally, `npm run dev` does not serve `/api/tally`: `tallyStub` answers it as
+the Function does. To run the real one, build the shared site and serve it the
+way Cloudflare does — `node scripts/build-site.mjs site --mode production`, then
+`npx wrangler pages dev` from `site/` — but Analytics Engine writes are a no-op
+in local dev, so verifying a write end to end takes a real deploy.
 
-After the first deploy, check that **Pages project → Settings → Functions →
-Bindings** lists `GAME_EVENTS`. That is the most likely thing to be wrong, and
-its failure is silent — the Function still answers `204` by design, and the
-report simply stays empty. If config-file bindings are not honoured for the
-project, add it in the dashboard for Production *and* Preview.
+**The old address, hypersweeper.pages.dev.** Progress does not follow a game to
+a new origin by itself: the record is the old origin's `localStorage`, which the
+new one cannot read. So the old project does not answer `/` with a bare 301, as
+`rep-tiles.pages.dev` does; `build-site.mjs moved` publishes
+`apps/hypersweeper/moved/` there instead — `index.html`, served at `/` and as
+the 404 page, so every old path hands over, and `handoff.js`, a module script
+that reads the four `ms:*` keys and sends the player to
+`<new address>?<query>#migrate=<token>` (bare `#migrate` when there is nothing
+to send). The query rides along, so a shared board link still opens its board.
+The app imports the record on arrival, at most once per browser, with nothing
+shown to the player — the format, the merge and the once-only rule are in
+`src/migration.ts`, and `tests/unit/handoff.test.ts` decodes what `handoff.js`
+writes with that module's own decoder — and reports every arrival as a
+`migrate` event, so the overview dashboard tells redirects from records
+actually moved ("Moving address" in
+[`metrics.md`](../../../docs/agents/metrics.md)). `/privacy` and
+`/privacy.html` still 301 to the new policy, and `/sw.js` is the kill switch
+that retires the old service worker, so an installed copy reloads onto the
+handoff page rather than showing the old build.
 
-Locally, `npm run dev` does not serve `/api/tally`; the post 404s and the game
-is unaffected — which is why no local build carries the counter. To run the
-Function, `npm run build && npx wrangler pages dev` from `apps/hypersweeper/` — but note
-Analytics Engine writes are a no-op in local dev, so verifying a write end to
-end takes a real deploy.
+The `moved` job runs after `site`: on the first deploy after a move, the shared
+site's folder was still a 302 back to the old project until `site` replaced it,
+and a handoff to it would have looped. When records moved has read 0 for 14
+days, the handoff page can go — delete `apps/hypersweeper/moved/`, and the old
+project becomes the same plain 301s as `rep-tiles.pages.dev`. Keep the
+`hypersweeper` Pages project itself: it is what the old links still reach.
+
+The `deploy` job (a game with a Pages project of its own, `web.project`,
+deployed from its folder with its own `wrangler.toml`) has no entries now and
+is skipped; it stays for a game that needs its own project. Both jobs need two
+repository secrets, `CLOUDFLARE_API_TOKEN` (a token with the *Cloudflare Pages:
+Edit* permission) and `CLOUDFLARE_ACCOUNT_ID`, and Pages projects that already
+exist — `wrangler pages deploy` does not create one in CI.
 
 ### Response headers
 
@@ -226,8 +237,9 @@ that traffic was always there, miscounted as success.
 
 ### The privacy policy
 
-`public/privacy.html` is the policy App Store Connect links to, at
-`https://hypersweeper.pages.dev/privacy`. It is a static page with no script,
+`public/privacy.html` is the game's privacy policy, at
+<https://tiling-games.pages.dev/hypersweeper/privacy>. App Store Connect may
+still link the old `https://hypersweeper.pages.dev/privacy`, which 301s there. It is a static page with no script,
 styled with the Sand theme's palette and fonts in both colour schemes. It is
 a flat `privacy.html` rather than `privacy/index.html` because then every
 server this app meets resolves the bare `/privacy` to it, with no redirect and

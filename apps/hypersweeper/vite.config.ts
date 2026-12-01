@@ -30,7 +30,7 @@ export default defineConfig(
     configUrl: import.meta.url,
     name: "Hypersweeper",
     site: {
-      url: "https://hypersweeper.pages.dev/",
+      url: "https://tiling-games.pages.dev/hypersweeper/",
       description: DESCRIPTION,
       imageAlt: "A Hypersweeper board part way through a game.",
     },

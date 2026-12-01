@@ -928,7 +928,7 @@ which pins all three over Capacitor's real bridge.
 ## Deploy
 
 On the shared site, <https://tiling-games.pages.dev/rep-tiles/> — a folder of
-the one Cloudflare Pages project every game is moving to (`site/`, see "Deploy"
+the one Cloudflare Pages project every game is on (`site/`, see "Deploy"
 in `apps/hypersweeper/docs/deploy.md`):
 
 - **Production:** `deploy-cloudflare.yml`'s `site` job runs

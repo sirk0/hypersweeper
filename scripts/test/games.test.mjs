@@ -33,7 +33,7 @@ function fakeRepo(games) {
   return root;
 }
 
-test("the real repo's games: Hypersweeper on its own project, Rep-tiles on the shared site", () => {
+test("the real repo's games: both on the shared site, each redirecting from the project it left", () => {
   const games = listGames(ROOT);
   assert.deepEqual(
     games.map((g) => [g.key, g.web.path]),
@@ -43,11 +43,13 @@ test("the real repo's games: Hypersweeper on its own project, Rep-tiles on the s
     ],
   );
   assert.deepEqual(otherGames(games), ["reptiles"]);
-  assert.deepEqual(
-    deployMatrix(games).map((d) => [d.app, d.project]),
-    [["hypersweeper", "hypersweeper"]],
-  );
+  assert.deepEqual(deployMatrix(games), []);
   assert.deepEqual(movedMatrix(games), [
+    {
+      app: "hypersweeper",
+      project: "hypersweeper",
+      url: "https://tiling-games.pages.dev/hypersweeper/",
+    },
     { app: "reptiles", project: "rep-tiles", url: "https://tiling-games.pages.dev/rep-tiles/" },
   ]);
   assert.deepEqual(previewProjects(games, readSite(ROOT)), [
@@ -57,11 +59,9 @@ test("the real repo's games: Hypersweeper on its own project, Rep-tiles on the s
   ]);
 });
 
-test("the flagship keeps its analytics and site variable; both games link their App Store page", () => {
+test("both games count their plays on the shared site, and link their App Store page", () => {
   const games = listGames(ROOT);
-  const [hs] = deployMatrix(games);
-  assert.equal(hs.analytics, "1");
-  assert.equal(hs.siteUrlVariable, "SITE_URL");
+  assert.ok(games.every((g) => g.web.analytics === true && !g.web.project));
   assert.equal(games[0].appStore, "https://apps.apple.com/us/app/hypersweeper/id6822071409");
   assert.equal(games[1].appStore, "https://apps.apple.com/us/app/rep-tiles-puzzle/id6838100108");
   assert.ok(games.every((g) => g.description));

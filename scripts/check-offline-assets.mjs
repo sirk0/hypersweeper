@@ -29,7 +29,7 @@ import { extname, join, relative } from "node:path";
  *    never fetched. The match is exact, so a path under it (an image, an API)
  *    still fails the build. Same default as apps/hypersweeper/vite.config.ts, and the same
  *    VITE_SITE_URL override, so a custom domain stays in step. */
-const SITE_URL = (process.env.VITE_SITE_URL ?? "https://hypersweeper.pages.dev/").replace(
+const SITE_URL = (process.env.VITE_SITE_URL ?? "https://tiling-games.pages.dev/hypersweeper/").replace(
   /\/*$/,
   "/",
 );

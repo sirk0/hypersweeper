@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hypersweeper has moved</title>
+    <!--
+      The old address's page (hypersweeper.pages.dev), published by
+      `scripts/build-site.mjs moved` at /, /index.html and as the 404 page.
+      handoff.js reads the record this origin kept and carries it to the new
+      address; see the comment at its top. The canonical link is where it
+      sends the player: build-site writes %MOVED_TO% from packaging.json
+      `web.url`. Without script, the link below still gets there.
+    -->
+    <link rel="canonical" href="%MOVED_TO%" />
+    <script type="module" src="/handoff.js"></script>
+    <style>
+      html {
+        color-scheme: light dark;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 1.5rem;
+      }
+      p {
+        margin: 0.4rem 0;
+      }
+      .muted {
+        opacity: 0.7;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>Hypersweeper has moved to <a href="%MOVED_TO%">%MOVED_TO%</a>.</p>
+      <p class="muted">Bringing your best times along.</p>
+    </main>
+  </body>
+</html>

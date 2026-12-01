@@ -132,11 +132,14 @@ a poster chooses reaches a dashboard. The lookup is `modeInfo` in
 
 ## Moving address — the `migrate` event
 
-The game is moving from `hypersweeper.pages.dev` to
+The game moved from `hypersweeper.pages.dev` to
 `tiling-games.pages.dev/hypersweeper/`, and a player's record is the old
 origin's `localStorage`, which the new one cannot read. The old address's page
-therefore redirects with the record in the fragment, and the app imports it on
-arrival (`apps/hypersweeper/src/migration.ts`). Each such arrival sends **one**
+(`apps/hypersweeper/moved/handoff.js`, published there by
+`scripts/build-site.mjs moved`) therefore redirects with the record in the
+fragment, and the app imports it on arrival
+(`apps/hypersweeper/src/migration.ts`). The collector moved with the game, to
+the shared site's `/hypersweeper/api/tally`, writing to the same dataset. Each such arrival sends **one**
 `migrate` event, and that is the whole of it: no board, no record, nothing about
 what was moved — `blob13` and the three client columns (`blob10..12`), every
 game column empty or zero.

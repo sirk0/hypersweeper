@@ -246,8 +246,10 @@ that tracks `package.json`, and a build number that grows.
   `preventDefault` does not help: the crash comes after WebKit reports the key.
 
 **Privacy.** The privacy policy URL for App Store Connect (App Information →
-Privacy Policy URL) is <https://hypersweeper.pages.dev/privacy>, served from
-`apps/hypersweeper/public/privacy.html`. Under **App Privacy**, answer *No, we do not collect
+Privacy Policy URL) is <https://tiling-games.pages.dev/hypersweeper/privacy>,
+served from `apps/hypersweeper/public/privacy.html`. The game's first address,
+<https://hypersweeper.pages.dev/privacy>, 301s there, so a listing that still
+names it keeps working; update it at the next submission. Under **App Privacy**, answer *No, we do not collect
 data from this app*, so the label reads **Data Not Collected**. That matches
 `PrivacyInfo.xcprivacy` and the policy page. All three rest on analytics being
 compiled out of packaged builds (`VITE_PACKAGED=1`), so if that ever changes,
@@ -343,7 +345,7 @@ Store Connect lists it on that build. Once per app:
 
 The default experience needs no web setup: the App Store's card and the App
 Clip link App Store Connect generates both open it. Opening shared board links
-(`hypersweeper.pages.dev/?mode=…`) in the clip would need an advanced
+(`tiling-games.pages.dev/hypersweeper/?mode=…`) in the clip would need an advanced
 experience — an `appclips:` associated domain and an
 `apple-app-site-association` file on the site — and the clip reading the board
 from the invocation URL; none of that exists yet.

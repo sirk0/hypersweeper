@@ -14,11 +14,13 @@
 //   project    a Cloudflare Pages project of its own. Set, the game's
 //              production deploy goes there (deploy-cloudflare.yml's `deploy`
 //              job) and the shared site redirects /<path> to its `url` (a 302:
-//              it is meant to move). Unset, production serves it from the
-//              shared site too.
+//              it may yet move). Unset — every game today — production serves
+//              it from the shared site too.
 //   url        where the game is played in production.
 //   movedFrom  a Pages project the game used to have, now redeployed as a
-//              redirect to `url` (scripts/build-site.mjs `moved`).
+//              redirect to `url` (scripts/build-site.mjs `moved`) — or, where
+//              the game has an apps/<game>/moved/ folder, as that page, which
+//              can read the old origin's storage first (Hypersweeper's).
 //
 // How many runners its CI jobs take is its packaging.json `ci`:
 //

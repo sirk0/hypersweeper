@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The privacy policy, public/privacy.html — the page App Store Connect links to
-// as https://hypersweeper.pages.dev/privacy. What matters is that the bare
+// The privacy policy, public/privacy.html — served as
+// https://tiling-games.pages.dev/hypersweeper/privacy; the address App Store
+// Connect first linked, https://hypersweeper.pages.dev/privacy, 301s there. What matters is that the bare
 // /privacy is that page and never the game, wherever it is asked for:
 //
 //   - from a fresh visitor (no service worker), which is App Review and anyone

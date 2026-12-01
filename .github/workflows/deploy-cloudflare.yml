@@ -5,14 +5,17 @@ name: Deploy to Cloudflare Pages
 #
 #   site    the shared site, https://tiling-games.pages.dev (site/site.json):
 #           the landing page, every game without a Pages project of its own
-#           in its folder (Rep-tiles at /rep-tiles/), and a 302 from the folder
-#           of every game that has one (/hypersweeper -> hypersweeper.pages.dev).
-#           Built by scripts/build-site.mjs, published from site/.
+#           in its folder (Hypersweeper at /hypersweeper/, Rep-tiles at
+#           /rep-tiles/), and a 302 from the folder of every game that has one
+#           (none today). Built by scripts/build-site.mjs, published from site/.
 #   deploy  each game with a Pages project of its own (`web.project`), one
-#           matrix entry each — today Hypersweeper, to https://hypersweeper.pages.dev.
+#           matrix entry each — none today, so the job is skipped.
 #   moved   each Pages project a game has left (`web.movedFrom`), republished
-#           as a redirect to the game's new address — today rep-tiles.pages.dev,
-#           which 301s to /rep-tiles/ on the shared site.
+#           as a redirect to the game's new address: rep-tiles.pages.dev, which
+#           301s to /rep-tiles/, and hypersweeper.pages.dev, whose page hands
+#           the player's record over to /hypersweeper/ (apps/hypersweeper/moved/).
+#           After `site`, so no old address sends anyone to a folder that is
+#           not there yet.
 #
 # This is the only thing that publishes them; the pygame build stays in the repo
 # as the reference implementation and goes nowhere. A new game needs no edit
@@ -44,11 +47,12 @@ concurrency:
 jobs:
   games:
     # Every game with a site, read from its apps/<game>/packaging.json (`web`:
-    # its folder on the shared site, its Pages project and URL; Hypersweeper's
-    # also `analytics` — it carries the anonymous play counter, and its own
-    # project is the one host that serves the Pages Function it posts to — and
-    # `siteUrlVariable`, the repository variable a custom domain overrides its
-    # URL with). A new game is a new folder, not an edit here.
+    # its folder on the shared site, its Pages project if it has one, its URL,
+    # the project it moved from; `analytics` — it carries the anonymous play
+    # counter, whose Pages Function the shared site serves under its folder —
+    # and, for a game with a project of its own, `siteUrlVariable`, the
+    # repository variable a custom domain overrides its URL with). A new game
+    # is a new folder, not an edit here.
     if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'Bump version to')
     runs-on: ubuntu-latest
     outputs:
@@ -90,11 +94,17 @@ jobs:
 
   moved:
     # A project a game has left keeps answering its old links: a 301 for each
-    # path it used to serve, and a service worker that retires the game's old
-    # one so an installed copy stops showing it (scripts/lib/site.mjs). Static
-    # files, no build — cheap enough to republish on every push.
+    # path it used to serve (or, for a game with a record to carry over, its
+    # handoff page), and a service worker that retires the game's old one so an
+    # installed copy stops showing it (scripts/lib/site.mjs). Static files, no
+    # build — cheap enough to republish on every push.
+    #
+    # It waits for `site`. The first deploy after a game moves is the one that
+    # matters: until the shared site has the game in its folder, that folder
+    # still 302s back to the old project, and a redirect from the old project
+    # to it would loop (the fragment a handoff carries survives every hop).
     name: moved (${{ matrix.project }})
-    needs: games
+    needs: [games, site]
     if: >-
       (github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'Bump version to'))
       && needs.games.outputs.moved != '[]'
