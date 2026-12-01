@@ -5,7 +5,11 @@
 // - A colour — a coloured board's: a half disc on the middle of the edge,
 //   inside the tile, in the colour that must lie across it (a red tile's
 //   blue half disc against a blue tile). An edge with a tile of its own
-//   colour across has none: no half disc, the same colour.
+//   colour across has none: no half disc, the same colour. Every half disc
+//   (this, a line cut back, a lone label, an arrow's dot) stops where the
+//   next edge round a sharp corner is the nearer (`zoneCuts`): on a thin
+//   star point it would cross the outline, and round any sharp corner hide
+//   the next edge's.
 // - A line — a lined board's: across the tile from edge to edge, meeting
 //   each edge square on and ending on it, so lines run on unbroken from tile
 //   to tile: straight across to the opposite edge, or round the corner two
@@ -428,14 +432,6 @@ function starLines(
   return d;
 }
 
-/** A half disc of radius `r` centred at `at` on the edge a → b, on its left
- * (inside a counter-clockwise tile), as a closed path in mapped
- * coordinates. */
-function halfDisc(a: XY, b: XY, at: XY, r: number, map: (p: XY) => XY): string {
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  return halfDiscAlong([(b[0] - a[0]) / len, (b[1] - a[1]) / len], at, r, map);
-}
-
 /** A half disc of radius `r` centred at `at` on an edge running the unit
  * direction `dir` there, on its left. */
 function halfDiscAlong([ux, uy]: XY, at: XY, r: number, map: (p: XY) => XY): string {
@@ -447,6 +443,175 @@ function halfDiscAlong([ux, uy]: XY, at: XY, r: number, map: (p: XY) => XY): str
   const sweep = cross(sub(p0, c), sub(inside, c)) > 0 ? 1 : 0;
   const mr = Math.hypot(p0[0] - c[0], p0[1] - c[1]);
   return `M${pt(p0)}A${fmt(mr)} ${fmt(mr)} 0 0 ${sweep} ${pt(p1)}Z`;
+}
+
+/** A half disc as `decorParts` lays it, before it is drawn: centred `at` on
+ * an edge running the unit direction `dir` there, radius `r`, on the edge's
+ * left (inside the tile), and kept to the side of each `cuts` line where
+ * `h · (p − q) ≤ 0` — the edge's own share of the tile at a sharp corner
+ * (`zoneCuts`). */
+export interface HalfDisc {
+  at: XY;
+  dir: XY;
+  r: number;
+  cuts: readonly { h: XY; q: XY }[];
+}
+
+/** How sharply two edges must turn at a corner for it to cut the marks
+ * either side: the sine of the turn. A flat corner (an edge cut where a
+ * corner of the tile across lands) cuts nothing — its line would point
+ * any way at all — and a mark never reaches as far as one: it stays within
+ * its own edge. */
+const SHARP = 1e-6;
+
+/** Where the marks on edge i of the polygon `xy` stop: at each of its two
+ * corners where the outline turns in (a convex corner), the line halving
+ * that corner, past which the neighbouring edge is the nearer. Each edge's
+ * mark kept to its own side of those lines cannot cross the tile's outline
+ * at a thin star point, nor overlap the mark on the next edge round a sharp
+ * corner; at a reflex corner (a star's dent) the next edge turns away, and
+ * a mark on the middle of its edge never reaches the line there. None on a
+ * round edge, whose own mark sits on its arc. */
+function zoneCuts(xy: readonly XY[], i: number): HalfDisc["cuts"] {
+  const m = xy.length;
+  const unit = (from: XY, to: XY): XY => {
+    const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return [(to[0] - from[0]) / len, (to[1] - from[1]) / len];
+  };
+  const normal = ([x, y]: XY): XY => [-y, x];
+  const [prev, a, b, next] = [-1, 0, 1, 2].map((k) => xy[(i + k + m) % m]!);
+  const [before, along, after] = [unit(prev!, a!), unit(a!, b!), unit(b!, next!)];
+  const n = normal(along);
+  const cuts: { h: XY; q: XY }[] = [];
+  // nearer edge i than the edge before it: (n − n_before) · (p − a) ≤ 0
+  if (cross(before, along) > SHARP) {
+    const nb = normal(before);
+    cuts.push({ h: [n[0] - nb[0], n[1] - nb[1]], q: a! });
+  }
+  if (cross(along, after) > SHARP) {
+    const na = normal(after);
+    cuts.push({ h: [n[0] - na[0], n[1] - na[1]], q: b! });
+  }
+  return cuts;
+}
+
+/** How deep a cut must reach into a half disc, as a share of its radius,
+ * to be drawn: a line only grazing it cuts nothing, so a disc that just
+ * fits draws as one whatever the last bit of its corners. */
+const GRAZE = 1e-6;
+
+/** A piece of a half disc's outline: straight from `from` to `to`, or, `arc`,
+ * counter-clockwise round its circle. */
+interface Run {
+  from: XY;
+  to: XY;
+  arc: boolean;
+}
+
+/** `disc` as a closed path, through `map`: a half disc, cut by its `cuts`. */
+function halfDiscPath(disc: HalfDisc, map: (p: XY) => XY): string {
+  const { at: c, dir: u, r } = disc;
+  const angle = (p: XY): number => Math.atan2(p[1] - c[1], p[0] - c[0]);
+  const onCircle = (phi: number): XY => [c[0] + r * Math.cos(phi), c[1] + r * Math.sin(phi)];
+  // counter-clockwise: along the edge, then round through the inside
+  const p0: XY = [c[0] - u[0] * r, c[1] - u[1] * r];
+  const p1: XY = [c[0] + u[0] * r, c[1] + u[1] * r];
+  let runs: Run[] = [
+    { from: p0, to: p1, arc: false },
+    { from: p1, to: p0, arc: true },
+  ];
+  // an arc's start angle and its (positive) span
+  const span = ({ from, to }: Run): [number, number] => {
+    const s = angle(from);
+    let e = angle(to) - s;
+    while (e <= 0) e += 2 * Math.PI;
+    return [s, e];
+  };
+  let cut = false;
+  for (const { h, q } of disc.cuts) {
+    const size = Math.hypot(...h);
+    const f = (p: XY): number => (h[0] * (p[0] - q[0]) + h[1] * (p[1] - q[1])) / size;
+    // the deepest the half disc reaches past the line
+    let depth = -Infinity;
+    for (const run of runs) {
+      depth = Math.max(depth, f(run.from), f(run.to));
+      if (run.arc) {
+        const [s, e] = span(run);
+        let toward = Math.atan2(h[1], h[0]) - s;
+        while (toward < 0) toward += 2 * Math.PI;
+        if (toward < e) depth = Math.max(depth, f(onCircle(s + toward)));
+      }
+    }
+    if (depth <= GRAZE * r) continue;
+    cut = true;
+    // each run split where it crosses the line, each piece in or out
+    const pieces: (Run & { keep: boolean })[] = [];
+    for (const run of runs) {
+      const ts: XY[] = [];
+      if (run.arc) {
+        const [s, e] = span(run);
+        // f on the circle: A + R cos(φ − ψ)
+        const A = f(c);
+        const R = r;
+        const psi = Math.atan2(h[1], h[0]);
+        if (Math.abs(A) < R) {
+          const w = Math.acos(-A / R);
+          const at = [psi - w, psi + w]
+            .map((phi) => {
+              let d = phi - s;
+              while (d < 0) d += 2 * Math.PI;
+              while (d >= 2 * Math.PI) d -= 2 * Math.PI;
+              return d;
+            })
+            .filter((d) => d > 0 && d < e)
+            .sort((x, y) => x - y);
+          ts.push(...at.map((d): XY => onCircle(s + d)));
+        }
+      } else {
+        const [fa, fb] = [f(run.from), f(run.to)];
+        if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0))
+          ts.push(lerp(run.from, run.to, fa / (fa - fb)));
+      }
+      const stops = [run.from, ...ts, run.to];
+      for (let k = 0; k + 1 < stops.length; k++) {
+        const [from, to] = [stops[k]!, stops[k + 1]!];
+        const middle = run.arc
+          ? onCircle(span({ from, to, arc: true })[0] + span({ from, to, arc: true })[1] / 2)
+          : lerp(from, to, 0.5);
+        pieces.push({ from, to, arc: run.arc, keep: f(middle) <= 0 });
+      }
+    }
+    // convex, so the pieces left out are one run: bridge it along the line
+    const first = pieces.findIndex(
+      (p, k) => p.keep && !pieces[(k - 1 + pieces.length) % pieces.length]!.keep,
+    );
+    if (first < 0) continue;
+    const ordered = [...pieces.slice(first), ...pieces.slice(0, first)];
+    const kept = ordered.filter((p) => p.keep);
+    const next: Run[] = [];
+    kept.forEach((p, k) => {
+      next.push(p);
+      const after = kept[(k + 1) % kept.length]!;
+      if (Math.hypot(...sub(p.to, after.from)) > 1e-12 * r)
+        next.push({ from: p.to, to: after.from, arc: false });
+    });
+    runs = next;
+  }
+  if (!cut) return halfDiscAlong(u, c, r, map);
+  const mc = map(c);
+  let d = `M${pt(map(runs[0]!.from))}`;
+  for (const run of runs) {
+    if (!run.arc) {
+      d += `L${pt(map(run.to))}`;
+      continue;
+    }
+    const [s, e] = span(run);
+    const [from, mid, to] = [map(run.from), map(onCircle(s + e / 2)), map(run.to)];
+    const sweep = cross(sub(from, mc), sub(mid, mc)) > 0 ? 1 : 0;
+    const mr = Math.hypot(from[0] - mc[0], from[1] - mc[1]);
+    d += `A${fmt(mr)} ${fmt(mr)} 0 ${e > Math.PI ? 1 : 0} ${sweep} ${pt(to)}`;
+  }
+  return `${d}Z`;
 }
 
 /** The angle girih strapwork leaves each edge at. */
@@ -593,6 +758,7 @@ export function decorParts(
   map: (p: XY) => XY = (p) => p,
   sizes?: MarkUnit,
   edge?: { class: string; width?: number },
+  collect?: (disc: HalfDisc) => void,
 ): DecorPart[] {
   const unit = sizes?.disc;
   const discs = new Map<string, string[]>();
@@ -625,7 +791,9 @@ export function decorParts(
       const room = 0.9 * Math.min(t, 1 - t) * len;
       const r = unit === undefined ? share * len : Math.min(share * unit, room);
       const { at, dir } = alongEdge(a, b, curve?.[i] ?? 0, t);
-      return halfDiscAlong(dir, at, r, map);
+      const half: HalfDisc = { at, dir, r, cuts: curve?.[i] ? [] : zoneCuts(xy, i) };
+      collect?.(half);
+      return halfDiscPath(half, map);
     };
     const lined: number[] = [];
     const labelled: { i: number; t: number; cls: number; at: XY; n: XY }[] = [];
@@ -755,7 +923,10 @@ export function decorParts(
         const a = xy[i]!;
         const b = xy[(i + 1) % m]!;
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        add(`decor dot${kind % 2 === 0 ? " double" : ""}`, halfDisc(a, b, at, DOT * len, map));
+        const dir: XY = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+        const half: HalfDisc = { at, dir, r: DOT * len, cuts: zoneCuts(xy, i) };
+        collect?.(half);
+        add(`decor dot${kind % 2 === 0 ? " double" : ""}`, halfDiscPath(half, map));
       }
     // edge i's unit normal into the tile (on its left: tiles run
     // counter-clockwise)
@@ -853,4 +1024,19 @@ export function decorParts(
     out.push(edge.width === undefined ? { d, class: cls } : { d, class: cls, width: edge.width });
   }
   return out;
+}
+
+/** Every half disc `decorParts` draws on `loops`, as laid out before it is
+ * drawn: what the tests hold to staying inside its tile and clear of the
+ * tile's others. */
+export function halfDiscsOf(loops: readonly Loop[], sizes?: MarkUnit): HalfDisc[] {
+  const found: HalfDisc[] = [];
+  decorParts(
+    loops,
+    (p) => p,
+    sizes,
+    undefined,
+    (disc) => found.push(disc),
+  );
+  return found;
 }
