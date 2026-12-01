@@ -1,5 +1,5 @@
 // The settings screen: the player's choices (src/preferences.ts) — the colour
-// scheme, the sound theme and its volume, haptics where the device can buzz, then the board — then what this build is, whether a newer one is
+// scheme, the sound theme and its volume, haptics where the device can buzz, then the board, and Privacy where the build reports play counts — then what this build is, whether a newer one is
 // deployed, and the privacy policy. The check itself is the shared one (`@tiling/platform`'s
 // update.ts, Hypersweeper's too): it asks the server's `version.json`, not the
 // service worker, and only then gets the worker onto the new build. A packaged
@@ -16,6 +16,7 @@ import {
   swatchLevels,
   type SoundPreset,
 } from "@tiling/sound";
+import { ANALYTICS_BUILD } from "../analytics";
 import { hapticsSupported } from "../haptics";
 import { preferences, setPreferences, type Preferences } from "../preferences";
 import { applySound, playSound, THEME_HINTS } from "../sound";
@@ -91,6 +92,31 @@ export function renderSettings(
     ),
   );
   host.append(boardHeading, boardList);
+
+  // Only in a build that carries the play counter (src/analytics.ts): the
+  // packaged apps, a PR preview and a dev server send nothing, and a switch
+  // there would promise something with nothing behind it.
+  if (ANALYTICS_BUILD) {
+    const privacyHeading = document.createElement("h2");
+    privacyHeading.textContent = "Privacy";
+    const privacyList = document.createElement("ul");
+    privacyList.className = "settings-list";
+    privacyList.append(
+      item(
+        toggle(
+          "analytics",
+          "Analytics",
+          "Anonymous counts of which levels are played and finished, and for how long.",
+          preferences().analytics,
+          (on) => {
+            setPreferences({ analytics: on });
+            changed(preferences());
+          },
+        ),
+      ),
+    );
+    host.append(privacyHeading, privacyList);
+  }
 
   const heading = document.createElement("h2");
   heading.textContent = "About";

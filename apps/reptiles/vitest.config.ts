@@ -23,6 +23,13 @@ function sharded(): string[] {
 }
 
 export default defineConfig({
+  // The build-time constants src/analytics.ts reads: the collecting build's,
+  // since that is the branch with behaviour to test. A build without the
+  // collector is checked by the build (scripts/check-offline-assets.mjs).
+  define: {
+    __APP_ANALYTICS__: true,
+    __APP_VERSION__: '"0.0.0"',
+  },
   test: {
     environment: "node",
     include: sharded(),

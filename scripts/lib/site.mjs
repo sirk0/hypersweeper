@@ -168,3 +168,11 @@ export function movedNotFound(url, productName) {
 </html>
 `;
 }
+
+/** Whether the shared site's build of `game` carries the play counter: only a
+ * game whose packaging.json asks for it (`web.analytics`, with a collector
+ * under site/functions/<path>/), and only in production — a PR preview's plays
+ * stay out of the numbers. */
+export function siteAnalytics(game, mode) {
+  return mode === "production" && game.web?.analytics === true;
+}

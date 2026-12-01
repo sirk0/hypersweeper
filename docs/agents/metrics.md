@@ -1,5 +1,15 @@
 # Metrics — what the deployed game reports, and how to read it
 
+**Two games report, each to a dataset of its own**: Hypersweeper to
+`hypersweeper_game_events` (this file), Rep-tiles to `reptiles_game_events`
+([`metrics-reptiles.md`](metrics-reptiles.md), which also says why the two are
+not one table). What they share — the browser's post, the device and shell
+facts, the collector's gates, and the privacy line below — is the
+`@tiling/tally` package ([`packages/tally`](../../packages/tally)); the build
+switch and the dev-server stub are `analyticsFlag` and `tallyStub` in
+`@tiling/vite-preset`. The Grafana datasource, its token and the reading rules
+below (`SUM(_sample_interval)`, the dialect) hold for both.
+
 The hosted game counts what is played and how it goes. Two events per game go
 to a Pages Function on the app's own origin, which writes one row each to a
 Cloudflare Workers Analytics Engine dataset; a Grafana dashboard reads that
@@ -15,12 +25,12 @@ depends on.
 ## The pipeline
 
 ```
-src/analytics.ts        the wire: sendBeacon, else a keepalive fetch
+src/analytics.ts        names the game: @tiling/tally's wire (sendBeacon, else a keepalive fetch)
   ↑ names an event                     ↓ POST {app base}/api/tally
 src/analyticsEvent.ts   the contract — imported by BOTH ends
   ↑ payloadFor                         ↓ parseEvent
 functions/api/tally.ts  the Pages Function (one line) …
-functions/api/_tally.ts … and its logic: gates, caps, one writeDataPoint
+functions/api/_tally.ts … and its logic: @tiling/tally's gates and caps, one writeDataPoint
                                         ↓
         Workers Analytics Engine — dataset `hypersweeper_game_events`
                                         ↓ Cloudflare SQL API
@@ -309,7 +319,8 @@ In this order, because each step is checked by the next:
    players' caches for days after a deploy; rejecting their posts silently drops
    real games. A field a v1 event does not have is empty or zero, not absent.
 3. **Produce it** — `game.ts` / `session.ts` for something about the game,
-   `device.ts` for something about the client, `main.ts` for something only
+   `packages/tally/src/device.ts` for something about the client (both games
+   carry it then), `main.ts` for something only
    `App` knows. Anything measured at the end of a game belongs in
    `GameSession.stats()`.
 4. **`docs/agents/metrics.md`** — this file: a row in the schema table, and a

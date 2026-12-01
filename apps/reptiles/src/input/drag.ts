@@ -82,6 +82,9 @@ export interface DragControl {
   lastAt(): XY | null;
   /** Put a tile in hand back where it came from, ending the drag. */
   cancel(): void;
+  /** Rotate and flip presses that turned the tray since the board opened
+   * (src/analytics.ts reports them). */
+  presses(): { turns: number; flips: number };
 }
 
 export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void): DragControl {
@@ -96,6 +99,9 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
   let lastAt: XY | null = null;
   /** Every pointer down on the board that is not on a control, where it is now. */
   const touches = new Map<number, XY>();
+  /** Rotate and flip presses that did something, for `presses`. */
+  let turns = 0;
+  let flips = 0;
   /** A pan (one pointer) or a pinch (two) in progress: the pointers, and their
    * distance and midpoint at the last move. */
   let gesture: {
@@ -173,6 +179,7 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
   // One turn for everything: every tray tile, and the one in hand.
   const turn = (dir: 1 | -1): void => {
     if (!puzzle.canTurn() || puzzle.won) return;
+    turns++;
     playSound({ kind: "turn", dir });
     const step = dir * puzzle.level.turn;
     board.turn = mod(board.turn + step);
@@ -187,6 +194,7 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
 
   const flip = (): void => {
     if (!puzzle.canFlip() || puzzle.won) return;
+    flips++;
     board.flip = !board.flip;
     board.turn = puzzle.flipTurn(board.turn);
     board.draw();
@@ -408,5 +416,13 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
   // Safari's own pinch, which would zoom the page rather than the board.
   for (const type of ["gesturestart", "gesturechange", "gestureend"])
     svg.addEventListener(type, (ev) => ev.preventDefault());
-  return { turn, flip, setRemoving, lastPan: () => lastPan, lastAt: () => lastAt, cancel };
+  return {
+    turn,
+    flip,
+    setRemoving,
+    lastPan: () => lastPan,
+    lastAt: () => lastAt,
+    cancel,
+    presses: () => ({ turns, flips }),
+  };
 }

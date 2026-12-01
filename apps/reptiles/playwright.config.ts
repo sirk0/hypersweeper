@@ -43,6 +43,10 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: `npx vite build && npx vite preview --port ${PORT} --strictPort`,
+    // The anonymous play counter is opt-in per build (`analyticsFlag`, in
+    // vite.config.ts); analytics.spec.ts drives it, and `vite preview` answers
+    // its posts 204 as the deployed Function does (`tallyStub`).
+    env: { VITE_ANALYTICS: "1" },
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

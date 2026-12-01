@@ -10,8 +10,8 @@ export default defineConfig(
     name: "Hypersweeper",                // the link-preview title
     site: { url, description, imageAlt }, // deployed: __APP_SITE_URL__ + link-preview tags
     pwa: { manifest, workbox, … },       // the service worker; leave out for none
-    define: { __APP_ANALYTICS__: analytics }, // extra build constants
-    plugins: [tallyStub],                // the game's own web-build plugins
+    define: { __APP_ANALYTICS__: analyticsFlag() }, // extra build constants
+    plugins: [tallyStub()],              // the game's own web-build plugins
     overrides: { build: { … }, server: { … } }, // merged with Vite's mergeConfig
   }),
 );
@@ -31,6 +31,11 @@ What every game then gets, from `src/index.ts`:
   game's App Store page (`appStore` in its `packaging.json`) — each a string,
   or `null` where there is none and in a packaged build, which links out to
   nothing. A game shows a link only when its constant is set.
+- **The play counter's two helpers**: `analyticsFlag()` — `VITE_ANALYTICS=1`,
+  vetoed by `VITE_PACKAGED` — for a game's `__APP_ANALYTICS__` define, and
+  `tallyStub()`, a plugin answering a POST to `…/api/tally` with the deployed
+  Function's empty 204 on the dev and preview servers. A game with a counter
+  passes both (`@tiling/tally`, and "Metrics" in `docs/agents/metrics.md`).
 - **Safari's App Store banner** (`appStoreBanner`): for a game with an
   `appStore`, the `apple-itunes-app` meta tag naming its id, so Safari on an
   iPhone or iPad offers the app (or opens it) in a strip across the top.
