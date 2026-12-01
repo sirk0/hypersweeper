@@ -139,7 +139,10 @@ some back off.
     blue. Each mark is a half disc on the middle of its edge, inside the
     tile, in the colour that must lie across it — a red tile's blue half
     disc against a blue tile — and an edge with a tile of its own colour
-    across has none. A colouring whose tiles all read alike but for their
+    across has none. Round a sharp corner each edge's half disc stops at the
+    line halving the corner (`zoneCuts` in `src/view/decor.ts`), so a thin
+    star point keeps its marks inside it, the two edges' side by side, and
+    no mark hides another (`tests/unit/decorFit.test.ts`). A colouring whose tiles all read alike but for their
     colour (a striped one: `Painting.alike`) plays as its lined board does,
     so it is left to the lined boards; and a coloured board never draws
     lines.
@@ -1607,7 +1610,9 @@ tray tile's middle are on screen).
   through it.
 - `src/view/decor.ts` — drawing a tile's marks over it, so that tiles that
   meet as they should make one shape across their edge: a colour as a half
-  disc on the edge's middle; a lined board's lines from edge to edge, square
+  disc on the edge's middle (every half disc, a colour's or any other,
+  cut at the line halving each sharp corner of its edge, `zoneCuts`, so it
+  stays inside its tile and clear of the next edge's); a lined board's lines from edge to edge, square
   on and ending on each (straight across, or a Truchet arc about the corner
   two lined edges share — or, two edges further apart on an octagon or a
   dodecagon, about the point their lines meet, `meet`; on a star, in along
