@@ -19,17 +19,17 @@ Everything is rendered from the game by the scripts that make the App Store
 assets, so the posts and the store page show the same thing. The App Store
 files are git-ignored; re-render them with the commands below.
 
-| Asset | Where it comes from | Use it for |
-|---|---|---|
-| **Spectre clip, desktop** 1920×1080, ~30 s, sound, drawn mouse pointer | `LEVEL=spectre DEVICES=desktop npm run store-videos` | The lead video for r/tiling, r/puzzlegames, r/IndieGaming, r/WebGames |
-| **Spectre clip, desktop, whole board** (from empty, longer) | `LEVEL=spectre DEVICES=desktop FULL=1 npm run store-videos` | r/tiling and r/geometry, where people want to watch it fill |
-| **Spectre clip, iPhone** 886×1920 | `LEVEL=spectre DEVICES=iphone-6.9 npm run store-videos` | r/iosgaming; a portrait clip for Mastodon/Bluesky |
-| **Tile(1,1) app preview**, iPhone / iPad / Duo | `npm run store-videos` (the default level) | Already the store's app preview: r/iosgaming, r/iPadGaming |
-| **Product page banner** 3840×1646, the Spectre substitution grown four times | `DEVICES=header npm run store-screenshots` | The opening image of r/mathpics and r/tiling galleries; Show HN's og image is the site's own |
-| **Store screenshots** 01-penrose, 02-hat, 03-ammann-beenker-colours, 04-jigsaw, 05-cairo-lines, 06-tilings | `DEVICES=iphone-6.9 npm run store-screenshots` | The r/iosgaming gallery; images 2–6 of every other gallery |
-| **Spectre stills** (part laid, finished, matching rule, the tiling's page) | the screenshot script with the Spectre scenes (see the note at the end) | Gallery image 1 everywhere the Spectre leads |
+| Asset                                                                                                      | Where it comes from                                                     | Use it for                                                                                   |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Spectre clip, desktop** 1920×1080, ~30 s, sound, drawn mouse pointer                                     | `LEVEL=spectre DEVICES=desktop npm run store-videos`                    | The lead video for r/tiling, r/puzzlegames, r/IndieGaming, r/WebGames                        |
+| **Spectre clip, desktop, whole board** (from empty, longer)                                                | `LEVEL=spectre DEVICES=desktop FULL=1 npm run store-videos`             | r/tiling and r/geometry, where people want to watch it fill                                  |
+| **Spectre clip, iPhone** 886×1920                                                                          | `LEVEL=spectre DEVICES=iphone-6.9 npm run store-videos`                 | r/iosgaming; a portrait clip for Mastodon/Bluesky                                            |
+| **Tile(1,1) app preview**, iPhone / iPad / Duo                                                             | `npm run store-videos` (the default level)                              | Already the store's app preview: r/iosgaming, r/iPadGaming                                   |
+| **Product page banner** 3840×1646, the Spectre substitution grown four times                               | `DEVICES=header npm run store-screenshots`                              | The opening image of r/mathpics and r/tiling galleries; Show HN's og image is the site's own |
+| **Store screenshots** 01-penrose, 02-hat, 03-ammann-beenker-colours, 04-jigsaw, 05-cairo-lines, 06-tilings | `DEVICES=iphone-6.9 npm run store-screenshots`                          | The r/iosgaming gallery; images 2–6 of every other gallery                                   |
+| **Spectre stills** (part laid, finished, matching rule, the tiling's page)                                 | the screenshot script with the Spectre scenes (see the note at the end) | Gallery image 1 everywhere the Spectre leads                                                 |
 
-Reddit takes one video *or* a gallery (up to 20 images) per post, not both.
+Reddit takes one video _or_ a gallery (up to 20 images) per post, not both.
 Where a post below says "video", put the gallery's best two images in the
 first comment instead.
 
@@ -150,9 +150,9 @@ never repeat
 >
 > Feedback welcome, especially on where the difficulty jumps too fast.
 
-**r/puzzlevideogames, a few days later:** same body, title *"I built a
+**r/puzzlevideogames, a few days later:** same body, title _"I built a
 puzzle game where any exact cover wins — and the Spectre tile makes that
-surprisingly hard"*, gallery instead of video.
+surprisingly hard"_, gallery instead of video.
 
 ## r/WebGames
 
@@ -254,7 +254,7 @@ cyclotomic geometry
 - **Mathstodon (mathstodon.xyz)** and **Bluesky** — where the tiling people
   are. Post the portrait Spectre clip with the r/mathpics text. Craig Kaplan
   and Chaim Goodman-Strauss (two of the Spectre's discoverers) post there;
-  credit the paper, *A chiral aperiodic monotile* (Smith, Myers, Kaplan,
+  credit the paper, _A chiral aperiodic monotile_ (Smith, Myers, Kaplan,
   Goodman-Strauss), rather than tag them asking for attention.
 - **The Aperiodical** (aperiodical.com) — takes reader submissions and runs
   the Carnival of Mathematics; a short "a puzzle game on 141 tilings" note
