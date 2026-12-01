@@ -15,6 +15,7 @@ import {
   prefixHeaders,
   prefixRedirects,
   renderLanding,
+  siteAnalytics,
   standaloneRedirects,
 } from "../lib/site.mjs";
 
@@ -112,4 +113,28 @@ test("a moved project: explicit 301s (never /sw.js), and a page that redirects t
     movedNotFound("https://x.dev/g", "G"),
     /<meta http-equiv="refresh" content="0; url=https:\/\/x\.dev\/g\/" \/>/,
   );
+});
+
+test("the play counter: built in only where a game asks, in production, with its collector there", () => {
+  const games = listGames(ROOT).filter((g) => g.web && !g.web.project);
+  const counted = games.filter((g) => g.web.analytics === true);
+  assert.ok(counted.some((g) => g.key === "reptiles"), "Rep-tiles reports its plays");
+  for (const game of games) {
+    assert.equal(siteAnalytics(game, "preview"), false, `${game.key}: never in a preview`);
+    assert.equal(siteAnalytics(game, "production"), game.web.analytics === true, game.key);
+  }
+  // A build that posts to a Function the site does not serve 404s on every
+  // board, logged to the console by the browser: each counted game needs its
+  // re-export under its folder, and the binding its Function reads.
+  const wrangler = readFileSync(`${ROOT}/site/wrangler.toml`, "utf8");
+  for (const game of counted) {
+    const shim = `${ROOT}/site/functions/${game.web.path}/api/tally.ts`;
+    assert.ok(existsSync(shim), `${game.key}: site/functions/${game.web.path}/api/tally.ts`);
+    const target = /from "([^"]+)"/.exec(readFileSync(shim, "utf8"))?.[1];
+    assert.equal(target, `../../../../${game.dir}/functions/api/tally`, game.key);
+    const binding = /env\.([A-Z_]+)/.exec(
+      readFileSync(`${ROOT}/${game.dir}/functions/api/tally.ts`, "utf8"),
+    )?.[1];
+    assert.ok(binding && wrangler.includes(`binding = "${binding}"`), `${game.key}: ${binding}`);
+  }
 });

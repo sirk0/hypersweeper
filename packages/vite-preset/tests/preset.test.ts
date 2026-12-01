@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import type { Plugin, PluginOption } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  analyticsFlag,
   appStoreBanner,
   buildFlags,
   gameConfig,
@@ -12,6 +13,7 @@ import {
   parseHeadersFile,
   siteUrlFor,
   socialMeta,
+  tallyStub,
   type GameOptions,
 } from "../src/index";
 
@@ -226,5 +228,40 @@ describe("parseHeadersFile", () => {
     const [rule] = parseHeadersFile("/a.json\n  X: y\n");
     expect(rule!.matches("/a.json")).toBe(true);
     expect(rule!.matches("/aXjson")).toBe(false);
+  });
+});
+
+describe("analyticsFlag", () => {
+  it("is on only for VITE_ANALYTICS=1, and never in a packaged build", () => {
+    expect(analyticsFlag({})).toBe(false);
+    expect(analyticsFlag({ VITE_ANALYTICS: "1" })).toBe(true);
+    expect(analyticsFlag({ VITE_ANALYTICS: "true" })).toBe(false);
+    expect(analyticsFlag({ VITE_ANALYTICS: "1", VITE_PACKAGED: "1" })).toBe(false);
+  });
+});
+
+describe("tallyStub", () => {
+  /** The middleware the plugin installs on a dev server. */
+  function middleware() {
+    let use: ((req: object, res: object, next: () => void) => void) | undefined;
+    const server = { middlewares: { use: (fn: typeof use) => void (use = fn) } };
+    (tallyStub().configureServer as unknown as (s: typeof server) => void)(server);
+    return use!;
+  }
+
+  it("answers a POST to any game's api/tally with an empty 204", () => {
+    const res = { statusCode: 200, end: vi.fn() };
+    const next = vi.fn();
+    middleware()({ method: "POST", url: "/rep-tiles/api/tally" }, res, next);
+    expect(res.statusCode).toBe(204);
+    expect(res.end).toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it("passes everything else on", () => {
+    const next = vi.fn();
+    middleware()({ method: "GET", url: "/api/tally" }, {}, next);
+    middleware()({ method: "POST", url: "/api/tallyho" }, {}, next);
+    expect(next).toHaveBeenCalledTimes(2);
   });
 });

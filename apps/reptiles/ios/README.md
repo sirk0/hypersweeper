@@ -95,7 +95,9 @@ sheet shows, and never shows one in TestFlight.
 <https://tiling-games.pages.dev/rep-tiles/privacy> (`apps/reptiles/public/privacy.html`).
 Under **App Privacy**, answer *No, we do not collect data from this app*: the
 label reads **Data Not Collected**, which `PrivacyInfo.xcprivacy` says too.
-Rep-tiles has no analytics at all. The stars and best times go to the
+The app sends no analytics: the play counter (`src/analytics.ts`) is only in
+the website's build, and `VITE_PACKAGED=1` leaves it out of this bundle
+(`scripts/check-offline-assets.mjs` checks). The stars and best times go to the
 player's own iCloud key-value store, which we cannot read, so that is not collection.
 
 ### The store listing

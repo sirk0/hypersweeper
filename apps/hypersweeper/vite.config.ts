@@ -1,11 +1,11 @@
-import { buildFlags, gameConfig, STAMP_FILE } from "@tiling/vite-preset";
-import { defineConfig, type Connect } from "vite";
+import { analyticsFlag, buildFlags, gameConfig, STAMP_FILE, tallyStub } from "@tiling/vite-preset";
+import { defineConfig } from "vite";
 
 // The build every game shares — the VITE_BASE / VITE_PACKAGED / VITE_NO_SW
 // flags, `__APP_VERSION__` and the rest, the version stamp, the link-preview
 // tags, public/_headers on the dev and preview servers, the PWA plugin — is
 // `@tiling/vite-preset` (packages/vite-preset). What follows is Hypersweeper's
-// own: the analytics switch and its stub, the PWA manifest, the chunking.
+// own: the analytics switch, the PWA manifest, the chunking.
 //
 // The repo-root `data/` (the shared JSON both the Python and TypeScript apps
 // read — see docs/agents/shared-data.md) and the geometry are workspace
@@ -13,48 +13,15 @@ import { defineConfig, type Connect } from "vite";
 // The dev server may serve their files with no `server.fs.allow`: Vite's
 // default allow-list is the npm workspace root — the repo root.
 
-const { packaged, base } = buildFlags();
+const { base } = buildFlags();
 
 // VITE_ANALYTICS=1 builds the bundle that carries the anonymous play counter
-// (src/analytics.ts). It is *opt-in per build* rather than on by default,
-// because the counter posts to a Cloudflare Pages Function and only one of the
-// places this app runs has one. Everywhere else the post would 404 — and a
-// failed subresource load is logged to the console by the browser itself, which
-// no amount of care in our own code can swallow, so a build with nowhere to
-// report to must not carry the reporter at all. That means: on for the
-// Cloudflare deploy (and for the e2e run, whose webServer sets it), off for
-// `npm run dev` (your own clicks are not data), and off for the packaged apps
-// twice over — `packaged` vetoes it outright, so no build script can turn it on
-// there by accident.
-const analytics = !packaged && process.env.VITE_ANALYTICS === "1";
-
-// Answer the analytics endpoint the way the deployed host does, so a dev server
-// and `vite preview` are faithful to it. In production `/api/tally` is a
-// Cloudflare Pages Function (functions/api/tally.ts) that always replies 204;
-// without this, the same post here is a 404, and a failed subresource load is
-// logged to the console by the *browser* — noise no application code can
-// swallow, and noise the e2e suite would then have to learn to ignore. Nothing
-// is recorded: to exercise the real Function, run `wrangler pages dev`.
-const tallyStub = {
-  name: "hypersweeper:tally-stub",
-  configureServer: (server: { middlewares: Connect.Server }) =>
-    void server.middlewares.use(stubTally),
-  configurePreviewServer: (server: { middlewares: Connect.Server }) =>
-    void server.middlewares.use(stubTally),
-};
-
-function stubTally(
-  req: { url?: string | undefined; method?: string | undefined },
-  res: { statusCode: number; end(): void },
-  next: () => void,
-): void {
-  if (req.method !== "POST" || !(req.url ?? "").endsWith("/api/tally")) {
-    next();
-    return;
-  }
-  res.statusCode = 204;
-  res.end();
-}
+// (src/analytics.ts): on for the Cloudflare deploy and the e2e run (whose
+// webServer sets it), off for `npm run dev`, a PR preview and — whatever the
+// flag says — the packaged apps. Why it is opt-in per build is
+// `analyticsFlag` in @tiling/vite-preset. `tallyStub` answers `/api/tally`
+// with the deployed Function's 204 on the dev and preview servers.
+const analytics = analyticsFlag();
 
 const DESCRIPTION = "Minesweeper over exotic boards — flat tilings and 3D surfaces.";
 
@@ -68,7 +35,7 @@ export default defineConfig(
       imageAlt: "A Hypersweeper board part way through a game.",
     },
     define: { __APP_ANALYTICS__: analytics },
-    plugins: [tallyStub],
+    plugins: [tallyStub()],
     pwa: {
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],

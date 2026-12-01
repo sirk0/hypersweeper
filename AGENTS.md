@@ -57,6 +57,7 @@ extends) and `.prettierrc.json`.
 | `packages/geometry/` | `@tiling/geometry` — the boards both games are built on: tilings, solids, surfaces, adjacency (was `apps/hypersweeper/src/boards/`) |
 | `packages/platform/` | `@tiling/platform` — what a game needs from the browser, guarded: `localStorage`, and the update check both games' settings run |
 | `packages/native/` | `@tiling/native` — what a game asks of its Capacitor iPhone app, absent everywhere else: haptics (the Taptic Engine, or `navigator.vibrate` on Android), the App Store rating prompt, and iCloud's key-value store (was half of `apps/hypersweeper/src/haptics.ts`, `review.ts` and `cloudRecord.ts`) |
+| `packages/tally/` | `@tiling/tally` — anonymous play counts, both ends: the browser's post and its device and shell facts, and the Pages Function's gates in front of Analytics Engine. Each game keeps its own event contract and dataset (was half of `apps/hypersweeper/src/analytics.ts`, `device.ts` and `functions/api/_tally.ts`) |
 | `packages/sound/` | `@tiling/sound` — the synthesiser both games' sound effects play through: the presets, the figures (a struck tile, a glide, the win flourish) and the Web Audio player (was `apps/hypersweeper/src/audio/presets.ts` and half of `sound.ts`) |
 | `packages/vite-preset/` | `@tiling/vite-preset` — the build every game shares: `VITE_BASE`/`VITE_PACKAGED`/`VITE_NO_SW`, the version stamp, link-preview tags, dev-server security headers, PWA. A game's `vite.config.ts` is a `gameConfig({...})` call |
 | `shells/desktop/` | the Electron shell that packages any game as an offline macOS app — `make mac-app GAME=reptiles` — from the game's `apps/<game>/packaging.json` (its own `npm` project, outside the workspace — Electron is a 300 MB download nothing else needs) |
@@ -101,7 +102,7 @@ package in its `dependencies` (`"*"`) and imports it by name. The rules:
 | Adding a tiling, a surface, a solid or a fractal board | [`docs/agents/board-recipes.md`](docs/agents/board-recipes.md) |
 | Picking a board's size and mine count | [`docs/agents/difficulty.md`](docs/agents/difficulty.md) |
 | The `data/*.json` both front-ends read, and the conformance oracle | [`docs/agents/shared-data.md`](docs/agents/shared-data.md) |
-| What the deployed game reports, the dataset schema, and the dashboards | [`docs/agents/metrics.md`](docs/agents/metrics.md), then [`grafana/`](grafana) for the dashboards themselves |
+| What the deployed game reports, the dataset schema, and the dashboards | [`docs/agents/metrics.md`](docs/agents/metrics.md) (Hypersweeper, and what both games share), [`docs/agents/metrics-reptiles.md`](docs/agents/metrics-reptiles.md) (Rep-tiles), then [`grafana/`](grafana) for the dashboards themselves |
 | Grafana showing *No data*, or a panel answering `400` | [`grafana/README.md`](grafana/README.md) — the read-only token expires, and that is almost always it |
 | The pygame front-end, and the pygbag web build | [`docs/agents/pygame.md`](docs/agents/pygame.md) |
 | The offline macOS app, for any game (`packaging.json`) | [`shells/desktop/README.md`](shells/desktop/README.md) |

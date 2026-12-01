@@ -44,6 +44,8 @@ import { SvgBoard } from "./view/svgBoard";
 import { fillPanel, panelSize } from "./view/winPanel";
 import { unlockAudio } from "@tiling/sound";
 import { applySound, playSound } from "./sound";
+import { setAnalyticsEnabled, trackPlay } from "./analytics";
+import type { EventKind, StartTrigger } from "./analyticsEvent";
 
 const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -83,6 +85,7 @@ unlockAudio();
 // Haptics as Settings has it (src/haptics.ts: only an iPhone in the App Store
 // app, or an Android browser, has anything to feel).
 setHapticsEnabled(preferences().haptics);
+setAnalyticsEnabled(preferences().analytics);
 fillGlyphs(document);
 
 /** The desktop layout (view/groups.ts): a sidebar beside every screen but a
@@ -195,7 +198,10 @@ function show(screen: Screen, side = ""): void {
   if (screen !== "game") {
     won.hidden = true;
     // the board left as it stands, and the time spent on it so far
-    if (session) keep(session);
+    if (session) {
+      keep(session);
+      leave(session);
+    }
   }
 }
 
@@ -257,7 +263,7 @@ function goCatalog(push = true, groupKey: string | null = null): void {
     list,
     LEVELS.filter((l) => !l.decor),
     (l) => tallyOf(l, kept),
-    (level) => open(level),
+    (level) => openBy("menu", level),
     (level) => goTiling(level),
     group.families,
   );
@@ -310,7 +316,7 @@ function goTiling(level: Level, push = true, pick: string | null = null): void {
     stars: starsFor,
     best: bestTimeFor,
     inPlay: (k) => kept.has(k),
-    play: (l) => open(l),
+    play: (l) => openBy("menu", l),
     initial: pick,
     remember: keepPick(`tiling=${level.key}`),
     wide: wide.matches && twoColumns.matches,
@@ -325,14 +331,16 @@ function tally(band: Band): { levels: number; stars: number } {
 }
 
 /** A board of `band`, dealt at random from every tiling's boards — not the
- * one just played, where there is another. */
-function playBand(band: Band): void {
+ * one just played, where there is another. `trigger` is what dealt it, for
+ * the play counts: Easy, Medium or Hard on home unless the die or the win
+ * panel's Next level says otherwise. */
+function playBand(band: Band, trigger: StartTrigger = "band"): void {
   const pool = BOARDS.filter((b) => bandOf(b.key) === band);
   const fresh = pool.filter((b) => b.key !== session?.puzzle.level.key);
   const from = fresh.length > 0 ? fresh : pool;
   const pick = from[Math.floor(Math.random() * from.length)];
   const level = pick && levelByKey(pick.key);
-  if (level) open(level);
+  if (level) openBy(trigger, level);
 }
 
 function route(): void {
@@ -389,6 +397,22 @@ interface Session {
    * level: a step is not starred, timed, kept or hinted — finishing it moves
    * the coach on. */
   tutorial: number | null;
+  /** What the play counts (src/analytics.ts) say of this visit to the board:
+   * how it was opened and whether it was a kept board laid back; when it
+   * opened and when its first move came; the moves since; the clock when
+   * the board's last event was reported, so each `leave` and the `end` add
+   * only what is new; whether its `end` is sent; and whether play is away
+   * from it (a `leave` sent, and not back since). */
+  play: {
+    trigger: StartTrigger;
+    resumed: boolean;
+    openedAt: number;
+    firstMoveAt: number | null;
+    moves: number;
+    reportedMs: number;
+    ended: boolean;
+    away: boolean;
+  };
 }
 
 let session: Session | null = null;
@@ -417,6 +441,11 @@ function changed(): void {
   if (!s) return;
   const { puzzle } = s;
   if (s.started === null && puzzle.tiles.length > 0) s.started = performance.now();
+  // a move: a tile laid, moved or taken off (the drag control commits each)
+  if (puzzle.layout !== s.kept) {
+    s.play.moves++;
+    s.play.firstMoveAt ??= performance.now();
+  }
   // A tile laid or taken off: any hint on show is out of date, and the new
   // board's is worked out in the background.
   const laidKey = puzzle.tiles.map((t) => t.id).join(",");
@@ -455,6 +484,10 @@ function changed(): void {
     }
   }
   s.wasWon = puzzle.won;
+  if (puzzle.won && !s.play.ended) {
+    report(s, "end");
+    s.play.ended = true;
+  }
   won.hidden = !puzzle.won || s.tutorial !== null;
   if (s.tutorial !== null) {
     drawCoach(s.tutorial, puzzle.won);
@@ -495,12 +528,65 @@ function changed(): void {
 /** Three stars, `n` of them filled: ★★☆. */
 const starRow = (n: number): string => "★".repeat(n) + "☆".repeat(3 - n);
 
+/** What opened the next board, for the play counts: whatever calls `open` from
+ * a choice of the player's says so (`openBy`, `playBand`); anything else —
+ * the page's URL, the browser's Back — is `link`. Read and reset by `open`. */
+let nextTrigger: StartTrigger = "link";
+
+function openBy(trigger: StartTrigger, level: Level): void {
+  nextTrigger = trigger;
+  open(level);
+}
+
+/** Report `kind` for the board in play (src/analytics.ts): a `start` as it
+ * opens, an `end` as it is first finished, a `leave` as play stops short of
+ * that. Each `end` and `leave` carries the clock added since the board's last
+ * event, so a day's sum is the time played, counted once. */
+function report(s: Session, kind: EventKind): void {
+  const { puzzle, play } = s;
+  const ms = elapsed(s);
+  const won = kind === "end";
+  trackPlay({
+    kind,
+    level: puzzle.level.key,
+    band: s.tutorial === null ? bandOf(puzzle.level.key) : "easy",
+    trigger: play.trigger,
+    resumed: play.resumed,
+    stats: {
+      ms,
+      activeMs: Math.max(0, ms - play.reportedMs),
+      tiles: puzzle.tiles.length,
+      coverage: puzzle.coverage,
+      hints: s.hints,
+      stars: won && s.tutorial === null ? puzzle.stars(s.hints > 0) : 0,
+      pilesOff: won ? puzzle.level.need.filter((n, k) => puzzle.used(k) !== n).length : 0,
+      moves: play.moves,
+      ...s.control.presses(),
+      firstMoveMs: play.firstMoveAt === null ? 0 : play.firstMoveAt - play.openedAt,
+    },
+  });
+  play.reportedMs = ms;
+}
+
+/** Play has stopped on the board short of its finish — another level, another
+ * screen, the page hidden: a `leave`, once until play comes back to it. */
+function leave(s: Session): void {
+  if (s.puzzle.won || s.play.ended || s.play.away) return;
+  report(s, "leave");
+  s.play.away = true;
+}
+
 /** Open `level`: as it was left, where a board of it is kept (saved.ts),
  * unless `fresh` — else a new puzzle, a new board in the stage. Given
  * `tutorial`, the level is that step of the tutorial: opened with its own
  * tiles down, and never kept. */
 function open(level: Level, push = true, fresh = false, tutorial: number | null = null): void {
-  if (session) keep(session);
+  const trigger = tutorial !== null ? "tutorial" : nextTrigger;
+  nextTrigger = "link";
+  if (session) {
+    keep(session);
+    leave(session);
+  }
   if (push) history.pushState(null, "", `?level=${level.key}`);
   show("game");
   placeName();
@@ -536,6 +622,16 @@ function open(level: Level, push = true, fresh = false, tutorial: number | null 
     bestBefore: null,
     newBest: false,
     tutorial,
+    play: {
+      trigger,
+      resumed,
+      openedAt: now,
+      firstMoveAt: null,
+      moves: 0,
+      reportedMs: resumed ? saved.ms : 0,
+      ended: false,
+      away: false,
+    },
   };
   // the tutorial has its coach in place of the hint and the die
   coach.hidden = tutorial === null;
@@ -560,6 +656,7 @@ function open(level: Level, push = true, fresh = false, tutorial: number | null 
   const boardOf = byId("board-of");
   boardOf.hidden = level.boards < 2;
   boardOf.textContent = `board ${level.board}/${level.boards}`;
+  report(session, "start");
   changed();
 }
 
@@ -568,7 +665,10 @@ function open(level: Level, push = true, fresh = false, tutorial: number | null 
 function restart(): void {
   if (!session) return;
   if (session.tutorial !== null) openTutorial(session.tutorial, false);
-  else open(session.puzzle.level, false, true);
+  else {
+    nextTrigger = "restart";
+    open(session.puzzle.level, false, true);
+  }
 }
 
 // -- the first-run tutorial (src/tutorial.ts) --------------------------------
@@ -668,6 +768,7 @@ function extendTiling(s: Session): void {
 function settingsChanged(now: Preferences): void {
   applyScheme(now.scheme);
   setHapticsEnabled(now.haptics);
+  setAnalyticsEnabled(now.analytics);
   const s = session;
   if (!s || !s.puzzle.won) return;
   if (now.tilingPastBoard) extendTiling(s);
@@ -685,12 +786,12 @@ document
 document.querySelector("#home [data-action=help]")?.addEventListener("click", () => goHelp());
 // Another level of the same difficulty as this one, however it was picked.
 randomButton.addEventListener("click", () => {
-  if (session) playBand(bandOf(session.puzzle.level.key));
+  if (session) playBand(bandOf(session.puzzle.level.key), "random");
 });
 byId("again").addEventListener("click", restart);
 // Next level: another of the same difficulty, dealt at random — as the die is.
 next.addEventListener("click", () => {
-  if (session) playBand(bandOf(session.puzzle.level.key));
+  if (session) playBand(bandOf(session.puzzle.level.key), "next");
 });
 // Back from a level: one level up, however it was opened — the page of its
 // tiling, with this level picked; a tiling of one level has no page (Tilings
@@ -725,12 +826,22 @@ new ResizeObserver(() => session?.board.layout()).observe(host);
 document.fonts?.addEventListener("loadingdone", () => session?.board.layout());
 // Leaving the page, or the app going to the background (where an iPhone may
 // close it): the board in play is kept with the time spent on it so far.
+// Either is also a `leave` for the play counts; coming back to the page is
+// coming back to the board, whose clock — which ran on while it was hidden —
+// counts as played only from here.
 const keepNow = (): void => {
-  if (session && !byId("game").hidden) keep(session);
+  if (session && !byId("game").hidden) {
+    keep(session);
+    leave(session);
+  }
 };
 window.addEventListener("pagehide", keepNow);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") keepNow();
+  else if (session && !byId("game").hidden && session.play.away) {
+    session.play.away = false;
+    session.play.reportedMs = elapsed(session);
+  }
 });
 window.addEventListener("popstate", route);
 

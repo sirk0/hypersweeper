@@ -1,5 +1,5 @@
-import { payloadFor, type DeviceClass, type GameFacts } from "./analyticsEvent";
-import { deviceClass, shellKind } from "./device";
+import { createReporter } from "@tiling/tally";
+import { payloadFor, type GameFacts } from "./analyticsEvent";
 
 // Anonymous play counts: which boards get opened, and how often they get won.
 // The whole feature is two events per game (a `start` when a board opens, an
@@ -8,104 +8,41 @@ import { deviceClass, shellKind } from "./device";
 // is no third-party script, no cookie, no identifier of any kind, and nothing
 // here ever reads a response.
 //
-// This is the transport half; `analyticsEvent.ts` is the pure half that decides
-// what an event *is*, exactly as `audio/sound.ts` splits `voicesFor` from the
-// player. The call sites (main.ts) name events, never requests.
+// The wire itself — the beacon, the fetch fallback, the Settings switch, the
+// device and shell facts — is shared with the other games: `@tiling/tally`
+// (packages/tally/src/client.ts), which says how it keeps a failing post from
+// ever reaching a move. What is Hypersweeper's is the contract
+// (`analyticsEvent.ts`, the pure half that decides what an event *is*) and the
+// two call sites in main.ts, which name events, never requests.
 //
-// Three properties the code below is arranged to keep:
-//
-//   - It cannot break a move. Every global is reached defensively, the whole
-//     post is wrapped, nothing is awaited and no failure is surfaced. A 404
-//     (a host with no Pages Function), a blocked request (an adblocker) and a
-//     204 are all the same to the game.
-//   - It is absent, not merely idle, from every build that has nowhere to
-//     report to. `__APP_ANALYTICS__` is a build-time constant (vite.config.ts),
-//     so in the packaged apps and under `npm run dev` every branch below folds
-//     away and the endpoint string never reaches the output — which
-//     scripts/check-offline-assets.mjs asserts for the packaged case.
-//     This is not tidiness: a post to a host with no Pages Function 404s, and
-//     the *browser* logs that to the console, which no care taken here can
-//     swallow. A build with no collector must not carry a client for one.
-//   - The switch is live. `enabled` is read on every event, like the sound
-//     preset and the haptics flag, so turning it off in Settings stops the game
-//     already in progress rather than the next one.
+// The reporter is absent, not merely idle, from every build that has nowhere
+// to report to: `__APP_ANALYTICS__` is a build-time constant (vite.config.ts),
+// so in the packaged apps and under `npm run dev` the endpoint below folds to
+// `null` and the string never reaches the output — which
+// scripts/check-offline-assets.mjs asserts for the packaged case.
 
 /** Same-origin and base-aware — the Pages Function is served from the same
- * origin as the app, whatever path that app is mounted at. The path is
- * deliberately not called "event", "track" or "collect": those are the words
- * filter lists match on, and a blocked request is a lost count. */
-const ENDPOINT = `${import.meta.env.BASE_URL}api/tally`;
-
-/** Whether this *build* carries a collector at all: `VITE_ANALYTICS=1`, and
- * never in a packaged app. A `define` constant, so when it is false everything
- * below — the endpoint string included — is removed by the compiler rather than
- * shipped and skipped. */
-const COLLECTING = __APP_ANALYTICS__;
-
-let enabled = true;
-
-/** The device class, worked out once. It cannot change under a running tab —
- * a rotation does not turn a phone into a tablet, because `deviceClass` reads
- * the screen's shorter edge rather than the viewport's. */
-let device: DeviceClass | null = null;
+ * origin as the app, whatever path that app is mounted at. */
+const reporter = createReporter(__APP_ANALYTICS__ ? `${import.meta.env.BASE_URL}api/tally` : null);
 
 /** Turn reporting on or off (Settings › Privacy). Validated by the caller —
  * this is a plain boolean preference, like the haptics flag. */
 export function setAnalyticsEnabled(on: boolean): void {
-  enabled = on;
+  reporter.setEnabled(on);
 }
 
 /** Whether anything would be sent — the setting *and* the build. */
 export function analyticsEnabled(): boolean {
-  return COLLECTING && enabled;
+  return reporter.enabled();
 }
 
 /** Report a game event. Fire and forget: returns immediately, never throws,
  * never retries.
  *
- * The caller names the game; the three client facts are added here, because
- * they need `navigator`, `window` and a build-time define, none of which the
- * pure half is allowed to touch. */
+ * The caller names the game; the client facts are added here, because they
+ * need `navigator`, `window` and a build-time define, none of which the pure
+ * half is allowed to touch. */
 export function trackGame(facts: GameFacts): void {
-  if (!COLLECTING || !enabled) return;
-  device ??= deviceClass();
-  const payload = payloadFor({
-    ...facts,
-    device,
-    // Read per event rather than cached: iOS settles `display-mode` late
-    // enough on a cold standalone start that a value taken at import time can
-    // be wrong.
-    shell: shellKind(),
-    version: __APP_VERSION__,
-  });
-  if (!payload) return;
-  post(JSON.stringify(payload));
-}
-
-function post(body: string): void {
-  try {
-    const nav = typeof navigator === "undefined" ? null : navigator;
-    // sendBeacon first: it survives the page going away, so an event fired by
-    // the move that also closes the tab still lands. It answers false when its
-    // queue is full, which falls through to fetch rather than dropping the
-    // event.
-    if (nav?.sendBeacon?.(ENDPOINT, new Blob([body], { type: "application/json" }))) {
-      return;
-    }
-    if (typeof fetch !== "function") return;
-    // `keepalive` gives fetch the same survive-the-unload property. The result
-    // is never read and a rejection is swallowed: there is nothing the game
-    // would do differently either way.
-    void fetch(ENDPOINT, {
-      method: "POST",
-      body,
-      keepalive: true,
-      credentials: "omit",
-      mode: "same-origin",
-      cache: "no-store",
-      headers: { "Content-Type": "application/json" },
-    }).catch(() => {});
-  } catch {
-    /* no navigator, no fetch, a CSP, an extension that replaced either */
-  }
+  if (!reporter.enabled()) return;
+  reporter.send(payloadFor({ ...facts, ...reporter.facts(), version: __APP_VERSION__ }));
 }

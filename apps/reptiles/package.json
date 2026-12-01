@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.functions.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "colourings": "vite-node scripts/find-colourings.mts",
@@ -31,11 +31,13 @@
     "@tiling/geometry": "*",
     "@tiling/native": "*",
     "@tiling/platform": "*",
-    "@tiling/sound": "*"
+    "@tiling/sound": "*",
+    "@tiling/tally": "*"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.3",
     "@capacitor/ios": "^8.5.3",
+    "@cloudflare/workers-types": "^5.20260804.1",
     "@playwright/test": "1.63.0",
     "@tiling/vite-preset": "*",
     "@types/node": "^22.20.1",

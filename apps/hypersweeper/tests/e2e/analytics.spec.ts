@@ -19,7 +19,7 @@ import { expect, test, type Page } from "@playwright/test";
 //     for real browsers that lack the beacon — whose body does come through.
 //     One test keeps the beacon and asserts the default path still posts.
 //   - Nothing is stubbed *by the test*. The posts are real, and `vite preview`
-//     answers them 204 through the `tallyStub` middleware in vite.config.ts,
+//     answers them 204 through `tallyStub` (@tiling/vite-preset, in vite.config.ts),
 //     which is there so a local server behaves like the deployed one — the
 //     Pages Function also only ever answers 204. So what these tests watch is
 //     the actual network traffic of an actual game.

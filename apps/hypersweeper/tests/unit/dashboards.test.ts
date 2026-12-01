@@ -55,8 +55,11 @@ const TAXONOMIES: readonly (readonly [string, ReadonlySet<string>])[] = [
   ["family", new Set(Object.values(modeInfo).map((board) => board.family))],
 ];
 
+// Hypersweeper's own: every dataset has its own column layout, so each game's
+// dashboards are checked against that game's schema (Rep-tiles' are
+// apps/reptiles/tests/unit/dashboards.test.ts's).
 const files = readdirSync(DIR)
-  .filter((name) => name.endsWith(".json"))
+  .filter((name) => name.startsWith("hypersweeper-") && name.endsWith(".json"))
   .sort();
 
 const dashboards = files.map((file) => ({

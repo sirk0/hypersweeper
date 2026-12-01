@@ -13,3 +13,7 @@ declare const __APP_PACKAGED__: boolean;
 // links out to nothing, so the home screen and the sidebar leave them out.
 declare const __GAMES_SITE_URL__: string | null;
 declare const __APP_STORE_URL__: string | null;
+// True in a build that carries the anonymous play counter (VITE_ANALYTICS=1,
+// never in a packaged app: `analyticsFlag` in packages/vite-preset). Only the
+// production site build sets it; see src/analytics.ts.
+declare const __APP_ANALYTICS__: boolean;

@@ -33,6 +33,7 @@
     "@tiling/native": "*",
     "@tiling/platform": "*",
     "@tiling/sound": "*",
+    "@tiling/tally": "*",
     "three": "^0.171.0"
   },
   "devDependencies": {
