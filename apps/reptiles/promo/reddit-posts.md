@@ -2,8 +2,9 @@
 
 Drafts for Reddit and a few other communities, written to be pasted as is.
 Every fact in them is the game's own (the App Store listing in
-`../ios/AppStore/` is the source for the numbers). Fill in the one blank,
-`[PRICE]`, before posting.
+`../ios/AppStore/` is the source for the numbers). The game is free on every
+platform, with no ads or in-app purchases, and its source is public under the
+MIT licence.
 
 Links used throughout:
 
@@ -11,7 +12,12 @@ Links used throughout:
 - The Spectre, straight to the level: <https://tiling-games.pages.dev/rep-tiles/?level=spectre>
 - The Spectre with its matching rule: <https://tiling-games.pages.dev/rep-tiles/?level=spectre.rules>
 - Tile(1,1): <https://tiling-games.pages.dev/rep-tiles/?level=tile11>
-- App Store (iPhone and iPad): <https://apps.apple.com/us/app/rep-tiles-puzzle/id6838100108>
+- App Store (iPhone and iPad), free: <https://apps.apple.com/us/app/rep-tiles-puzzle/id6838100108>
+- Source (MIT): <https://github.com/sirk0/hypersweeper>. The repo is named for the first game in it,
+  Hypersweeper (minesweeper on flat, hyperbolic and 3D boards). Rep-tiles is
+  `apps/reptiles/`, and the geometry both games share is `packages/geometry/`.
+  Link the repo root and name the folder; a deep link into `tree/master/…`
+  breaks the day a file moves.
 
 ## The media
 
@@ -88,8 +94,14 @@ comment: Spectre with its matching rule, the banner, the hat, Penrose rhombi.
 >   the sphinx and the chair, and the aperiodic ones. Each is cut into several
 >   boards, plain or with matching rules, colourings, or jigsaw edges.
 >
-> It runs in the browser with no sign-up: https://tiling-games.pages.dev/rep-tiles/?level=spectre
-> (and there's an iPhone/iPad app, [PRICE], no ads).
+> It's free and runs in the browser with no sign-up:
+> https://tiling-games.pages.dev/rep-tiles/?level=spectre (there's a free
+> iPhone/iPad app too, no ads).
+>
+> It's open source (MIT): https://github.com/sirk0/hypersweeper — the game is `apps/reptiles/`,
+> the tilings themselves are `packages/geometry/`, and the rule-reading is
+> `apps/reptiles/src/patchMarks.ts`. The same geometry also runs a
+> minesweeper on hyperbolic and 3D boards in the same repo.
 >
 > I'd love to know which tilings are missing. If there's one you'd want to
 > play, tell me.
@@ -120,6 +132,7 @@ with lines (05), the 2-uniform jigsaw (04), the Tilings catalog (06).
 > at the top for exactly that reason.
 >
 > Free to play in the browser: https://tiling-games.pages.dev/rep-tiles/
+> Source (MIT), if you want to see how the exact geometry works: https://github.com/sirk0/hypersweeper
 
 ## r/puzzlegames
 
@@ -146,7 +159,8 @@ never repeat
 >
 > Plays in the browser with no sign-up: https://tiling-games.pages.dev/rep-tiles/
 > iPhone/iPad: https://apps.apple.com/us/app/rep-tiles-puzzle/id6838100108
-> ([PRICE], no ads, no in-app purchases, no tracking, works offline)
+> (free, no ads, no in-app purchases, no tracking, works offline)
+> Open source: https://github.com/sirk0/hypersweeper
 >
 > Feedback welcome, especially on where the difficulty jumps too fast.
 
@@ -162,13 +176,14 @@ surprisingly hard"_, gallery instead of video.
 sub wants the game link as the post). Then a comment:
 
 > Dev here. Drag tiles from the tray to cover the board exactly; R / Shift+R
-> rotate, F flips, X removes. It works offline once loaded. If you want the
-> hardest-looking one first: https://tiling-games.pages.dev/rep-tiles/?level=spectre
+> rotate, F flips, X removes. It's free, works offline once loaded, and is
+> open source (https://github.com/sirk0/hypersweeper). If you want the hardest-looking one
+> first: https://tiling-games.pages.dev/rep-tiles/?level=spectre
 
 ## r/iosgaming
 
-**Title:** [Dev] Rep-tiles — a tiling puzzle with 3,400+ levels, no ads, no
-IAP
+**Title:** [Dev] Rep-tiles — a free tiling puzzle with 3,400+ levels, no ads,
+no IAP
 
 **Post type:** video (the Tile(1,1) app preview, iPhone), then the six store
 screenshots in a comment. Use the sub's dev flair.
@@ -180,7 +195,8 @@ screenshots in a comment. Use the sub's dev flair.
 > and goes all the way to tilings that never repeat — Penrose, the hat, the
 > Spectre.
 >
-> - [PRICE], no ads, no in-app purchases, no account, no tracking
+> - Free, with no ads, no in-app purchases, no account, no tracking
+> - Open source (MIT): https://github.com/sirk0/hypersweeper
 > - Works offline; stars and best times sync between iPhone and iPad through
 >   iCloud
 > - Haptics as tiles land, three sound themes, light and dark
@@ -203,8 +219,9 @@ four times), Spectre with its matching rule.
 > The banner is 4,401 Spectres from four rounds of the substitution; the
 > board is a window of 33 of them, and the puzzle is to cover it exactly
 > with copies of the tile, rotating but never flipping. The arrows in image 3
-> are the edge rule the game reads off the substitution patch. Playable
-> here: https://tiling-games.pages.dev/rep-tiles/?level=spectre
+> are the edge rule the game reads off the substitution patch. Free to play
+> here: https://tiling-games.pages.dev/rep-tiles/?level=spectre, and the
+> source is at https://github.com/sirk0/hypersweeper.
 
 ## r/IndieGaming / r/indiegames
 
@@ -213,13 +230,14 @@ the Spectre, which only ever tiles the plane without repeating
 
 **Post type:** video (Spectre, desktop, ~30 s). Short body:
 
-> Rep-tiles — cover the board exactly, 141 tilings, 3,400+ levels. Web:
-> https://tiling-games.pages.dev/rep-tiles/ · iOS:
-> https://apps.apple.com/us/app/rep-tiles-puzzle/id6838100108
+> Rep-tiles — cover the board exactly, 141 tilings, 3,400+ levels. Free and
+> open source. Web: https://tiling-games.pages.dev/rep-tiles/ · iOS:
+> https://apps.apple.com/us/app/rep-tiles-puzzle/id6838100108 · Source:
+> https://github.com/sirk0/hypersweeper
 
 ## Show HN (Hacker News)
 
-**Title:** Show HN: Rep-tiles – a tiling puzzle on 141 tilings, with exact
+**Title:** Show HN: Rep-tiles – an open-source tiling puzzle with exact
 cyclotomic geometry
 
 **URL:** https://tiling-games.pages.dev/rep-tiles/
@@ -246,7 +264,11 @@ cyclotomic geometry
 >   deterministic.
 >
 > TypeScript with an SVG board, no framework; it works offline as a PWA, and
-> there's an iOS build via Capacitor. Try the Spectre:
+> there's a free iOS build via Capacitor. No ads, no tracking, no account.
+>
+> Source, MIT: https://github.com/sirk0/hypersweeper. The repo is named for the first
+> game in it, Hypersweeper (minesweeper on hyperbolic and 3D boards), and
+> both games share one geometry package. Try the Spectre:
 > https://tiling-games.pages.dev/rep-tiles/?level=spectre
 
 ## Other places worth posting
@@ -263,8 +285,12 @@ cyclotomic geometry
   approval; it removes self-promotion.
 - **r/gamedev** — Screenshot Saturday thread, or a write-up of the
   deterministic video pipeline; not a launch post.
-- **r/iPadGaming**, **r/AppHookup** (only for a launch-day discount or a free
-  period: the sub is deals only).
+- **r/iPadGaming**. Not r/AppHookup: it is for paid apps on sale, and a game
+  that is always free does not qualify.
+- **r/opensource**, **r/coolgithubprojects**, **r/typescript** (its
+  showcase rules), **r/webdev** (Showoff Saturday): the code is the post
+  there. Lead with the exact geometry and the deterministic video renderer,
+  and link the repo first and the game second.
 - **TouchArcade forums** (iPhone and iPad games), and **Product Hunt** once the
   others have produced a few comments to quote.
 - **Infinite Einstein Tiles** (a Steam game on the hat) has an audience that
