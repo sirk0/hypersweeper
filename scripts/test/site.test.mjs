@@ -64,7 +64,11 @@ test("the landing page: a card per game, relative links, the App Store where the
   assert.match(html, /<h2><a href="hypersweeper\/">Hypersweeper<\/a><\/h2>/);
   assert.match(html, /<h2><a href="rep-tiles\/">Rep-tiles<\/a><\/h2>/);
   assert.match(html, /href="https:\/\/apps\.apple\.com\/us\/app\/hypersweeper\/id6822071409"/);
-  assert.equal(html.match(/apps\.apple\.com/g).length, 1);
+  assert.match(html, /href="https:\/\/apps\.apple\.com\/us\/app\/rep-tiles-puzzle\/id6838100108"/);
+  assert.equal(html.match(/apps\.apple\.com/g).length, 2);
+  // a game with no App Store page has no link to one
+  const noApp = listGames(ROOT).map((g) => (g.key === "reptiles" ? { ...g, appStore: null } : g));
+  assert.equal(renderLanding(template, noApp).match(/apps\.apple\.com/g).length, 1);
   assert.match(html, /<img src="icons\/reptiles\.svg"/);
   assert.doesNotMatch(html, /icons\/hypersweeper\.svg/);
   assert.doesNotMatch(html, /href="\/[a-z]/, "links must be relative, for the previews");
@@ -87,7 +91,10 @@ test("the landing page's cards: each with its privacy policy, Apple's badge wher
     card("hypersweeper"),
     /<a class="store" href="https:\/\/apps\.apple\.com\/[^"]+"><img src="app-store-badge\.svg" alt="Download Hypersweeper on the App Store"[^>]*\/><\/a>\s*<\/div>\s*$/,
   );
-  assert.doesNotMatch(card("rep-tiles"), /app-store-badge/);
+  assert.match(
+    card("rep-tiles"),
+    /<a class="store" href="https:\/\/apps\.apple\.com\/[^"]+"><img src="app-store-badge\.svg" alt="Download Rep-tiles on the App Store"[^>]*\/><\/a>\s*<\/div>\s*$/,
+  );
   assert.ok(existsSync(`${ROOT}/site/app-store-badge.svg`), "the badge the cards show");
   assert.match(html, /<footer>© Sergiy Tsymbal<\/footer>/);
 });

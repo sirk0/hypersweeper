@@ -195,8 +195,9 @@ both apps. Every upload needs a commit that has not been uploaded before, as
 the build number is the commit count. The build appears in TestFlight; add it
 to the version and submit it for review there.
 
-Before the first submission, feel the haptics on a real iPhone
-(`make ios-run GAME=reptiles`): the simulator has no Taptic Engine. Once the
-app is live, put its App Store URL in `apps/reptiles/packaging.json` as
-`appStore`, which adds the Smart App Banner to the website and Apple's badge to
-the landing page's card.
+Before a release that changes them, feel the haptics on a real iPhone
+(`make ios-run GAME=reptiles`): the simulator has no Taptic Engine. The app is
+live at <https://apps.apple.com/us/app/rep-tiles-puzzle/id6838100108>.
+`apps/reptiles/packaging.json` holds that URL as `appStore`, and from it the website gets
+Safari's Smart App Banner, Apple's badge beside More games on home (under
+Settings in the desktop sidebar), and the badge on the landing page's card.

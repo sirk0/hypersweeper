@@ -36,7 +36,7 @@ import {
 import { throwConfetti } from "./view/confetti";
 import { renderHelp, withKeys } from "./view/help";
 import { markTutorialSeen, tutorialSeen, tutorialSteps } from "./tutorial";
-import { renderHome } from "./view/home";
+import { appStoreBadge, renderHome } from "./view/home";
 import { barsIcon, fillGlyphs, trayIcon, vertexFigure } from "./view/icons";
 import { dropQueued, renderPicker } from "./view/picker";
 import { renderSettings } from "./view/settings";
@@ -145,6 +145,12 @@ if (__GAMES_SITE_URL__) {
   games.append(svg, label);
   fillGlyphs(games);
   document.querySelector(".side-footer")?.prepend(games);
+}
+// Apple's App Store badge, the sidebar foot's last thing, under Settings: web
+// builds only, as More games (`appStoreBadge` in home.ts).
+{
+  const badge = appStoreBadge();
+  if (badge) document.querySelector(".side-footer")?.append(badge);
 }
 sideRows.get("home")?.addEventListener("click", () => goHome());
 sideRows.get("help")?.addEventListener("click", () => goHelp());
