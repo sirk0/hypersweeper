@@ -112,7 +112,9 @@ test("the landing page's cards: each with its privacy policy, Apple's badge wher
     /<a class="store" href="https:\/\/apps\.apple\.com\/[^"]+"><img src="app-store-badge\.svg" alt="Download Rep-tiles on the App Store"[^>]*\/><\/a>\s*<\/div>\s*$/,
   );
   assert.ok(existsSync(`${ROOT}/site/app-store-badge.svg`), "the badge the cards show");
-  assert.match(html, /<footer>© Sergiy Tsymbal<\/footer>/);
+  const footer = html.match(/<footer>([\s\S]*?)<\/footer>/)[1];
+  assert.match(footer, /© Sergiy Tsymbal/);
+  assert.match(footer, /<a class="github" href="https:\/\/github\.com\/sirk0\/hypersweeper">/);
 });
 
 test("a moved project: explicit 301s (never /sw.js), and a page that redirects too", () => {
