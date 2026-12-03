@@ -104,24 +104,34 @@ const WANT_OFF = 0.04;
 const RING_OUT = HALF * 1.15;
 const RING_IN = 0.55;
 
-/** What an open edge (a to b, uncovered on its left) asks of the tile laid
- * along it, drawn on its open side, just clear of the edge: a wash of the
- * colour that tile must be (A+B+C, bumps) — or, concentric, the very half
- * disc it must carry, its outer ring the colour across and its core the
- * tile's own. Each part's `d` and its paint (index); `mark` the edge's. */
-export function wantParts(a: XY, b: XY, mark: number): { d: string; paint: number }[] {
+/** What open edge i of the open ground's loop `xy` (uncovered on its
+ * left) asks of the tile laid along it, drawn on its open side, just clear
+ * of the edge: a wash of the colour that tile must be (A+B+C, bumps) — or,
+ * concentric, the very half disc it must carry, its outer ring the colour
+ * across and its core the tile's own. Each is cut, as a tile's half discs
+ * are, at the line halving each sharp corner of its edge (`zoneCuts`), so
+ * two edges' washes round a corner meet along it and never overlap. Each
+ * part's `d` and its paint (index); `mark` the edge's. */
+export function wantParts(
+  xy: readonly XY[],
+  i: number,
+  mark: number,
+): { d: string; paint: number }[] {
   const pair = colours(mark);
+  const a = xy[i]!;
+  const b = xy[(i + 1) % xy.length]!;
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   if (!pair || len === 0) return [];
-  const u: XY = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
-  const at: XY = [(a[0] + b[0]) / 2 - u[1] * WANT_OFF, (a[1] + b[1]) / 2 + u[0] * WANT_OFF];
+  const dir: XY = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+  const at: XY = [(a[0] + b[0]) / 2 - dir[1] * WANT_OFF, (a[1] + b[1]) / 2 + dir[0] * WANT_OFF];
+  const cuts = zoneCuts(xy, i);
   const id = (p: XY): XY => p;
-  if (colourStyle !== "concentric")
-    return [{ d: halfDiscAlong(u, at, 0.32 * len, id), paint: pair.own }];
+  const half = (r: number): string => halfDiscPath({ at, dir, r: r * len, cuts }, id);
+  if (colourStyle !== "concentric") return [{ d: half(0.32), paint: pair.own }];
   if (pair.own === pair.other) return [];
   return [
-    { d: halfDiscAlong(u, at, RING_OUT * len, id), paint: pair.other },
-    { d: halfDiscAlong(u, at, RING_OUT * RING_IN * len, id), paint: pair.own },
+    { d: half(RING_OUT), paint: pair.other },
+    { d: half(RING_OUT * RING_IN), paint: pair.own },
   ];
 }
 /** An arrow's half disc, where no arcs can be drawn: its radius, a share

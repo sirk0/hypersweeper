@@ -971,17 +971,17 @@ export class SvgBoard {
       // clipped to the open ground, so a wash never spills over a tile
       const clipId = `want-clip-${this.wantClip}`;
       const clip = el("clipPath", { id: clipId, clipPathUnits: "userSpaceOnUse" }, this.still);
-      const d = this.puzzle.openLoops
-        .map((loop) => `M${loop.map(([x, y]) => `${x} ${y}`).join("L")}Z`)
-        .join("");
+      const loops = this.puzzle.openLoops;
+      const d = loops.map(({ xy }) => `M${xy.map(([x, y]) => `${x} ${y}`).join("L")}Z`).join("");
       el("path", { d }, clip);
       const washes = el("g", { "clip-path": `url(#${clipId})` }, this.still);
-      for (const e of this.puzzle.openEdges) {
-        const parts = e.bulge ? [] : wantParts(e.axy, e.bxy, e.mark);
-        if (!parts.length) continue;
-        const g = el("g", { class: "want" }, washes);
-        for (const { d, paint } of parts) el("path", { d, class: `paint-${paint}` }, g);
-      }
+      for (const { xy, marks, bulges } of loops)
+        marks.forEach((mark, i) => {
+          const parts = bulges[i] ? [] : wantParts(xy, i, mark);
+          if (!parts.length) return;
+          const g = el("g", { class: "want" }, washes);
+          for (const { d, paint } of parts) el("path", { d, class: `paint-${paint}` }, g);
+        });
     }
     for (const e of this.puzzle.openEdges)
       el("path", { d: edgePath(e.axy, e.bxy, e.bulge, e.mark), class: "open" }, this.still);

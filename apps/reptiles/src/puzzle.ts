@@ -78,21 +78,27 @@ export class Puzzle {
   /** The open ground as closed loops, its edges chained end to start by
    * their exact corners — what a drawing clips to (the colour-mark
    * prototype's washes). */
-  get openLoops(): XY[][] {
+  get openLoops(): { xy: XY[]; marks: number[]; bulges: Bulge[] }[] {
     const from = new Map<string, (typeof this.frontier.edges)[number][]>();
     for (const e of this.frontier.edges) from.set(e.ak, [...(from.get(e.ak) ?? []), e]);
     const used = new Set<object>();
-    const loops: XY[][] = [];
+    const loops: { xy: XY[]; marks: number[]; bulges: Bulge[] }[] = [];
     for (const start of this.frontier.edges) {
       if (used.has(start)) continue;
-      const loop: XY[] = [];
+      const loop: { xy: XY[]; marks: number[]; bulges: Bulge[] } = {
+        xy: [],
+        marks: [],
+        bulges: [],
+      };
       let e: (typeof this.frontier.edges)[number] | undefined = start;
       while (e && !used.has(e)) {
         used.add(e);
-        loop.push(e.axy);
+        loop.xy.push(e.axy);
+        loop.marks.push(e.mark);
+        loop.bulges.push(e.bulge);
         e = from.get(e.bk)?.find((n) => !used.has(n));
       }
-      if (loop.length > 2) loops.push(loop);
+      if (loop.xy.length > 2) loops.push(loop);
     }
     return loops;
   }
