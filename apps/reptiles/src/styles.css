@@ -78,13 +78,10 @@
   --tile-pieces: #9aa3b5;
   --tile-pieces-edge: #48505f;
   /* A coloured board's paints (Colourings): a tile is painted by the colour
-     its marks give it, whatever its sides. Four hues well apart —
-     terracotta, blue, gold, green. Then each edge's band, painted by the
-     pair of paints it lies between, the same on both tiles (decor.ts,
-     `pairClass`): six more hues, apart from the paints and from each other,
-     so a band reads against any tile it sits on and is never taken for a
-     tile's colour. The line drawn across a lined board's tiles, and a
-     coloured board's stripes. */
+     its marks give it, whatever its sides, and each edge's band is painted
+     the colour that must lie across it. Four hues well apart — terracotta,
+     blue, gold, green — so a band reads against any tile it sits on. The
+     line drawn across a lined board's tiles, and a coloured board's stripes. */
   --paint-0: #e07f72;
   --paint-0-edge: #8f3a2f;
   --paint-1: #6e9fca;
@@ -93,18 +90,6 @@
   --paint-2-edge: #7f6914;
   --paint-3: #86b872;
   --paint-3-edge: #3f6b2e;
-  --pair-01: #8e5fbf;
-  --pair-01-edge: #4a2a6e;
-  --pair-02: #9a6233;
-  --pair-02-edge: #4f2e12;
-  --pair-03: #5d5d5d;
-  --pair-03-edge: #262626;
-  --pair-12: #2fa8a0;
-  --pair-12-edge: #145853;
-  --pair-13: #33449a;
-  --pair-13-edge: #151f55;
-  --pair-23: #d27aa8;
-  --pair-23-edge: #7a2a5a;
   --decor-line: #3b3228;
   --stick: #7b4fd0;
   --stick-ring: #fffdf8;
@@ -200,18 +185,6 @@
     --paint-2-edge: #f1e1a6;
     --paint-3: #6f9f5c;
     --paint-3-edge: #c3e2b4;
-    --pair-01: #a07ad0;
-    --pair-01-edge: #e0ccf5;
-    --pair-02: #b07a48;
-    --pair-02-edge: #f0d2b4;
-    --pair-03: #8a8a8a;
-    --pair-03-edge: #e6e6e6;
-    --pair-12: #3fbab2;
-    --pair-12-edge: #bdeeea;
-    --pair-13: #5a6bc0;
-    --pair-13-edge: #ccd3f4;
-    --pair-23: #d98ab4;
-    --pair-23-edge: #f5cfe3;
     --decor-line: #f9f4ed;
     --stick: #b394ff;
     --stick-ring: #1d1c1a;
@@ -283,18 +256,6 @@
   --paint-2-edge: #f1e1a6;
   --paint-3: #6f9f5c;
   --paint-3-edge: #c3e2b4;
-  --pair-01: #a07ad0;
-  --pair-01-edge: #e0ccf5;
-  --pair-02: #b07a48;
-  --pair-02-edge: #f0d2b4;
-  --pair-03: #8a8a8a;
-  --pair-03-edge: #e6e6e6;
-  --pair-12: #3fbab2;
-  --pair-12-edge: #bdeeea;
-  --pair-13: #5a6bc0;
-  --pair-13-edge: #ccd3f4;
-  --pair-23: #d98ab4;
-  --pair-23-edge: #f5cfe3;
   --decor-line: #f9f4ed;
   --stick: #b394ff;
   --stick-ring: #1d1c1a;
@@ -780,7 +741,17 @@ button.primary {
   stroke: var(--paint-0-edge);
 }
 
+.decor.band.paint-0 {
+  fill: var(--paint-0);
+  stroke: var(--paint-0-edge);
+}
+
 .tile.paint-1 {
+  fill: var(--paint-1);
+  stroke: var(--paint-1-edge);
+}
+
+.decor.band.paint-1 {
   fill: var(--paint-1);
   stroke: var(--paint-1-edge);
 }
@@ -790,40 +761,104 @@ button.primary {
   stroke: var(--paint-2-edge);
 }
 
+.decor.band.paint-2 {
+  fill: var(--paint-2);
+  stroke: var(--paint-2-edge);
+}
+
 .tile.paint-3 {
   fill: var(--paint-3);
   stroke: var(--paint-3-edge);
 }
 
-/* A colour mark: its pair of paints' band (decor.ts, `pairClass`). */
+.decor.band.paint-3 {
+  fill: var(--paint-3);
+  stroke: var(--paint-3-edge);
+}
+
+/* The colour-mark prototype (decor.ts, `setColourMarks`). D: a colour per
+   pair of paints, the same on both tiles. Six hues apart from the four
+   paints. */
 .decor.band.pair-01 {
-  fill: var(--pair-01);
-  stroke: var(--pair-01-edge);
+  fill: #8e5fbf;
+  stroke: #4a2a6e;
 }
-
 .decor.band.pair-02 {
-  fill: var(--pair-02);
-  stroke: var(--pair-02-edge);
+  fill: #9a6233;
+  stroke: #4f2e12;
 }
-
 .decor.band.pair-03 {
-  fill: var(--pair-03);
-  stroke: var(--pair-03-edge);
+  fill: #5d5d5d;
+  stroke: #262626;
 }
-
 .decor.band.pair-12 {
-  fill: var(--pair-12);
-  stroke: var(--pair-12-edge);
+  fill: #2fa8a0;
+  stroke: #145853;
 }
-
 .decor.band.pair-13 {
-  fill: var(--pair-13);
-  stroke: var(--pair-13-edge);
+  fill: #33449a;
+  stroke: #151f55;
+}
+.decor.band.pair-23 {
+  fill: #d26aa8;
+  stroke: #7a2a5a;
 }
 
-.decor.band.pair-23 {
-  fill: var(--pair-23);
-  stroke: var(--pair-23-edge);
+/* A+B+C: a mark already met, faded; the colour an open edge wants, washed
+   on its open side; and the edges a held tile's marks clash on. */
+.decor.band.bump {
+  stroke: none;
+}
+
+.decor.band.quiet {
+  opacity: 0.22;
+}
+
+.want {
+  opacity: 0.45;
+  stroke: none;
+  pointer-events: none;
+}
+.want.paint-0 {
+  fill: var(--paint-0);
+}
+.want.paint-1 {
+  fill: var(--paint-1);
+}
+.want.paint-2 {
+  fill: var(--paint-2);
+}
+.want.paint-3 {
+  fill: var(--paint-3);
+}
+
+.mark-clash line {
+  stroke: var(--remove);
+  stroke-width: 0.09;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.mark-clash.flash {
+  animation: rule-break-flash 0.9s ease-out forwards;
+}
+
+.marks-chip {
+  position: fixed;
+  right: 10px;
+  top: calc(env(safe-area-inset-top) + 84px);
+  z-index: 50;
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+  opacity: 0.92;
+  cursor: pointer;
+}
+.marks-chip[hidden] {
+  display: none;
 }
 
 /* A tile's marks (view/decor.ts): drawn over it, never in the way of a tap

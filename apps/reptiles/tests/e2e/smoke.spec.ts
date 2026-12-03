@@ -901,8 +901,6 @@ test("marked boards: colours as half discs, lines edge to edge, Penrose's arrows
   await page.goto("/?level=hexagons.2oneinthree2");
   await expect(page.locator("svg.board .tile.in-tray")).toHaveCount(2);
   await expect(page.locator("svg.board .tray-layer .decor.band")).toHaveCount(2);
-  // the same band on both tiles: the pair's own colour, same meets same
-  await expect(page.locator("svg.board .tray-layer .decor.band.pair-01")).toHaveCount(2);
   await expect(page.locator("svg.board .tray-layer .decor.line")).toHaveCount(0);
 
   // a lined board's lines are its rule; its first square goes into the

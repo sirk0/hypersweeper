@@ -11,8 +11,7 @@
 // No one tile can check a colouring, but every edge can: a tile of colour a
 // with b across an edge carries the mark (a, b) there (geometry/marks.ts),
 // and the tile across carries (b, a) — drawn, wherever the two differ, as a
-// half disc in the pair's own colour, the same on both (view/decor.ts,
-// `pairClass`). So each colouring becomes a tray of
+// half disc of the colour across. So each colouring becomes a tray of
 // marked tiles, and the frontier checks the marks as tiles go down. A
 // colouring is kept only where every tile of one colour is the same marked
 // tile, up to a turn (`makeLevel` reads off the kinds; the caller checks

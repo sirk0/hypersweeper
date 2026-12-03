@@ -3,12 +3,9 @@
 // their edge, and two that would not, a broken one:
 //
 // - A colour — a coloured board's: a half disc on the middle of the edge,
-//   inside the tile, in the colour of the *pair* of paints the edge lies
-//   between (`pair-<lo><hi>`: red and blue purple, red and gold brown, blue
-//   and gold teal, …) — the same on both tiles, so two half discs of one
-//   colour make one disc, as two lines make one line. A red tile's purple
-//   half disc goes against a blue tile's purple one. An edge with a tile of
-//   its own colour across has none: blank meets blank. Every half disc
+//   inside the tile, in the colour that must lie across it (a red tile's
+//   blue half disc against a blue tile). An edge with a tile of its own
+//   colour across has none: no half disc, the same colour. Every half disc
 //   (this, a line cut back, a lone label, an arrow's dot) stops where the
 //   next edge round a sharp corner is the nearer (`zoneCuts`): on a thin
 //   star point it would cross the outline, and round any sharp corner hide
@@ -80,10 +77,34 @@ export interface DecorPart {
  * edge. */
 const HALF = 0.17;
 
-/** The class a colour mark between paints `a` and `b` is drawn in: one per
- * pair, whichever side it is seen from (`--pair-<lo><hi>` in styles.css). */
-export function pairClass(a: number, b: number): string {
-  return `pair-${Math.min(a, b)}${Math.max(a, b)}`;
+/** How a coloured board's marks are drawn (preferences.ts, `ColourMarks`). */
+let colourStyle: "now" | "clearer" | "bumps" | "pairs" | "rings" = "now";
+
+/** Whether the style draws the helps — a clash shown, the colour an open edge
+ * wants washed in, met marks faded: A+B+C, and the bumps on top of them. */
+export function colourHelps(): boolean {
+  return colourStyle === "clearer" || colourStyle === "bumps";
+}
+
+/** Set how a coloured board's marks are drawn, for everything drawn after. */
+export function setColourMarks(style: typeof colourStyle): void {
+  colourStyle = style;
+}
+
+/** How a coloured board's marks are drawn now. */
+export function colourMarkStyle(): typeof colourStyle {
+  return colourStyle;
+}
+
+/** A wash on the open side of an open edge (a to b, uncovered on its left):
+ * a half disc a share `r` of its length — the colour the tile laid there
+ * must be (`clearer`). */
+export function wantPath(a: XY, b: XY, r = 0.32): string {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (len === 0) return "";
+  const u: XY = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+  const mid: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  return halfDiscAlong(u, mid, r * len, (p) => p);
 }
 /** An arrow's half disc, where no arcs can be drawn: its radius, a share
  * of its edge. */
@@ -788,7 +809,7 @@ export function decorParts(
           .map((run) => polyline(run, map))
           .join(""),
       );
-  for (const { xy, marks, curve } of loops) {
+  for (const { xy, marks, curve, quiet: quietAt } of loops) {
     if (!marks) continue;
     const m = xy.length;
     // a half disc a share `t` along edge i, as drawn, at most `room` of the
@@ -839,8 +860,20 @@ export function decorParts(
         return;
       }
       const pair = colours(mark);
-      if (pair && pair.own !== pair.other)
-        add(`decor band ${pairClass(pair.own, pair.other)}`, disc(i, 0.5, HALF));
+      if (!pair || pair.own === pair.other) return;
+      const quiet = quietAt?.[i] && colourHelps() ? " quiet" : "";
+      const lo = Math.min(pair.own, pair.other);
+      const hi = Math.max(pair.own, pair.other);
+      if (colourStyle === "pairs") add(`decor band pair-${lo}${hi}`, disc(i, 0.5, HALF));
+      else if (colourStyle === "rings") {
+        add(`decor band paint-${lo}`, disc(i, 0.5, HALF * 1.3));
+        // sorts after every `paint-` class, so drawn over the outer rings
+        add(`decor band ring-in paint-${hi}`, disc(i, 0.5, HALF * 0.65));
+      } else if (colourStyle === "bumps")
+        // the neighbour's colour reaching in, no outline: a right join reads
+        // as two tiles interlocking
+        add(`decor band bump paint-${pair.other}${quiet}`, disc(i, 0.5, HALF * 1.25));
+      else add(`decor band paint-${pair.other}${quiet}`, disc(i, 0.5, HALF));
     });
     // labels: each class's marks on this tile joined, so that a tile's
     // lines run on into its neighbours' where they meet as they should — a

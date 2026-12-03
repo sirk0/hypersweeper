@@ -62,10 +62,7 @@ const SECTIONS: Section[] = [
         "Matching rules and colourings",
         "Some boards mark each tile's edges with lines, arrows or colours. A " +
           "tile lands only where its marks meet its neighbours' as they should, " +
-          "making one shape across the edge; the board's rim takes any. On a " +
-          "coloured board a half disc meets a half disc of the same colour: " +
-          "each colour of half disc stands for a pair of tile colours that meet " +
-          "there, and an edge with none meets a tile of its own colour.",
+          "making one shape across the edge; the board's rim takes any.",
       ],
       [
         "Jigsaws",
