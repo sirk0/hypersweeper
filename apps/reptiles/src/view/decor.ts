@@ -76,6 +76,30 @@ export interface DecorPart {
 /** A colour's or a cut line's half disc: its radius, as a share of its
  * edge. */
 const HALF = 0.17;
+
+/** How a coloured board's marks are drawn (preferences.ts, `ColourMarks`). */
+let colourStyle: "now" | "clearer" | "pairs" | "rings" = "now";
+
+/** Set how a coloured board's marks are drawn, for everything drawn after. */
+export function setColourMarks(style: typeof colourStyle): void {
+  colourStyle = style;
+}
+
+/** How a coloured board's marks are drawn now. */
+export function colourMarkStyle(): typeof colourStyle {
+  return colourStyle;
+}
+
+/** A wash on the open side of an open edge (a to b, uncovered on its left):
+ * a half disc a share `r` of its length — the colour the tile laid there
+ * must be (`clearer`). */
+export function wantPath(a: XY, b: XY, r = 0.32): string {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (len === 0) return "";
+  const u: XY = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+  const mid: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  return halfDiscAlong(u, mid, r * len, (p) => p);
+}
 /** An arrow's half disc, where no arcs can be drawn: its radius, a share
  * of its edge. */
 const DOT = 0.11;
@@ -779,7 +803,7 @@ export function decorParts(
           .map((run) => polyline(run, map))
           .join(""),
       );
-  for (const { xy, marks, curve } of loops) {
+  for (const { xy, marks, curve, quiet: quietAt } of loops) {
     if (!marks) continue;
     const m = xy.length;
     // a half disc a share `t` along edge i, as drawn, at most `room` of the
@@ -830,8 +854,16 @@ export function decorParts(
         return;
       }
       const pair = colours(mark);
-      const colour = pair && pair.own !== pair.other ? pair.other : null;
-      if (colour !== null) add(`decor band paint-${colour}`, disc(i, 0.5, HALF));
+      if (!pair || pair.own === pair.other) return;
+      const quiet = quietAt?.[i] && colourStyle === "clearer" ? " quiet" : "";
+      const lo = Math.min(pair.own, pair.other);
+      const hi = Math.max(pair.own, pair.other);
+      if (colourStyle === "pairs") add(`decor band pair-${lo}${hi}`, disc(i, 0.5, HALF));
+      else if (colourStyle === "rings") {
+        add(`decor band paint-${lo}`, disc(i, 0.5, HALF * 1.3));
+        // sorts after every `paint-` class, so drawn over the outer rings
+        add(`decor band ring-in paint-${hi}`, disc(i, 0.5, HALF * 0.65));
+      } else add(`decor band paint-${pair.other}${quiet}`, disc(i, 0.5, HALF));
     });
     // labels: each class's marks on this tile joined, so that a tile's
     // lines run on into its neighbours' where they meet as they should — a

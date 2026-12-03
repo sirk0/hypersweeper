@@ -10,6 +10,22 @@ import { DEFAULT_THEME } from "./sound";
 
 const KEY = "rep-tiles.settings";
 
+/** How a coloured board's edge marks are drawn — a prototype to compare (see
+ * `decor.ts`, `setColourMarks`):
+ * - `now`: a half disc in the colour that must lie across (opposite meets
+ *   opposite);
+ * - `clearer`: the same, plus why a drop fails (the clashing edge in red),
+ *   a wash of the colour each open edge wants, and matched marks faded;
+ * - `pairs`: a half disc in a colour of its own for the pair of colours the
+ *   edge lies between, the same on both tiles (same meets same);
+ * - `rings`: the pair as two rings, the lower colour outside, the same on
+ *   both tiles (same meets same). */
+export type ColourMarks = "now" | "clearer" | "pairs" | "rings";
+export const COLOUR_MARKS: readonly ColourMarks[] = ["now", "clearer", "pairs", "rings"];
+export function isColourMarks(v: unknown): v is ColourMarks {
+  return typeof v === "string" && (COLOUR_MARKS as readonly string[]).includes(v);
+}
+
 export interface Preferences {
   /** Once a board is finished, draw the tiling it was cut from on past its
    * edge as outlines, and let it zoom out to see more of it
@@ -33,6 +49,8 @@ export interface Preferences {
    * unless the player turns it off; Settings offers it only in a build that
    * carries the counter. */
   analytics: boolean;
+  /** How a coloured board's marks are drawn (prototype). */
+  colourMarks: ColourMarks;
 }
 
 const DEFAULTS: Preferences = {
@@ -42,6 +60,7 @@ const DEFAULTS: Preferences = {
   volume: DEFAULT_VOLUME,
   haptics: true,
   analytics: true,
+  colourMarks: "now",
 };
 
 /** A stored theme, or the default for anything this build does not know. An
@@ -68,6 +87,9 @@ function load(): Preferences {
     haptics: typeof stored?.["haptics"] === "boolean" ? stored["haptics"] : DEFAULTS.haptics,
     analytics:
       typeof stored?.["analytics"] === "boolean" ? stored["analytics"] : DEFAULTS.analytics,
+    colourMarks: isColourMarks(stored?.["colourMarks"])
+      ? stored["colourMarks"]
+      : DEFAULTS.colourMarks,
   };
 }
 
