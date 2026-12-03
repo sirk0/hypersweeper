@@ -75,6 +75,34 @@ export class Puzzle {
     return this.frontier.edges;
   }
 
+  /** The open ground as closed loops, its edges chained end to start by
+   * their exact corners, with each edge's mark and bulge — what the colour
+   * guides' washes are laid along and clipped to (view/decor.ts). */
+  get openLoops(): { xy: XY[]; marks: number[]; bulges: Bulge[] }[] {
+    const from = new Map<string, (typeof this.frontier.edges)[number][]>();
+    for (const e of this.frontier.edges) from.set(e.ak, [...(from.get(e.ak) ?? []), e]);
+    const used = new Set<object>();
+    const loops: { xy: XY[]; marks: number[]; bulges: Bulge[] }[] = [];
+    for (const start of this.frontier.edges) {
+      if (used.has(start)) continue;
+      const loop: { xy: XY[]; marks: number[]; bulges: Bulge[] } = {
+        xy: [],
+        marks: [],
+        bulges: [],
+      };
+      let e: (typeof this.frontier.edges)[number] | undefined = start;
+      while (e && !used.has(e)) {
+        used.add(e);
+        loop.xy.push(e.axy);
+        loop.marks.push(e.mark);
+        loop.bulges.push(e.bulge);
+        e = from.get(e.bk)?.find((n) => !used.has(n));
+      }
+      if (loop.xy.length > 2) loops.push(loop);
+    }
+    return loops;
+  }
+
   /** The frontier's corners — the only points a tile sticks to. */
   get openCorners(): ReadonlyMap<string, Cyc> {
     return this.frontier.corners;
@@ -193,6 +221,61 @@ export class Puzzle {
       this.same[kind],
     );
     return spot ? rules.breaks(this.frontier, spot) : null;
+  }
+
+  private bare = new Map<Shape, Shape>();
+
+  /**
+   * Where a tile held as given and dragged to `centre` would fit but for its
+   * marks: the edges whose marks clash with the open edge they lie along, so
+   * the board can show why it will not land (the colour guides). Null
+   * where it lands, fits nowhere near even unmarked, or the level is plain.
+   */
+  markClash(kind: number, centre: XY, reach: number, rot: number, flip = false): [XY, XY][] | null {
+    const shape = this.shapeAt(kind, rot, flip);
+    if (!shape.pieces.some((p) => p.marks)) return null;
+    if (this.snap(kind, centre, reach, rot, flip)) return null;
+    let bare = this.bare.get(shape);
+    if (!bare) {
+      bare = {
+        ring: shape.ring,
+        pieces: shape.pieces.map((p) =>
+          p.curve ? { verts: p.verts, curve: p.curve } : { verts: p.verts },
+        ),
+      };
+      this.bare.set(shape, bare);
+    }
+    const spot = this.frontier.nearest(bare, centre, reach, false, this.same[kind], (v) =>
+      this.allows(v),
+    );
+    if (!spot) return null;
+    // the marks back on: each spot piece is a marked piece moved, its corners
+    // maybe listed from another one (a turn that leaves the tile as it is)
+    const { ring } = this.level;
+    const marked: Piece[] = [];
+    for (const sp of spot) {
+      const m = sp.verts.length;
+      const keys = sp.verts.map((v) => ring.key(v));
+      let found: Piece | null = null;
+      for (const mp of shape.pieces) {
+        if (mp.verts.length !== m || !mp.marks) continue;
+        for (let k = 0; k < m && !found; k++) {
+          const d = ring.sub(sp.verts[0]!, mp.verts[k]!);
+          if (keys.every((key, i) => key === ring.key(ring.add(mp.verts[(i + k) % m]!, d))))
+            found = { ...sp, marks: sp.verts.map((_, i) => mp.marks![(i + k) % m]!) };
+        }
+        if (found) break;
+      }
+      if (found) marked.push(found);
+    }
+    const out = this.frontier.clashes(marked);
+    return out.length ? out : null;
+  }
+
+  /** Whether the edge a to b of a placed tile is still open — no tile across
+   * it, nor the rim along it. */
+  edgeOpen(a: Cyc, b: Cyc): boolean {
+    return this.frontier.holds(b, a);
   }
 
   /** Whether the level has a flip control: its board uses some kind both ways

@@ -19,6 +19,7 @@ import {
 import { ANALYTICS_BUILD } from "../analytics";
 import { hapticsSupported } from "../haptics";
 import { preferences, setPreferences, type Preferences } from "../preferences";
+import { setColourGuides } from "./decor";
 import { applySound, playSound, THEME_HINTS } from "../sound";
 import { deviceScheme, SCHEME_LABELS, SCHEMES, type SchemePref } from "../scheme";
 
@@ -86,6 +87,20 @@ export function renderSettings(
         preferences().tilingPastBoard,
         (on) => {
           setPreferences({ tilingPastBoard: on });
+          changed(preferences());
+        },
+      ),
+    ),
+    item(
+      toggle(
+        "colour-guides",
+        "Colour guides",
+        "On coloured boards: half discs as two rings (the colour across, then the " +
+          "tile's own), the half disc each open edge needs, and clashes in red.",
+        preferences().colourGuides,
+        (on) => {
+          setPreferences({ colourGuides: on });
+          setColourGuides(on);
           changed(preferences());
         },
       ),

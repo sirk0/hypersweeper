@@ -2,6 +2,7 @@ import "./styles.css";
 import { BARS, bandOf, type Band } from "./difficulty";
 import { findExtension, levelMid } from "./extension";
 import { preferences, type Preferences } from "./preferences";
+import { setColourGuides } from "./view/decor";
 import { applyScheme } from "./scheme";
 import { attachDrag, type DragControl } from "./input/drag";
 import type { Laid } from "./hint";
@@ -87,6 +88,9 @@ unlockAudio();
 setHapticsEnabled(preferences().haptics);
 setAnalyticsEnabled(preferences().analytics);
 fillGlyphs(document);
+
+// The colour guides as Settings has them (view/decor.ts).
+setColourGuides(preferences().colourGuides);
 
 /** The desktop layout (view/groups.ts): a sidebar beside every screen but a
  * level's, Tilings split into its five groups, a tiling's page in two

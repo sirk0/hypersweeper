@@ -142,7 +142,23 @@ some back off.
     across has none. Round a sharp corner each edge's half disc stops at the
     line halving the corner (`zoneCuts` in `src/view/decor.ts`), so a thin
     star point keeps its marks inside it, the two edges' side by side, and
-    no mark hides another (`tests/unit/decorFit.test.ts`). A colouring whose tiles all read alike but for their
+    no mark hides another (`tests/unit/decorFit.test.ts`).
+    **Colour guides** (Settings › Board, off by default: `colourGuides` in
+    `preferences.ts`, `setColourGuides` in `src/view/decor.ts`) help read
+    them: each half disc is drawn as two rings, the colour across outside
+    and the tile's own inside (`ring-in`); each open edge with a colour mark
+    shows, faint, on its open side and just clear of its stroke, the very
+    half disc the tile laid along it must carry — the placed tile's colour
+    outside, the new tile's inside — so the tile that fits matches it ring
+    for ring (`wantParts`, laid along `Puzzle.openLoops` and clipped to the
+    open ground), cut, as a tile's half discs are, at the line halving a
+    sharp corner where the next edge round it shows one too, never beside
+    the rim;
+    a mark already met (`Puzzle.edgeOpen` false) is drawn faded
+    (`.quiet`); and a tile held where it would fit but for its marks shows
+    each clashing edge in red with an ×, flashed if it is let go there
+    (`Puzzle.markClash`, `Frontier.clashes`), as a vertex rule's red ring
+    is. Drawing only: nothing fits differently. A colouring whose tiles all read alike but for their
     colour (a striped one: `Painting.alike`) plays as its lined board does,
     so it is left to the lined boards; and a coloured board never draws
     lines.
@@ -533,7 +549,7 @@ player's choices — the **colour scheme**, Auto (the device's
 (`src/scheme.ts`, below), the **sound** theme — Chime, Arcade, Blocks (the
 default) or Off — and its volume (below), **Haptics** where the device can buzz (an
 iPhone in the app, an Android browser; on by default), the tiling past a finished board, a switch, off by
-default (below), and **Privacy › Analytics** where the build carries the play
+default (below), **Colour guides**, a switch, off by default (Colourings, above), and **Privacy › Analytics** where the build carries the play
 counter (below; on by default) — then shows the version, checks for updates (the shared check in `@tiling/platform`) and
 links the **privacy policy** (`public/privacy.html`, served as `/privacy`, in
 a new tab); the update row is left out of a packaged build, and there the

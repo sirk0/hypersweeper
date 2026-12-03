@@ -776,6 +776,47 @@ button.primary {
   stroke: var(--paint-3-edge);
 }
 
+/* The colour guides (Settings › Board, view/decor.ts): a mark already met,
+   faded; the colour an open edge wants, washed on its open side; and the
+   edges a held tile's marks clash on. */
+.decor.band.quiet {
+  opacity: 0.22;
+}
+
+.want {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.want path {
+  stroke-width: 0.02;
+}
+.want .paint-0 {
+  fill: var(--paint-0);
+  stroke: var(--paint-0-edge);
+}
+.want .paint-1 {
+  fill: var(--paint-1);
+  stroke: var(--paint-1-edge);
+}
+.want .paint-2 {
+  fill: var(--paint-2);
+  stroke: var(--paint-2-edge);
+}
+.want .paint-3 {
+  fill: var(--paint-3);
+  stroke: var(--paint-3-edge);
+}
+
+.mark-clash line {
+  stroke: var(--remove);
+  stroke-width: 0.09;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.mark-clash.flash {
+  animation: rule-break-flash 0.9s ease-out forwards;
+}
+
 /* A tile's marks (view/decor.ts): drawn over it, never in the way of a tap
    on it. */
 .decor {

@@ -33,6 +33,11 @@ export interface Preferences {
    * unless the player turns it off; Settings offers it only in a build that
    * carries the counter. */
   analytics: boolean;
+  /** Whether a coloured board shows its colour guides (view/decor.ts,
+   * `setColourGuides`): each open edge washed in the colour the next tile
+   * must be, marks already met faded, and why a tile will not land. Off
+   * unless the player turns it on. */
+  colourGuides: boolean;
 }
 
 const DEFAULTS: Preferences = {
@@ -42,6 +47,7 @@ const DEFAULTS: Preferences = {
   volume: DEFAULT_VOLUME,
   haptics: true,
   analytics: true,
+  colourGuides: false,
 };
 
 /** A stored theme, or the default for anything this build does not know. An
@@ -68,6 +74,10 @@ function load(): Preferences {
     haptics: typeof stored?.["haptics"] === "boolean" ? stored["haptics"] : DEFAULTS.haptics,
     analytics:
       typeof stored?.["analytics"] === "boolean" ? stored["analytics"] : DEFAULTS.analytics,
+    colourGuides:
+      typeof stored?.["colourGuides"] === "boolean"
+        ? stored["colourGuides"]
+        : DEFAULTS.colourGuides,
   };
 }
 

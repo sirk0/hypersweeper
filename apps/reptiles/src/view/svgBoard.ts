@@ -33,7 +33,7 @@ import {
 } from "./curve";
 import type { TilingExtension } from "../geometry/extension";
 import type { Puzzle } from "../puzzle";
-import { decorParts, markUnit, type MarkUnit } from "./decor";
+import { colourGuides, decorParts, markUnit, wantParts, type MarkUnit } from "./decor";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -259,6 +259,8 @@ export class SvgBoard {
   private zone: SVGRectElement;
   private shelf: SVGGElement;
   private shelfClip: SVGRectElement;
+  /** This board's number, for its washes' clip path's id. */
+  private wantClip = 0;
   private knobs: SVGGElement;
   /** The shelf's scroll bar: a hit area over its whole row, the track, and
    * the thumb; and where the track runs, and the shelf's length and overflow,
@@ -352,6 +354,7 @@ export class SvgBoard {
     this.still = el("g", { class: "world" }, this.svg);
     this.zone = el("rect", { class: "tray-zone" }, this.svg);
     const clipId = `shelf-clip-${++boards}`;
+    this.wantClip = boards;
     const clip = el("clipPath", { id: clipId, clipPathUnits: "userSpaceOnUse" }, this.svg);
     this.shelfClip = el("rect", {}, clip);
     const room = el("g", { "clip-path": `url(#${clipId})` }, this.svg);
@@ -945,8 +948,16 @@ export class SvgBoard {
       )
       .join("");
     el("path", { d, class: "region", "fill-rule": "evenodd" }, this.still);
+    const guides = colourGuides();
     for (const tile of this.puzzle.tiles) {
       const loops = loopsOf(ring, tile.pieces);
+      // colour guides: a mark already met is drawn quiet
+      if (guides)
+        tile.pieces.forEach(({ verts, marks }, p) => {
+          if (!marks) return;
+          const m = verts.length;
+          loops[p]!.quiet = verts.map((v, i) => !this.puzzle.edgeOpen(v, verts[(i + 1) % m]!));
+        });
       const colour = this.puzzle.level.colours[tile.kind]!;
       // a tile and its marks as one group, so its border over them follows
       // the tile's own hover (remove mode)
@@ -954,9 +965,26 @@ export class SvgBoard {
       el("path", { d: loopsPath(loops), class: `tile ${colour}`, "data-tile": tile.id }, placed);
       decor(loops, placed, undefined, markUnit(this.puzzle.level), colour);
     }
-    for (const e of this.puzzle.openEdges) {
-      el("path", { d: edgePath(e.axy, e.bxy, e.bulge, e.mark), class: "open" }, this.still);
+    // colour guides: what the tile laid along an open edge must be, on its
+    // open side, under the open edges and clear of them
+    if (guides) {
+      // clipped to the open ground, so a wash never spills over a tile
+      const clipId = `want-clip-${this.wantClip}`;
+      const clip = el("clipPath", { id: clipId, clipPathUnits: "userSpaceOnUse" }, this.still);
+      const loops = this.puzzle.openLoops;
+      const d = loops.map(({ xy }) => `M${xy.map(([x, y]) => `${x} ${y}`).join("L")}Z`).join("");
+      el("path", { d }, clip);
+      const washes = el("g", { "clip-path": `url(#${clipId})` }, this.still);
+      for (const { xy, marks, bulges } of loops)
+        marks.forEach((_, i) => {
+          const parts = bulges[i] ? [] : wantParts(xy, marks, i);
+          if (!parts.length) return;
+          const g = el("g", { class: "want" }, washes);
+          for (const { d, paint } of parts) el("path", { d, class: `paint-${paint}` }, g);
+        });
     }
+    for (const e of this.puzzle.openEdges)
+      el("path", { d: edgePath(e.axy, e.bxy, e.bulge, e.mark), class: "open" }, this.still);
     // the hint over everything on the board, so it shows whole: a tile to
     // take off ringed, or a tile to lay outlined where it lands
     const hint = this.hint;
@@ -1176,6 +1204,7 @@ export class SvgBoard {
     stick: XY[],
     discard = false,
     breaks: XY | null = null,
+    clashes: [XY, XY][] | null = null,
   ): void {
     this.moving.replaceChildren();
     this.svg.classList.toggle("discarding", discard);
@@ -1209,6 +1238,25 @@ export class SvgBoard {
       el("polyline", { points: points(tick) }, badge);
     }
     if (breaks) this.ruleRing(breaks, false);
+    if (clashes) this.clashMarks(clashes, false);
+  }
+
+  /** A tile let go where its marks clash: the clashing edges, shown a moment
+   * and faded. */
+  flashClash(edges: [XY, XY][]): void {
+    this.clashMarks(edges, true);
+  }
+
+  private clashMarks(edges: [XY, XY][], flash: boolean): void {
+    for (const [a, b] of edges) {
+      const g = el("g", { class: `mark-clash${flash ? " flash" : ""}` }, this.moving);
+      el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, g);
+      const c: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const r = 0.12;
+      el("line", { x1: c[0] - r, y1: c[1] - r, x2: c[0] + r, y2: c[1] + r }, g);
+      el("line", { x1: c[0] - r, y1: c[1] + r, x2: c[0] + r, y2: c[1] - r }, g);
+      if (flash) g.addEventListener("animationend", () => g.remove());
+    }
   }
 
   clearDrag(): void {
