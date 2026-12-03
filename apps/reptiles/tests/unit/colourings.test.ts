@@ -59,7 +59,7 @@ import {
 } from "../../src/levels";
 import aperiodicColourings from "../../src/aperiodicColourings.json";
 import { Puzzle } from "../../src/puzzle";
-import { decorParts, meet } from "../../src/view/decor";
+import { decorParts, meet, pairClass } from "../../src/view/decor";
 import { loopsOf } from "../../src/view/curve";
 
 const Z4 = cyclotomic(4);
@@ -1017,15 +1017,20 @@ describe("colourings", () => {
     expect(ringed.every(({ own, other }) => own !== other)).toBe(true);
   });
 
-  it("draws a colour as a half disc on the edge: the colour across, or the edge's own", () => {
+  it("draws a colour as a half disc on the edge in its pair's colour, the same from both sides", () => {
+    expect(pairClass(0, 1)).toBe("pair-01");
+    expect(pairClass(2, 0)).toBe(pairClass(0, 2));
     const apart = levelByKey("squares.2apart")!;
-    const own = colours(apart.tiles[0]!.pieces[0]!.marks![0]!)!.own;
     const apartParts = decorParts(loopsOf(apart.ring, apart.tiles[0]!.pieces));
-    expect(apartParts.map((p) => p.class)).toEqual([`decor band paint-${1 - own}`]);
+    expect(apartParts.map((p) => p.class)).toEqual(["decor band pair-01"]);
+    // the other colour's tile draws the very same band
+    expect(decorParts(loopsOf(apart.ring, apart.tiles[1]!.pieces))[0]!.class).toBe(
+      "decor band pair-01",
+    );
     // four half discs, each an arc closed along its edge
     expect(apartParts[0]!.d.match(/A/g)).toHaveLength(4);
-    // where colours touch, the same: each half disc the colour across, and
-    // none where that is the tile's own — the hexagons a third of them blue
+    // where colours touch, the same: each half disc its pair's colour, and
+    // none where the tile across is its own — the hexagons a third of them blue
     const level = levelByKey("hexagons.2oneinthree2")!;
     level.tiles.forEach((t, kind) => {
       const marks = t.pieces[0]!.marks!.map((m) => colours(m)!);
@@ -1033,7 +1038,7 @@ describe("colourings", () => {
       expect(level.colours[kind]).toContain(`paint-${own}`);
       const across = [...new Set(marks.filter((m) => m.other !== own).map((m) => m.other))];
       expect(decorParts(loopsOf(level.ring, t.pieces)).map((p) => p.class)).toEqual(
-        across.map((c) => `decor band paint-${c}`),
+        across.map((c) => `decor band ${pairClass(own, c)}`),
       );
     });
     for (const coloured of COLOURED.filter((l) => !l.decor!.rules))

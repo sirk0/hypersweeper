@@ -16,7 +16,8 @@
 // - a colour pair, `colourMark(own, other)`: this tile is colour `own`, the
 //   one across is `other`. Its partner is the pair the other way round. How
 //   a board whose colours alternate — no two tiles of a colour touching — is
-//   marked: a red tile's bands say blue goes there, a blue one's red.
+//   marked: a red tile's mark says blue goes there, a blue one's red —
+//   drawn on both as one band in the pair's own colour (view/decor.ts).
 // - a shared edge colour, `sharedMark(x, y)`, and `SAME`: an edge as the two
 //   colours it lies between, in no order, or `SAME` between two of one
 //   colour — each its own partner. No level is marked with these: the

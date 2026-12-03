@@ -51,7 +51,8 @@ tiles or with a marking that limits how tiles may meet:
 - **Matching rules**: lines, or Penrose's arrows, must continue across every
   edge.
 - **Colourings**: the tiles are coloured, for example as a checkerboard,
-  and each edge shows which colour must lie across it.
+  and each edge carries a half disc whose colour must match the half disc
+  across it.
 - **Jigsaws**: a colouring drawn as knobs and sockets cut into the edges.
 
 Difficulty is measured by a simulated player. It counts how much turning a

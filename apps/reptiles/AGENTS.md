@@ -137,9 +137,15 @@ some back off.
     colouring repeats more coarsely than the tiling — squares as a
     checkerboard, or in rows of three colours, or hexagons a third of them
     blue. Each mark is a half disc on the middle of its edge, inside the
-    tile, in the colour that must lie across it — a red tile's blue half
-    disc against a blue tile — and an edge with a tile of its own colour
-    across has none. Round a sharp corner each edge's half disc stops at the
+    tile, in a colour of its own for the **pair** of paints the edge lies
+    between (`pairClass` in `src/view/decor.ts`, `--pair-<lo><hi>`: red and
+    blue purple, red and gold brown, blue and gold teal, six for four paints,
+    apart from the paints themselves) — the same on both tiles, so a half
+    disc meets one of its own colour and the two make one disc, as two lines
+    make one line: same meets same, on every kind of marking. (It was the
+    colour that must lie across, which players read as "same meets same" and
+    found wrong; the marks themselves, `colourMark(own, other)`, are as they
+    were.) An edge with a tile of its own colour across has none. Round a sharp corner each edge's half disc stops at the
     line halving the corner (`zoneCuts` in `src/view/decor.ts`), so a thin
     star point keeps its marks inside it, the two edges' side by side, and
     no mark hides another (`tests/unit/decorFit.test.ts`). A colouring whose tiles all read alike but for their
@@ -1741,7 +1747,9 @@ the shared data the `@tiling/data` one (`data/`) and the sound `@tiling/sound`
   whatever its corners, off the ramp too (`.star`, `starLike` in `shape.ts`;
   a second kind of star periwinkle, `.star-2`), and a second kind
   coloured as another in rose (`.twin`), and a coloured board's tile in its
-  colour's paint (`.paint-<c>`, `--paint-<c>`: terracotta, blue, gold, green)
+  colour's paint (`.paint-<c>`, `--paint-<c>`: terracotta, blue, gold, green),
+  its colour marks in their pair's (`.pair-<lo><hi>`, `--pair-<lo><hi>`:
+  purple, brown, grey, teal, navy, pink)
   — read a kind's classes from `level.colours`, never from its side count.
 - Import the geometry as `@tiling/geometry` (its index) and nothing from
   `apps/hypersweeper/` (renderer, UI, game rules) — that is Hypersweeper's own.

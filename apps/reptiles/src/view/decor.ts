@@ -3,9 +3,12 @@
 // their edge, and two that would not, a broken one:
 //
 // - A colour — a coloured board's: a half disc on the middle of the edge,
-//   inside the tile, in the colour that must lie across it (a red tile's
-//   blue half disc against a blue tile). An edge with a tile of its own
-//   colour across has none: no half disc, the same colour. Every half disc
+//   inside the tile, in the colour of the *pair* of paints the edge lies
+//   between (`pair-<lo><hi>`: red and blue purple, red and gold brown, blue
+//   and gold teal, …) — the same on both tiles, so two half discs of one
+//   colour make one disc, as two lines make one line. A red tile's purple
+//   half disc goes against a blue tile's purple one. An edge with a tile of
+//   its own colour across has none: blank meets blank. Every half disc
 //   (this, a line cut back, a lone label, an arrow's dot) stops where the
 //   next edge round a sharp corner is the nearer (`zoneCuts`): on a thin
 //   star point it would cross the outline, and round any sharp corner hide
@@ -76,6 +79,12 @@ export interface DecorPart {
 /** A colour's or a cut line's half disc: its radius, as a share of its
  * edge. */
 const HALF = 0.17;
+
+/** The class a colour mark between paints `a` and `b` is drawn in: one per
+ * pair, whichever side it is seen from (`--pair-<lo><hi>` in styles.css). */
+export function pairClass(a: number, b: number): string {
+  return `pair-${Math.min(a, b)}${Math.max(a, b)}`;
+}
 /** An arrow's half disc, where no arcs can be drawn: its radius, a share
  * of its edge. */
 const DOT = 0.11;
@@ -830,8 +839,8 @@ export function decorParts(
         return;
       }
       const pair = colours(mark);
-      const colour = pair && pair.own !== pair.other ? pair.other : null;
-      if (colour !== null) add(`decor band paint-${colour}`, disc(i, 0.5, HALF));
+      if (pair && pair.own !== pair.other)
+        add(`decor band ${pairClass(pair.own, pair.other)}`, disc(i, 0.5, HALF));
     });
     // labels: each class's marks on this tile joined, so that a tile's
     // lines run on into its neighbours' where they meet as they should — a
