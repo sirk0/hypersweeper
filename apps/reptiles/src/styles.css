@@ -776,40 +776,9 @@ button.primary {
   stroke: var(--paint-3-edge);
 }
 
-/* The colour-mark prototype (decor.ts, `setColourMarks`). D: a colour per
-   pair of paints, the same on both tiles. Six hues apart from the four
-   paints. */
-.decor.band.pair-01 {
-  fill: #8e5fbf;
-  stroke: #4a2a6e;
-}
-.decor.band.pair-02 {
-  fill: #9a6233;
-  stroke: #4f2e12;
-}
-.decor.band.pair-03 {
-  fill: #5d5d5d;
-  stroke: #262626;
-}
-.decor.band.pair-12 {
-  fill: #2fa8a0;
-  stroke: #145853;
-}
-.decor.band.pair-13 {
-  fill: #33449a;
-  stroke: #151f55;
-}
-.decor.band.pair-23 {
-  fill: #d26aa8;
-  stroke: #7a2a5a;
-}
-
-/* A+B+C: a mark already met, faded; the colour an open edge wants, washed
-   on its open side; and the edges a held tile's marks clash on. */
-.decor.band.bump {
-  stroke: none;
-}
-
+/* The colour guides (Settings › Board, view/decor.ts): a mark already met,
+   faded; the colour an open edge wants, washed on its open side; and the
+   edges a held tile's marks clash on. */
 .decor.band.quiet {
   opacity: 0.22;
 }
@@ -846,25 +815,6 @@ button.primary {
 }
 .mark-clash.flash {
   animation: rule-break-flash 0.9s ease-out forwards;
-}
-
-.marks-chip {
-  position: fixed;
-  right: 10px;
-  top: calc(env(safe-area-inset-top) + 84px);
-  z-index: 50;
-  font: inherit;
-  font-size: 13px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--ink);
-  background: var(--accent);
-  color: var(--ink);
-  opacity: 0.92;
-  cursor: pointer;
-}
-.marks-chip[hidden] {
-  display: none;
 }
 
 /* A tile's marks (view/decor.ts): drawn over it, never in the way of a tap

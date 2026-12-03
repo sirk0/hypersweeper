@@ -551,7 +551,7 @@ export class Frontier {
 
   /** Where `pieces` (posed, with their marks) lie along an open edge whose
    * mark is not theirs: each such edge's two ends — why a tile that fits but
-   * for its marks will not land (a prototype's feedback). */
+   * for its marks will not land (the colour guides). */
   clashes(pieces: readonly Piece[]): [XY, XY][] {
     const { ring } = this;
     const out: [XY, XY][] = [];

@@ -77,63 +77,70 @@ export interface DecorPart {
  * edge. */
 const HALF = 0.17;
 
-/** How a coloured board's marks are drawn (preferences.ts, `ColourMarks`). */
-let colourStyle: "now" | "clearer" | "bumps" | "concentric" | "pairs" | "rings" = "now";
+/** Whether a coloured board shows its colour guides (Settings › Board,
+ * preferences.ts `colourGuides`): each colour mark drawn as two rings, the
+ * colour across outside and the tile's own inside; each open edge showing,
+ * faint, the very half disc the tile laid along it must carry (`wantParts`);
+ * marks already met faded; and a tile that would fit but for its marks
+ * showing where they clash (`Puzzle.markClash`). Off unless the player turns
+ * it on. */
+let guides = false;
 
-/** Whether the style draws the helps — a clash shown, the colour an open edge
- * wants washed in, met marks faded: A+B+C, and the bumps on top of them. */
-export function colourHelps(): boolean {
-  return colourStyle === "clearer" || colourStyle === "bumps" || colourStyle === "concentric";
+/** Turn the colour guides on or off, for everything drawn after. */
+export function setColourGuides(on: boolean): void {
+  guides = on;
 }
 
-/** Set how a coloured board's marks are drawn, for everything drawn after. */
-export function setColourMarks(style: typeof colourStyle): void {
-  colourStyle = style;
-}
-
-/** How a coloured board's marks are drawn now. */
-export function colourMarkStyle(): typeof colourStyle {
-  return colourStyle;
+/** Whether the colour guides are on. */
+export function colourGuides(): boolean {
+  return guides;
 }
 
 /** How far a wash stands off its open edge, in board units: past half the
  * open edge's stroke (`.open`, 0.05), so the two never cross. */
 const WANT_OFF = 0.04;
-/** The concentric style's half disc, a share of its edge, and its core's
+/** A guided colour mark's half disc, a share of its edge, and its core's
  * share of that. */
 const RING_OUT = HALF * 1.15;
 const RING_IN = 0.55;
 
-/** What open edge i of the open ground's loop `xy` (uncovered on its
- * left) asks of the tile laid along it, drawn on its open side, just clear
- * of the edge: a wash of the colour that tile must be (A+B+C, bumps) — or,
- * concentric, the very half disc it must carry, its outer ring the colour
- * across and its core the tile's own. Each is cut, as a tile's half discs
- * are, at the line halving each sharp corner of its edge (`zoneCuts`), so
- * two edges' washes round a corner meet along it and never overlap. Each
- * part's `d` and its paint (index); `mark` the edge's. */
+/** What open edge i of the open ground's loop `xy` (uncovered on its left,
+ * `marks` its edges' marks) asks of the tile laid along it, on the edge's
+ * open side just clear of it: the very half disc that tile must carry,
+ * drawn as a guided mark is — its outer ring the colour across (the tile
+ * already down), its core the colour the new tile must be — so the tile
+ * that fits matches it ring for ring. Nothing on an edge with no colour mark
+ * (the rim), nor where the tile across must be the edge's own colour (it
+ * carries no half disc there). Where the edge next to it round a sharp
+ * corner shows one too, it is cut at the line halving that corner
+ * (`zoneCuts`), as a tile's own half discs are, so the two meet along it
+ * and never overlap; beside the rim it is left whole (the open ground's clip
+ * keeps it inside). Each ring's `d` and its paint (index), outer first. */
 export function wantParts(
   xy: readonly XY[],
+  marks: readonly number[],
   i: number,
-  mark: number,
 ): { d: string; paint: number }[] {
-  const pair = colours(mark);
+  const m = xy.length;
+  const asked = (k: number): { own: number; other: number } | null => {
+    const pair = colours(marks[(k + m) % m]!);
+    return pair && pair.own !== pair.other ? pair : null;
+  };
+  const pair = asked(i);
   const a = xy[i]!;
-  const b = xy[(i + 1) % xy.length]!;
+  const b = xy[(i + 1) % m]!;
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   if (!pair || len === 0) return [];
   const dir: XY = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
   const at: XY = [(a[0] + b[0]) / 2 - dir[1] * WANT_OFF, (a[1] + b[1]) / 2 + dir[0] * WANT_OFF];
-  const cuts = zoneCuts(xy, i);
-  const id = (p: XY): XY => p;
-  const half = (r: number): string => halfDiscPath({ at, dir, r: r * len, cuts }, id);
-  if (colourStyle !== "concentric") return [{ d: half(0.32), paint: pair.own }];
-  if (pair.own === pair.other) return [];
+  const cuts = zoneCuts(xy, i).filter(({ q }) => asked(q === a ? i - 1 : i + 1) !== null);
+  const half = (r: number): string => halfDiscPath({ at, dir, r: r * len, cuts }, (p) => p);
   return [
     { d: half(RING_OUT), paint: pair.other },
     { d: half(RING_OUT * RING_IN), paint: pair.own },
   ];
 }
+
 /** An arrow's half disc, where no arcs can be drawn: its radius, a share
  * of its edge. */
 const DOT = 0.11;
@@ -889,24 +896,17 @@ export function decorParts(
       }
       const pair = colours(mark);
       if (!pair || pair.own === pair.other) return;
-      const quiet = quietAt?.[i] && colourHelps() ? " quiet" : "";
-      const lo = Math.min(pair.own, pair.other);
-      const hi = Math.max(pair.own, pair.other);
-      if (colourStyle === "pairs") add(`decor band pair-${lo}${hi}`, disc(i, 0.5, HALF));
-      else if (colourStyle === "rings") {
-        add(`decor band paint-${lo}`, disc(i, 0.5, HALF * 1.3));
-        // sorts after every `paint-` class, so drawn over the outer rings
-        add(`decor band ring-in paint-${hi}`, disc(i, 0.5, HALF * 0.65));
-      } else if (colourStyle === "concentric") {
-        // the colour across outside, the tile's own inside: what the open
-        // edge it leaves asks of the next tile, drawn the same (`wantParts`)
-        add(`decor band paint-${pair.other}${quiet}`, disc(i, 0.5, RING_OUT));
-        add(`decor band ring-in paint-${pair.own}${quiet}`, disc(i, 0.5, RING_OUT * RING_IN));
-      } else if (colourStyle === "bumps")
-        // the neighbour's colour reaching in, no outline: a right join reads
-        // as two tiles interlocking
-        add(`decor band bump paint-${pair.other}${quiet}`, disc(i, 0.5, HALF * 1.25));
-      else add(`decor band paint-${pair.other}${quiet}`, disc(i, 0.5, HALF));
+      if (!guides) {
+        add(`decor band paint-${pair.other}`, disc(i, 0.5, HALF));
+        return;
+      }
+      // the colour guides: the colour across outside, the tile's own inside —
+      // what the open edge it leaves asks of the next tile, drawn the same
+      // (`wantParts`); a mark already met drawn quiet. `ring-in` sorts after
+      // every `paint-` class, so a core is drawn over the outer rings.
+      const quiet = quietAt?.[i] ? " quiet" : "";
+      add(`decor band paint-${pair.other}${quiet}`, disc(i, 0.5, RING_OUT));
+      add(`decor band ring-in paint-${pair.own}${quiet}`, disc(i, 0.5, RING_OUT * RING_IN));
     });
     // labels: each class's marks on this tile joined, so that a tile's
     // lines run on into its neighbours' where they meet as they should — a

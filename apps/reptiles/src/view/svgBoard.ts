@@ -33,7 +33,7 @@ import {
 } from "./curve";
 import type { TilingExtension } from "../geometry/extension";
 import type { Puzzle } from "../puzzle";
-import { colourHelps, decorParts, markUnit, wantParts, type MarkUnit } from "./decor";
+import { colourGuides, decorParts, markUnit, wantParts, type MarkUnit } from "./decor";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -948,11 +948,11 @@ export class SvgBoard {
       )
       .join("");
     el("path", { d, class: "region", "fill-rule": "evenodd" }, this.still);
-    const clearer = colourHelps();
+    const guides = colourGuides();
     for (const tile of this.puzzle.tiles) {
       const loops = loopsOf(ring, tile.pieces);
-      // clearer marks: a mark already met is drawn quiet
-      if (clearer)
+      // colour guides: a mark already met is drawn quiet
+      if (guides)
         tile.pieces.forEach(({ verts, marks }, p) => {
           if (!marks) return;
           const m = verts.length;
@@ -965,9 +965,9 @@ export class SvgBoard {
       el("path", { d: loopsPath(loops), class: `tile ${colour}`, "data-tile": tile.id }, placed);
       decor(loops, placed, undefined, markUnit(this.puzzle.level), colour);
     }
-    // clearer marks: what the tile laid along an open edge must be, on its
+    // colour guides: what the tile laid along an open edge must be, on its
     // open side, under the open edges and clear of them
-    if (clearer) {
+    if (guides) {
       // clipped to the open ground, so a wash never spills over a tile
       const clipId = `want-clip-${this.wantClip}`;
       const clip = el("clipPath", { id: clipId, clipPathUnits: "userSpaceOnUse" }, this.still);
@@ -976,8 +976,8 @@ export class SvgBoard {
       el("path", { d }, clip);
       const washes = el("g", { "clip-path": `url(#${clipId})` }, this.still);
       for (const { xy, marks, bulges } of loops)
-        marks.forEach((mark, i) => {
-          const parts = bulges[i] ? [] : wantParts(xy, i, mark);
+        marks.forEach((_, i) => {
+          const parts = bulges[i] ? [] : wantParts(xy, marks, i);
           if (!parts.length) return;
           const g = el("g", { class: "want" }, washes);
           for (const { d, paint } of parts) el("path", { d, class: `paint-${paint}` }, g);

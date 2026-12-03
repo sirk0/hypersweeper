@@ -39,7 +39,7 @@ import { haptic } from "../haptics";
 import { playSound } from "../sound";
 import type { Placed, Puzzle } from "../puzzle";
 import { loopsOf, shiftLoops, type Loop } from "../view/curve";
-import { colourHelps } from "../view/decor";
+import { colourGuides } from "../view/decor";
 import type { SvgBoard } from "../view/svgBoard";
 
 /** How far from the pointer a placement may snap, in tile sizes. */
@@ -166,9 +166,9 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
       discard || drag.ghost
         ? null
         : puzzle.ruleBreak(drag.kind, drag.at, reachFor(drag.kind), drag.rot, drag.flip);
-    // clearer marks: where it would fit but for its marks, which edges clash
+    // colour guides: where it would fit but for its marks, which edges clash
     const clashes =
-      discard || drag.ghost || breaks || !colourHelps()
+      discard || drag.ghost || breaks || !colourGuides()
         ? null
         : puzzle.markClash(drag.kind, drag.at, reachFor(drag.kind), drag.rot, drag.flip);
     board.drawDrag(
@@ -383,7 +383,7 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
       const at: XY = [p[0] + d.offset[0], p[1] + d.offset[1]];
       ghost = puzzle.snap(d.kind, at, reachFor(d.kind), d.rot, d.flip);
       if (!ghost) breaks = puzzle.ruleBreak(d.kind, at, reachFor(d.kind), d.rot, d.flip);
-      if (!ghost && !breaks && colourHelps())
+      if (!ghost && !breaks && colourGuides())
         clashes = puzzle.markClash(d.kind, at, reachFor(d.kind), d.rot, d.flip);
     }
     if (ghost) {

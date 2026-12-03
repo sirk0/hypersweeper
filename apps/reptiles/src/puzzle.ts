@@ -76,8 +76,8 @@ export class Puzzle {
   }
 
   /** The open ground as closed loops, its edges chained end to start by
-   * their exact corners — what a drawing clips to (the colour-mark
-   * prototype's washes). */
+   * their exact corners, with each edge's mark and bulge — what the colour
+   * guides' washes are laid along and clipped to (view/decor.ts). */
   get openLoops(): { xy: XY[]; marks: number[]; bulges: Bulge[] }[] {
     const from = new Map<string, (typeof this.frontier.edges)[number][]>();
     for (const e of this.frontier.edges) from.set(e.ak, [...(from.get(e.ak) ?? []), e]);
@@ -228,7 +228,7 @@ export class Puzzle {
   /**
    * Where a tile held as given and dragged to `centre` would fit but for its
    * marks: the edges whose marks clash with the open edge they lie along, so
-   * the board can show why it will not land (a prototype's feedback). Null
+   * the board can show why it will not land (the colour guides). Null
    * where it lands, fits nowhere near even unmarked, or the level is plain.
    */
   markClash(kind: number, centre: XY, reach: number, rot: number, flip = false): [XY, XY][] | null {

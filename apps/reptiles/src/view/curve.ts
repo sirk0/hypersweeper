@@ -22,7 +22,7 @@ export interface Loop {
   /** Edge marks, on a coloured or lined tile (see view/decor.ts). */
   marks?: readonly number[] | undefined;
   /** Edges whose mark is already met (a tile across, or the rim): drawn
-   * quiet where the colour-mark style asks it (`decor.ts`). */
+   * quiet where the colour guides are on (`decor.ts`). */
   quiet?: readonly boolean[] | undefined;
 }
 

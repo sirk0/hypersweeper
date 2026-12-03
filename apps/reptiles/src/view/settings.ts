@@ -18,14 +18,8 @@ import {
 } from "@tiling/sound";
 import { ANALYTICS_BUILD } from "../analytics";
 import { hapticsSupported } from "../haptics";
-import {
-  COLOUR_MARKS,
-  preferences,
-  setPreferences,
-  type ColourMarks,
-  type Preferences,
-} from "../preferences";
-import { setColourMarks } from "./decor";
+import { preferences, setPreferences, type Preferences } from "../preferences";
+import { setColourGuides } from "./decor";
 import { applySound, playSound, THEME_HINTS } from "../sound";
 import { deviceScheme, SCHEME_LABELS, SCHEMES, type SchemePref } from "../scheme";
 
@@ -97,12 +91,22 @@ export function renderSettings(
         },
       ),
     ),
+    item(
+      toggle(
+        "colour-guides",
+        "Colour guides",
+        "On coloured boards: half discs as two rings (the colour across, then the " +
+          "tile's own), the half disc each open edge needs, and clashes in red.",
+        preferences().colourGuides,
+        (on) => {
+          setPreferences({ colourGuides: on });
+          setColourGuides(on);
+          changed(preferences());
+        },
+      ),
+    ),
   );
   host.append(boardHeading, boardList);
-
-  const marksHeading = document.createElement("h2");
-  marksHeading.textContent = "Colour marks (prototype)";
-  host.append(marksHeading, colourMarksList(changed));
 
   // Only in a build that carries the play counter (src/analytics.ts): the
   // packaged apps, a PR preview and a dev server send nothing, and a switch
@@ -385,75 +389,4 @@ async function checkUpdates(status: HTMLElement): Promise<void> {
   if (!(await loadDeployedBuild())) {
     status.textContent = "The new build is still downloading — reopen the app to finish.";
   }
-}
-
-/** What each colour-mark style is called, and what it says. */
-const COLOUR_MARK_LABELS: Record<ColourMarks, [string, string]> = {
-  now: ["Now", "A half disc shows the colour of the tile that goes against it."],
-  clearer: [
-    "A+B+C: clearer",
-    "As now, plus: a clashing edge shows in red, each open edge is washed in the " +
-      "colour it wants, and marks already met fade.",
-  ],
-  bumps: [
-    "A+B+C + bumps",
-    "As A+B+C, with each half disc bigger and unoutlined, as the neighbour's colour " +
-      "reaching in: a right join reads as two tiles interlocking.",
-  ],
-  concentric: [
-    "A+B+C + concentric",
-    "As A+B+C, each half disc two rings: the colour across outside, the tile's own " +
-      "inside. An open edge shows, faint, the very half disc the next tile must " +
-      "carry — match it exactly.",
-  ],
-  pairs: [
-    "D: pair colours",
-    "Each edge's half disc has a colour of its own for the two colours it lies " +
-      "between — the same on both tiles: same meets same.",
-  ],
-  rings: [
-    "D′: two rings",
-    "Each edge's half disc is the two colours it lies between as rings — the " +
-      "same on both tiles: same meets same.",
-  ],
-};
-
-/** The colour-mark styles to compare, a row each, the one in force ticked. */
-function colourMarksList(changed: (now: Preferences) => void): HTMLElement {
-  const list = document.createElement("ul");
-  list.className = "settings-list";
-  list.setAttribute("role", "radiogroup");
-  list.setAttribute("aria-label", "Colour marks");
-  const rows = COLOUR_MARKS.map((key) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "settings-row";
-    button.setAttribute("role", "radio");
-    button.dataset["colourMarks"] = key;
-    const [label, about] = COLOUR_MARK_LABELS[key];
-    const { block, hint } = textBlock(label);
-    hint.textContent = about;
-    hint.removeAttribute("aria-live");
-    const check = document.createElement("span");
-    check.className = "settings-check";
-    check.setAttribute("aria-hidden", "true");
-    button.append(block, check);
-    button.addEventListener("click", () => {
-      setPreferences({ colourMarks: key });
-      setColourMarks(key);
-      show();
-      changed(preferences());
-    });
-    list.append(item(button));
-    return button;
-  });
-  const show = (): void => {
-    for (const row of rows) {
-      const on = row.dataset["colourMarks"] === preferences().colourMarks;
-      row.setAttribute("aria-checked", String(on));
-      row.querySelector(".settings-check")!.textContent = on ? "✓" : "";
-    }
-  };
-  show();
-  return list;
 }

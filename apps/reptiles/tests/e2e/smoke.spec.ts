@@ -745,6 +745,34 @@ test("a finish moves nothing: the tray card was sized for the win panel from the
   expect(errors).toEqual([]);
 });
 
+test("colour guides, off by default: on, each open edge shows the half disc it asks for", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto("/?settings");
+  const toggle = page.locator('[data-setting="colour-guides"]');
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  // off: a tile down leaves no wash
+  await page.goto("/?level=squares.2apart");
+  await dropOneSquare(page);
+  await expect(page.locator("svg.board .want")).toHaveCount(0);
+  await page.goto("/?settings");
+  await page.locator('[data-setting="colour-guides"]').click();
+  await expect(page.locator('[data-setting="colour-guides"]')).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  // on: the same board, kept, its square's two open sides each showing the
+  // half disc the next tile must carry, two rings (the rim asks nothing, so
+  // has none) — and every half disc drawn as two rings
+  await page.goto("/?level=squares.2apart");
+  await expect(page.locator("svg.board [data-tile]")).toHaveCount(1);
+  await expect(page.locator("svg.board .want")).toHaveCount(2);
+  await expect(page.locator("svg.board .want path")).toHaveCount(4);
+  await expect(page.locator("svg.board .tray-layer .decor.band.ring-in")).toHaveCount(2);
+  expect(errors).toEqual([]);
+});
+
 test("with its setting on, a finished board shows the tiling past it and zooms out", async ({
   page,
 }) => {

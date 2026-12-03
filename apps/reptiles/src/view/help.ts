@@ -65,6 +65,14 @@ const SECTIONS: Section[] = [
           "making one shape across the edge; the board's rim takes any.",
       ],
       [
+        "Colour guides",
+        "Settings › Board › Colour guides: on a coloured board, each half disc " +
+          "is two rings — the colour across outside, the tile's own inside — and " +
+          "each open edge shows, faint, the very half disc the next tile must " +
+          "carry: match it ring for ring. Marks already matched fade, and a tile " +
+          "held where only its colours are wrong shows the clashing edge in red.",
+      ],
+      [
         "Jigsaws",
         "A jigsaw board is a colouring in one colour: each edge's knob or " +
           "socket fits only its match, as the colours would. Its rim is cut too, " +
