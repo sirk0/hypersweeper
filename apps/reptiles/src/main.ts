@@ -107,6 +107,7 @@ const MARKS_CHIP: Record<string, string> = {
   now: "Marks: now",
   clearer: "Marks: A+B+C",
   bumps: "Marks: A+B+C bumps",
+  concentric: "Marks: A+B+C rings",
   pairs: "Marks: D pairs",
   rings: "Marks: D′ rings",
 };

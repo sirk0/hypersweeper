@@ -75,6 +75,28 @@ export class Puzzle {
     return this.frontier.edges;
   }
 
+  /** The open ground as closed loops, its edges chained end to start by
+   * their exact corners — what a drawing clips to (the colour-mark
+   * prototype's washes). */
+  get openLoops(): XY[][] {
+    const from = new Map<string, (typeof this.frontier.edges)[number][]>();
+    for (const e of this.frontier.edges) from.set(e.ak, [...(from.get(e.ak) ?? []), e]);
+    const used = new Set<object>();
+    const loops: XY[][] = [];
+    for (const start of this.frontier.edges) {
+      if (used.has(start)) continue;
+      const loop: XY[] = [];
+      let e: (typeof this.frontier.edges)[number] | undefined = start;
+      while (e && !used.has(e)) {
+        used.add(e);
+        loop.push(e.axy);
+        e = from.get(e.bk)?.find((n) => !used.has(n));
+      }
+      if (loop.length > 2) loops.push(loop);
+    }
+    return loops;
+  }
+
   /** The frontier's corners — the only points a tile sticks to. */
   get openCorners(): ReadonlyMap<string, Cyc> {
     return this.frontier.corners;

@@ -78,12 +78,12 @@ export interface DecorPart {
 const HALF = 0.17;
 
 /** How a coloured board's marks are drawn (preferences.ts, `ColourMarks`). */
-let colourStyle: "now" | "clearer" | "bumps" | "pairs" | "rings" = "now";
+let colourStyle: "now" | "clearer" | "bumps" | "concentric" | "pairs" | "rings" = "now";
 
 /** Whether the style draws the helps — a clash shown, the colour an open edge
  * wants washed in, met marks faded: A+B+C, and the bumps on top of them. */
 export function colourHelps(): boolean {
-  return colourStyle === "clearer" || colourStyle === "bumps";
+  return colourStyle === "clearer" || colourStyle === "bumps" || colourStyle === "concentric";
 }
 
 /** Set how a coloured board's marks are drawn, for everything drawn after. */
@@ -96,15 +96,33 @@ export function colourMarkStyle(): typeof colourStyle {
   return colourStyle;
 }
 
-/** A wash on the open side of an open edge (a to b, uncovered on its left):
- * a half disc a share `r` of its length — the colour the tile laid there
- * must be (`clearer`). */
-export function wantPath(a: XY, b: XY, r = 0.32): string {
+/** How far a wash stands off its open edge, in board units: past half the
+ * open edge's stroke (`.open`, 0.05), so the two never cross. */
+const WANT_OFF = 0.04;
+/** The concentric style's half disc, a share of its edge, and its core's
+ * share of that. */
+const RING_OUT = HALF * 1.15;
+const RING_IN = 0.55;
+
+/** What an open edge (a to b, uncovered on its left) asks of the tile laid
+ * along it, drawn on its open side, just clear of the edge: a wash of the
+ * colour that tile must be (A+B+C, bumps) — or, concentric, the very half
+ * disc it must carry, its outer ring the colour across and its core the
+ * tile's own. Each part's `d` and its paint (index); `mark` the edge's. */
+export function wantParts(a: XY, b: XY, mark: number): { d: string; paint: number }[] {
+  const pair = colours(mark);
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  if (len === 0) return "";
+  if (!pair || len === 0) return [];
   const u: XY = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
-  const mid: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  return halfDiscAlong(u, mid, r * len, (p) => p);
+  const at: XY = [(a[0] + b[0]) / 2 - u[1] * WANT_OFF, (a[1] + b[1]) / 2 + u[0] * WANT_OFF];
+  const id = (p: XY): XY => p;
+  if (colourStyle !== "concentric")
+    return [{ d: halfDiscAlong(u, at, 0.32 * len, id), paint: pair.own }];
+  if (pair.own === pair.other) return [];
+  return [
+    { d: halfDiscAlong(u, at, RING_OUT * len, id), paint: pair.other },
+    { d: halfDiscAlong(u, at, RING_OUT * RING_IN * len, id), paint: pair.own },
+  ];
 }
 /** An arrow's half disc, where no arcs can be drawn: its radius, a share
  * of its edge. */
@@ -869,6 +887,11 @@ export function decorParts(
         add(`decor band paint-${lo}`, disc(i, 0.5, HALF * 1.3));
         // sorts after every `paint-` class, so drawn over the outer rings
         add(`decor band ring-in paint-${hi}`, disc(i, 0.5, HALF * 0.65));
+      } else if (colourStyle === "concentric") {
+        // the colour across outside, the tile's own inside: what the open
+        // edge it leaves asks of the next tile, drawn the same (`wantParts`)
+        add(`decor band paint-${pair.other}${quiet}`, disc(i, 0.5, RING_OUT));
+        add(`decor band ring-in paint-${pair.own}${quiet}`, disc(i, 0.5, RING_OUT * RING_IN));
       } else if (colourStyle === "bumps")
         // the neighbour's colour reaching in, no outline: a right join reads
         // as two tiles interlocking

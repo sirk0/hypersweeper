@@ -18,12 +18,22 @@ const KEY = "rep-tiles.settings";
  *   a wash of the colour each open edge wants, and matched marks faded;
  * - `bumps`: A+B+C, the half disc drawn bigger and with no outline, as the
  *   neighbour's colour reaching in, so a right join reads as interlocking;
+ * - `concentric`: A+B+C, each half disc two rings — the colour across
+ *   outside, the tile's own inside — and each open edge showing, washed, the
+ *   very half disc the next tile must carry: same meets same with the wash;
  * - `pairs`: a half disc in a colour of its own for the pair of colours the
  *   edge lies between, the same on both tiles (same meets same);
  * - `rings`: the pair as two rings, the lower colour outside, the same on
  *   both tiles (same meets same). */
-export type ColourMarks = "now" | "clearer" | "bumps" | "pairs" | "rings";
-export const COLOUR_MARKS: readonly ColourMarks[] = ["now", "clearer", "bumps", "pairs", "rings"];
+export type ColourMarks = "now" | "clearer" | "bumps" | "concentric" | "pairs" | "rings";
+export const COLOUR_MARKS: readonly ColourMarks[] = [
+  "now",
+  "clearer",
+  "bumps",
+  "concentric",
+  "pairs",
+  "rings",
+];
 export function isColourMarks(v: unknown): v is ColourMarks {
   return typeof v === "string" && (COLOUR_MARKS as readonly string[]).includes(v);
 }

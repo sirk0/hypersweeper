@@ -400,6 +400,12 @@ const COLOUR_MARK_LABELS: Record<ColourMarks, [string, string]> = {
     "As A+B+C, with each half disc bigger and unoutlined, as the neighbour's colour " +
       "reaching in: a right join reads as two tiles interlocking.",
   ],
+  concentric: [
+    "A+B+C + concentric",
+    "As A+B+C, each half disc two rings: the colour across outside, the tile's own " +
+      "inside. An open edge shows, faint, the very half disc the next tile must " +
+      "carry — match it exactly.",
+  ],
   pairs: [
     "D: pair colours",
     "Each edge's half disc has a colour of its own for the two colours it lies " +

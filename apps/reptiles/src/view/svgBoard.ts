@@ -33,8 +33,7 @@ import {
 } from "./curve";
 import type { TilingExtension } from "../geometry/extension";
 import type { Puzzle } from "../puzzle";
-import { colourHelps, decorParts, markUnit, wantPath, type MarkUnit } from "./decor";
-import { colours } from "../geometry/marks";
+import { colourHelps, decorParts, markUnit, wantParts, type MarkUnit } from "./decor";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -260,6 +259,8 @@ export class SvgBoard {
   private zone: SVGRectElement;
   private shelf: SVGGElement;
   private shelfClip: SVGRectElement;
+  /** This board's number, for its washes' clip path's id. */
+  private wantClip = 0;
   private knobs: SVGGElement;
   /** The shelf's scroll bar: a hit area over its whole row, the track, and
    * the thumb; and where the track runs, and the shelf's length and overflow,
@@ -353,6 +354,7 @@ export class SvgBoard {
     this.still = el("g", { class: "world" }, this.svg);
     this.zone = el("rect", { class: "tray-zone" }, this.svg);
     const clipId = `shelf-clip-${++boards}`;
+    this.wantClip = boards;
     const clip = el("clipPath", { id: clipId, clipPathUnits: "userSpaceOnUse" }, this.svg);
     this.shelfClip = el("rect", {}, clip);
     const room = el("g", { "clip-path": `url(#${clipId})` }, this.svg);
@@ -963,13 +965,26 @@ export class SvgBoard {
       el("path", { d: loopsPath(loops), class: `tile ${colour}`, "data-tile": tile.id }, placed);
       decor(loops, placed, undefined, markUnit(this.puzzle.level), colour);
     }
-    for (const e of this.puzzle.openEdges) {
-      el("path", { d: edgePath(e.axy, e.bxy, e.bulge, e.mark), class: "open" }, this.still);
-      // clearer marks: the colour the tile laid along an open edge must be
-      const pair = clearer && !e.bulge ? colours(e.mark) : null;
-      if (pair)
-        el("path", { d: wantPath(e.axy, e.bxy), class: `want paint-${pair.own}` }, this.still);
+    // clearer marks: what the tile laid along an open edge must be, on its
+    // open side, under the open edges and clear of them
+    if (clearer) {
+      // clipped to the open ground, so a wash never spills over a tile
+      const clipId = `want-clip-${this.wantClip}`;
+      const clip = el("clipPath", { id: clipId, clipPathUnits: "userSpaceOnUse" }, this.still);
+      const d = this.puzzle.openLoops
+        .map((loop) => `M${loop.map(([x, y]) => `${x} ${y}`).join("L")}Z`)
+        .join("");
+      el("path", { d }, clip);
+      const washes = el("g", { "clip-path": `url(#${clipId})` }, this.still);
+      for (const e of this.puzzle.openEdges) {
+        const parts = e.bulge ? [] : wantParts(e.axy, e.bxy, e.mark);
+        if (!parts.length) continue;
+        const g = el("g", { class: "want" }, washes);
+        for (const { d, paint } of parts) el("path", { d, class: `paint-${paint}` }, g);
+      }
     }
+    for (const e of this.puzzle.openEdges)
+      el("path", { d: edgePath(e.axy, e.bxy, e.bulge, e.mark), class: "open" }, this.still);
     // the hint over everything on the board, so it shows whole: a tile to
     // take off ringed, or a tile to lay outlined where it lands
     const hint = this.hint;

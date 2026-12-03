@@ -816,20 +816,26 @@ button.primary {
 
 .want {
   opacity: 0.45;
-  stroke: none;
   pointer-events: none;
 }
-.want.paint-0 {
+.want path {
+  stroke-width: 0.02;
+}
+.want .paint-0 {
   fill: var(--paint-0);
+  stroke: var(--paint-0-edge);
 }
-.want.paint-1 {
+.want .paint-1 {
   fill: var(--paint-1);
+  stroke: var(--paint-1-edge);
 }
-.want.paint-2 {
+.want .paint-2 {
   fill: var(--paint-2);
+  stroke: var(--paint-2-edge);
 }
-.want.paint-3 {
+.want .paint-3 {
   fill: var(--paint-3);
+  stroke: var(--paint-3-edge);
 }
 
 .mark-clash line {
