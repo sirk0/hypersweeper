@@ -39,7 +39,6 @@ import { haptic } from "../haptics";
 import { playSound } from "../sound";
 import type { Placed, Puzzle } from "../puzzle";
 import { loopsOf, shiftLoops, type Loop } from "../view/curve";
-import { colourMarkStyle } from "../view/decor";
 import type { SvgBoard } from "../view/svgBoard";
 
 /** How far from the pointer a placement may snap, in tile sizes. */
@@ -166,11 +165,6 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
       discard || drag.ghost
         ? null
         : puzzle.ruleBreak(drag.kind, drag.at, reachFor(drag.kind), drag.rot, drag.flip);
-    // clearer marks: where it would fit but for its marks, which edges clash
-    const clashes =
-      discard || drag.ghost || breaks || colourMarkStyle() !== "clearer"
-        ? null
-        : puzzle.markClash(drag.kind, drag.at, reachFor(drag.kind), drag.rot, drag.flip);
     board.drawDrag(
       drag.kind,
       drag.outline,
@@ -179,7 +173,6 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
       stick,
       discard,
       breaks && ring.toXY(breaks),
-      clashes,
     );
   };
 
@@ -375,7 +368,6 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
     board.clearDrag();
     let ghost: Piece[] | null = null;
     let breaks: Cyc | null = null;
-    let clashes: [XY, XY][] | null = null;
     // Judged at the release point itself, not the last frame's.
     const p = board.toBoard(ev.clientX, ev.clientY);
     const discard = drop && board.overTray(ev.clientX, ev.clientY);
@@ -383,8 +375,6 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
       const at: XY = [p[0] + d.offset[0], p[1] + d.offset[1]];
       ghost = puzzle.snap(d.kind, at, reachFor(d.kind), d.rot, d.flip);
       if (!ghost) breaks = puzzle.ruleBreak(d.kind, at, reachFor(d.kind), d.rot, d.flip);
-      if (!ghost && !breaks && colourMarkStyle() === "clearer")
-        clashes = puzzle.markClash(d.kind, at, reachFor(d.kind), d.rot, d.flip);
     }
     if (ghost) {
       puzzle.place(d.kind, ghost, d.rot, d.flip);
@@ -403,7 +393,6 @@ export function attachDrag(board: SvgBoard, puzzle: Puzzle, changed: () => void)
     done();
     // the vertex rule said no: where, a moment longer
     if (breaks) board.flashRuleBreak(ring.toXY(breaks));
-    if (clashes) board.flashClash(clashes);
   };
   svg.addEventListener("pointerup", (ev) => finish(ev, true));
   svg.addEventListener("pointercancel", (ev) => finish(ev, false));

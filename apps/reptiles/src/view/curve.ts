@@ -21,9 +21,6 @@ export interface Loop {
   curve?: readonly Bulge[] | undefined;
   /** Edge marks, on a coloured or lined tile (see view/decor.ts). */
   marks?: readonly number[] | undefined;
-  /** Edges whose mark is already met (a tile across, or the rim): drawn
-   * quiet where the colour-mark style asks it (`decor.ts`). */
-  quiet?: readonly boolean[] | undefined;
 }
 
 /** `pieces` as loops to draw. */

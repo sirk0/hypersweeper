@@ -1,15 +1,7 @@
 import "./styles.css";
 import { BARS, bandOf, type Band } from "./difficulty";
 import { findExtension, levelMid } from "./extension";
-import {
-  COLOUR_MARKS,
-  isColourMarks,
-  preferences,
-  setPreferences,
-  type Preferences,
-} from "./preferences";
-import { setColourMarks } from "./view/decor";
-import { colours as colourPair } from "./geometry/marks";
+import { preferences, type Preferences } from "./preferences";
 import { applyScheme } from "./scheme";
 import { attachDrag, type DragControl } from "./input/drag";
 import type { Laid } from "./hint";
@@ -95,48 +87,6 @@ unlockAudio();
 setHapticsEnabled(preferences().haptics);
 setAnalyticsEnabled(preferences().analytics);
 fillGlyphs(document);
-
-// -- the colour-mark prototype: Settings › Colour marks, `?marks=<style>`, or
-// the chip over a coloured board, which steps through the styles in place
-{
-  const asked = new URLSearchParams(location.search).get("marks");
-  if (isColourMarks(asked)) setPreferences({ colourMarks: asked });
-}
-setColourMarks(preferences().colourMarks);
-const MARKS_CHIP: Record<string, string> = {
-  now: "Marks: now",
-  clearer: "Marks: A+B+C",
-  pairs: "Marks: D pairs",
-  rings: "Marks: D′ rings",
-};
-const marksChip = document.createElement("button");
-marksChip.type = "button";
-marksChip.className = "marks-chip";
-marksChip.hidden = true;
-marksChip.title = "Colour marks (prototype): tap to switch";
-const labelChip = (): void => {
-  marksChip.textContent = `${MARKS_CHIP[preferences().colourMarks]} ⇄`;
-};
-labelChip();
-marksChip.addEventListener("click", () => {
-  const at = COLOUR_MARKS.indexOf(preferences().colourMarks);
-  const next = COLOUR_MARKS[(at + 1) % COLOUR_MARKS.length]!;
-  setPreferences({ colourMarks: next });
-  setColourMarks(next);
-  labelChip();
-  session?.board.draw();
-});
-document.body.append(marksChip);
-/** Whether a level's tiles carry colour marks — the chip's boards. */
-const colouredLevel = (level: Level): boolean =>
-  level.tiles.some((t) =>
-    t.pieces.some((p) =>
-      p.marks?.some((m) => {
-        const pair = colourPair(m);
-        return pair !== null && pair.own !== pair.other;
-      }),
-    ),
-  );
 
 /** The desktop layout (view/groups.ts): a sidebar beside every screen but a
  * level's, Tilings split into its five groups, a tiling's page in two
@@ -245,7 +195,6 @@ function show(screen: Screen, side = ""): void {
     if (key === side) row.setAttribute("aria-current", "page");
     else row.removeAttribute("aria-current");
   }
-  if (screen !== "game") marksChip.hidden = true;
   if (screen !== "game") {
     won.hidden = true;
     // the board left as it stands, and the time spent on it so far
@@ -707,8 +656,6 @@ function open(level: Level, push = true, fresh = false, tutorial: number | null 
   const boardOf = byId("board-of");
   boardOf.hidden = level.boards < 2;
   boardOf.textContent = `board ${level.board}/${level.boards}`;
-  labelChip();
-  marksChip.hidden = !colouredLevel(level);
   report(session, "start");
   changed();
 }

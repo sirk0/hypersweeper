@@ -549,30 +549,6 @@ export class Frontier {
     return null;
   }
 
-  /** Where `pieces` (posed, with their marks) lie along an open edge whose
-   * mark is not theirs: each such edge's two ends — why a tile that fits but
-   * for its marks will not land (a prototype's feedback). */
-  clashes(pieces: readonly Piece[]): [XY, XY][] {
-    const { ring } = this;
-    const out: [XY, XY][] = [];
-    for (const p of pieces) {
-      if (!p.marks) continue;
-      for (const t of loopToEdges(ring, p.verts, p.curve, p.marks)) {
-        if (t.mark === NONE) continue;
-        const f = this.edges.find((e) => e.ak === t.ak && e.bk === t.bk);
-        if (f && f.mark !== NONE && f.mark !== t.mark) out.push([t.axy, t.bxy]);
-      }
-    }
-    return out;
-  }
-
-  /** Whether the frontier holds the edge a to b as it is (open there). */
-  holds(a: Cyc, b: Cyc): boolean {
-    const ak = this.ring.key(a);
-    const bk = this.ring.key(b);
-    return this.edges.some((e) => e.ak === ak && e.bk === bk);
-  }
-
   /** Every one of `pieces` (each counter-clockwise, with its round edges'
    * `curve`) lies inside the uncovered area: it overlaps no covered tile and
    * does not leave the region. Touching along edges and at points is fine —
