@@ -42,10 +42,18 @@ const SECTIONS: Section[] = [
           "it will land and a dot marks each of its corners that meets the edge.",
       ],
       [
+        "Or hold one, with a mouse",
+        "Click a tray tile, or press its number — [1], [2], [3]… — and it " +
+          "follows the pointer; each click on the board lays one where the ✓ " +
+          "is, and it stays in hand for the next. The wheel turns it, " +
+          "[Shift]+wheel flips it, [Tab] picks the next tile and [Space] lays " +
+          "it. [Esc], a right click or its tray tile again puts it down.",
+      ],
+      [
         "Turn the tiles",
         "The round arrows at the end of the tray turn every tray tile, and the " +
           "one in your hand, by the step in their middle — [R] clockwise, " +
-          "[Shift]+[R] or [E] anticlockwise. A tile lands only as it is held.",
+          "[E] anticlockwise. A tile lands only as it is held.",
       ],
       [
         "Flip them over",

@@ -3090,3 +3090,23 @@ a.settings-row:active {
   width: 100%;
   margin: 12px 0 4px;
 }
+
+/* A key's label, on a control and on each tray slot (svgBoard.ts `keyCap`),
+   shown only where there is a mouse, and so a keyboard. */
+.key-cap {
+  pointer-events: none;
+}
+
+.key-cap rect {
+  fill: var(--page);
+  stroke: var(--muted);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.key-cap text {
+  fill: var(--ink);
+  font-weight: 700;
+  text-anchor: middle;
+  user-select: none;
+}

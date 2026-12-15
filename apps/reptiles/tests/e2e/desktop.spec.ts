@@ -243,3 +243,89 @@ test("the sidebar's How to play: its page in the pane, the row lit", async ({ pa
   await expect(page.locator('#home [data-action="help"]')).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+// Holding a tile (src/input/drag.ts): with a mouse, a click on a tray tile or
+// its number puts it in hand, each click on the board lays one and keeps it
+// there, the wheel turns it, and Escape, a right click or its tray tile again
+// put it down. Every control and tray slot shows its key.
+
+/** The tile in hand, following the pointer. */
+const inHand = (page: Page) => page.locator("svg.board .tile.floating");
+
+test("each control and tray slot shows its key", async ({ page }) => {
+  await page.goto("/?level=rhombitrihex");
+  await expect(page.locator("svg.board .tile.in-tray")).toHaveCount(3);
+  const caps = await page.locator("svg.board .key-cap").allTextContents();
+  for (const key of ["1", "2", "3", "R", "E", "X"]) expect(caps).toContain(key);
+  await expect(page.locator(".knob-rotate-ccw title")).toContainText("(E)");
+});
+
+test("a board finished by a key and a click a tile, never back to the tray", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/?level=squares");
+  const tray = (await page.locator("svg.board .tile.in-tray").first().boundingBox())!;
+  const r = (await page.locator("svg.board path.region").boundingBox())!;
+  const n = Math.round(r.width / tray.width);
+  expect(n).toBeGreaterThan(1);
+  const step = r.width / n;
+  await page.mouse.move(r.x + step / 2, r.y + r.height - step / 2);
+  await page.keyboard.press("1");
+  await expect(inHand(page)).toHaveCount(1);
+  let clicks = 0;
+  // row by row from the bottom left, each square into the corner beside the last
+  for (let row = 0; row < n; row++)
+    for (let col = 0; col < n; col++) {
+      await page.mouse.click(r.x + (col + 0.5) * step, r.y + r.height - (row + 0.5) * step);
+      clicks++;
+    }
+  await expect(page.locator("#won")).toBeVisible();
+  // one click per tile: nothing picked up again from the tray
+  expect(clicks).toBe(n * n);
+  await expect(page.locator("svg.board [data-tile]")).toHaveCount(n * n);
+  await expect(inHand(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("a held tile: a click picks it up, the wheel turns it, and it is put down", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto("/?level=rhombitrihex");
+  const trayTile = page.locator("svg.board .tile.in-tray").nth(1);
+  const t = (await trayTile.boundingBox())!;
+  const r = (await page.locator("svg.board path.region").boundingBox())!;
+  // a click, not a drag, on a tray tile: it is in hand and follows the pointer
+  await page.mouse.click(t.x + t.width / 2, t.y + t.height / 2);
+  await expect(inHand(page)).toHaveCount(1);
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 4 });
+  const held = (await inHand(page).boundingBox())!;
+  expect(Math.abs(held.x + held.width / 2 - (r.x + r.width / 2))).toBeLessThan(held.width);
+  // the wheel turns it, and the tray with it: no zoom
+  const before = await trayTile.getAttribute("d");
+  const zoom = await page.locator("svg.board path.region").boundingBox();
+  await page.mouse.wheel(0, 100);
+  await expect.poll(() => trayTile.getAttribute("d")).not.toBe(before);
+  expect(await page.locator("svg.board path.region").boundingBox()).toEqual(zoom);
+  // Escape puts it down; a number takes it up again, and a right click puts it down
+  await page.keyboard.press("Escape");
+  await expect(inHand(page)).toHaveCount(0);
+  await page.keyboard.press("3");
+  await expect(inHand(page)).toHaveCount(1);
+  // Tab: the next kind (the first again, after the last)
+  await page.keyboard.press("Tab");
+  await expect(inHand(page)).toHaveClass(/sides-3/);
+  await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2, { button: "right" });
+  await expect(inHand(page)).toHaveCount(0);
+  // its tray tile clicked again puts it down too
+  await page.mouse.click(t.x + t.width / 2, t.y + t.height / 2);
+  await expect(inHand(page)).toHaveCount(1);
+  await page.mouse.click(t.x + t.width / 2, t.y + t.height / 2);
+  await expect(inHand(page)).toHaveCount(0);
+  // with nothing in hand the wheel zooms, as ever
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await page.mouse.wheel(0, -200);
+  await expect
+    .poll(async () => (await page.locator("svg.board path.region").boundingBox())!.width)
+    .toBeGreaterThan(r.width);
+  expect(errors).toEqual([]);
+});
