@@ -61,6 +61,18 @@ const DIGITS_MIDDLE = 0.35;
 
 /** `content` centred on (x, y) — in y-up units, `size` units to the em —
  * flipped upright against the root's y flip. */
+/** Whether to show each control's key, and 1–9 on the tray's slots. */
+function showKeys(): boolean {
+  return typeof matchMedia === "function" && matchMedia(KEYS_QUERY).matches;
+}
+
+/** A key's label, a small rounded square about (x, y), `r` its half size. */
+function keyCap(parent: Element, [x, y]: XY, r: number, label: string): void {
+  const cap = el("g", { class: "key-cap", "aria-hidden": "true" }, parent);
+  el("rect", { x: x - r, y: y - r, width: 2 * r, height: 2 * r, rx: r * 0.35 }, cap);
+  centredText(cap, [x, y], r * 1.25, label);
+}
+
 function centredText(
   parent: Element,
   [x, y]: XY,
@@ -168,6 +180,12 @@ const PILE_FONT = 0.24;
 const DEGREES_FONT = 0.2;
 const DEGREES_FONT_LONG = 0.16;
 const PILE_PX = 9;
+/** A key label's half size, on a control (its units) and on a tray slot (a
+ * share of the pile badge's radius). */
+const KEY_CAP = 0.16;
+const KEY_CAP_SLOT = 0.85;
+/** Where the key labels show: a mouse, which a keyboard comes with. */
+const KEYS_QUERY = "(hover: hover) and (pointer: fine)";
 /** A tray slot's padding round its tile, and the gap between one slot and
  * the next — along a row and from row to row — in tile edges; but never under
  * these shares of the tiles' size (`Spacing`). */
@@ -214,6 +232,13 @@ function turnGlyph(kx: number, ky: number, dir: 1 | -1): { arc: string; head: st
 /** The tray's controls, after its tiles: turn every tile either way, flip
  * them, and remove mode. */
 type Control = "rotate-ccw" | "rotate-cw" | "flip" | "remove";
+/** Each control's key, as its label shows it. */
+const KEY_OF: Record<Control, string> = {
+  "rotate-ccw": "E",
+  "rotate-cw": "R",
+  flip: "F",
+  remove: "X",
+};
 
 type Box = [number, number, number, number];
 
@@ -1044,6 +1069,7 @@ export class SvgBoard {
     // down — allowed, but it costs a star. Each in its slot's lower right
     // corner, the same place on every slot whatever the tile or its turn.
     const pr = Math.max(PILE, PILE_PX / this.shelfScale);
+    const keys = showKeys();
     this.trayAt.forEach((_, kind) => {
       const left = this.puzzle.level.need[kind]! - this.puzzle.used(kind);
       const [, sy0, sx1] = this.slots[kind]!;
@@ -1058,6 +1084,10 @@ export class SvgBoard {
       el("circle", { cx: bx, cy: by, r: pr }, badge);
       // a little over the badge's radius, grown with it
       centredText(badge, [bx, by], (PILE_FONT * pr) / PILE, left < 0 ? `+${-left}` : String(left));
+      // its key, 1–9, in the slot's upper left corner (y is up here)
+      const [sx0, , , sy1] = this.slots[kind]!;
+      if (keys && kind < 9)
+        keyCap(this.shelf, [sx0 + inset, sy1 - inset], pr * KEY_CAP_SLOT, String(kind + 1));
     });
     for (const [control, [kx, ky]] of this.controlsAt) {
       const hinted = needs !== null && needs.control === control;
@@ -1072,7 +1102,7 @@ export class SvgBoard {
         knob.setAttribute("data-turn", String(dir));
         el("title", {}, knob).textContent =
           dir === 1
-            ? `Turn every tile ${degrees} anticlockwise (Shift+R)`
+            ? `Turn every tile ${degrees} anticlockwise (E)`
             : `Turn every tile ${degrees} clockwise (R)`;
         const { arc, head } = turnGlyph(kx, ky, dir);
         el("polyline", { points: arc, class: "knob-arc" }, knob);
@@ -1155,6 +1185,8 @@ export class SvgBoard {
           knob,
         );
       }
+      // its key, at the control's lower right, clear of its neighbours
+      if (keys) keyCap(knob, [kx + KNOB * 0.8, ky - KNOB * 0.8], KEY_CAP, KEY_OF[control]);
     }
   }
 

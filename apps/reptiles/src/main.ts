@@ -203,6 +203,8 @@ function show(screen: Screen, side = ""): void {
     won.hidden = true;
     // the board left as it stands, and the time spent on it so far
     if (session) {
+      // a tile in hand goes back where it came from
+      session.control.cancel();
       keep(session);
       leave(session);
     }
@@ -816,10 +818,20 @@ for (const button of document.querySelectorAll("[data-go-home]"))
   button.addEventListener("click", () => goHome());
 document.addEventListener("keydown", (ev) => {
   if (!session || byId("game").hidden) return;
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const { control, board } = session;
-  if (ev.key === "x" || ev.key === "X") control.setRemoving(!board.removing);
-  else if (ev.key === "Escape") control.setRemoving(false);
-  else if (ev.key === "r" || ev.key === "R") control.turn(ev.shiftKey ? 1 : -1);
+  // a key over a focused button or link is that control's own (Space, Tab)
+  const onControl = ev.target instanceof Element && ev.target.closest("button, a, input") !== null;
+  if (/^[1-9]$/.test(ev.key)) control.hold(Number(ev.key) - 1);
+  else if (ev.key === "Tab" && control.holding()) {
+    if (control.cycle(ev.shiftKey ? -1 : 1)) ev.preventDefault();
+  } else if (ev.key === " " && !onControl) {
+    if (control.drop()) ev.preventDefault();
+  } else if (ev.key === "x" || ev.key === "X") control.setRemoving(!board.removing);
+  else if (ev.key === "Escape") {
+    control.cancel();
+    control.setRemoving(false);
+  } else if (ev.key === "r" || ev.key === "R") control.turn(ev.shiftKey ? 1 : -1);
   else if (ev.key === "e" || ev.key === "E") control.turn(1);
   else if (ev.key === "f" || ev.key === "F") control.flip();
   else if (ev.key === "h" || ev.key === "H") void showHint();

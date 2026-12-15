@@ -56,7 +56,8 @@ export function tutorialSteps(): TutorialStep[] {
     {
       title: "Drag",
       body:
-        "Drag a tile from the tray onto the board. It sticks to a corner of " +
+        "Drag a tile from the tray onto the board — or, with a mouse, click " +
+        "it (or press [1]) and click where it goes. It sticks to a corner of " +
         "what is still uncovered. Cover the whole board.",
       done: "Covered — no gaps, no overlaps.",
       // a 2×2 of squares
@@ -72,7 +73,7 @@ export function tutorialSteps(): TutorialStep[] {
       title: "Turn",
       body:
         "A tile lands only as it is held. Turn every tray tile with the round " +
-        "arrows by the tray — or [R], and [Shift]+[R] the other way.",
+        "arrows by the tray — or [R], and [E] the other way, or the wheel.",
       done: "Turned and laid.",
       // a row of triangles, up and down by turns: three up, two down
       level: tutorialLevel("tutorial-turn", "Turn", Z6, [

@@ -24,7 +24,7 @@ some back off.
   else straight down on one, mirrored about the upright through it, else on
   two as nearly level as the ring's turns allow. A tile lands only as it is
   held, and there is **one** rotate step, with a control for each direction at
-  the end of the tray (R clockwise; Shift+R or E anticlockwise): it turns
+  the end of the tray (R clockwise; E anticlockwise, Shift+R too): it turns
   *every* tray tile, and the one in hand, by the level's step — the largest
   that reaches, from flat, every way any kind sits: 60° for triangles, 30° for
   the pointy-top hexagons, 30° on 3.4.6.4, where the squares need it too, so
@@ -34,7 +34,10 @@ some back off.
   number centred, its ° to the right (`turnGlyph`) — clockwise first (on top
   in landscape, on the left in portrait), and both are left out where nothing
   ever needs turning. No control has a label under it: the step is inside
-  the arrows, and a tooltip names each one and its key. A turn shows itself
+  the arrows, and a tooltip names each one and its key — and where there is
+  a mouse (`(hover: hover) and (pointer: fine)`, `showKeys` in
+  `svgBoard.ts`) each control shows its key as a small key cap at its lower
+  right (R, E, F, X), and each tray slot its number, 1–9, in its upper left. A turn shows itself
   (`SvgBoard.animateTurn`, called from `turn` in `drag.ts`, a key's too):
   every tray tile swings from its old way round into the new about its own
   middle (`.tray-spin`, the tile and its marks), and the control pressed pops,
@@ -51,6 +54,23 @@ some back off.
   it). Where the tray never holds a half turn (a 120°
   step) the line is the one nearest upright it can, 30° off; with no rotate
   step at all, the turn stays. A tile lands only on its own side.
+- **Holding a tile** (a mouse only; `drag.ts`): a click on a tray tile —
+  pressed and let go within `CLICK` pixels — or its number key, 1–9, puts it
+  in hand; it follows the pointer with no button held, showing the ✓ and dots
+  as a drag does, and each click on the board lays one where the ✓ is and
+  keeps it in hand for the next — a board of one kind is a key and a click a
+  tile, never back to the tray. A click where it cannot land does nothing but
+  show why (the vertex rule's ring, the clashing marks). While it is held the
+  wheel over the board turns the tray, a step per `WHEEL_STEP` pixels (a
+  mouse notch; a trackpad swipe adds up), down clockwise, and Shift+wheel
+  flips it; Ctrl+wheel and a trackpad pinch still zoom, and with nothing held
+  the wheel zooms as ever. Tab and Shift+Tab hold the next or the previous
+  kind, Space lays it. Escape, a right click, a touch, ✕ or a click on its own
+  tray tile put it down; a click on another tray tile swaps it. A click on a
+  placed tile lifts it into hand, for one more click to move it (or over the
+  tray, to take it off). A press and drag works as before, and a touch never
+  holds (`desktop.spec.ts`, "a held tile…", and "a board finished by a key
+  and a click a tile…").
 - Taking tiles off: drag a placed tile back over the tray (it turns red on
   the way), or turn on ✕ remove, the control after rotate (or X), and tap
   tiles — Escape, the control again, or picking up a tray tile ends that mode.
@@ -1686,8 +1706,9 @@ tray tile's middle are on screen).
   (`notation`: 4⁴, 3.4.6.4), and the best stars — never a picture of the
   tiling, which would give the puzzle away. The descriptive label is only a
   tooltip.
-- `src/input/drag.ts` — pointer drag and drop, rotate and flip, the ✕
-  remove mode, and pinch, pan and wheel zoom.
+- `src/input/drag.ts` — pointer drag and drop, a tile held on the mouse
+  (`hold`, `cycle`, `drop`), rotate and flip, the ✕ remove mode, and pinch,
+  pan and wheel zoom.
 - `src/demoPlan.ts` — a board played through move by move, as a person
   might: the board's own tiles, each where a drop snaps it (a placement at an
   open corner), with the flip and rotate presses that hold it so, the one
