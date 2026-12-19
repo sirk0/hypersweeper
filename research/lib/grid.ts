@@ -1,0 +1,144 @@
+// A periodic, edge-to-edge tiling as a cell graph with exact geometry: the
+// cells of a big window of it (ℤ[ζn] corners, as Rep-tiles builds them), which
+// cells share an edge, how far each is from the window's rim, the tiling's
+// translation lattice, and each cell's translation orbit. Everything that
+// decides identity is exact; floats only pick a lattice vector to try, and
+// what they pick is checked exactly.
+import type { Cyc, Ring } from "../../apps/reptiles/src/geometry/cyclotomic";
+import { cyclotomic } from "../../apps/reptiles/src/geometry/cyclotomic";
+import { templateWindow } from "../../apps/reptiles/src/geometry/fromTemplate";
+import { lavesWindow } from "../../apps/reptiles/src/geometry/laves";
+import { latticeOf, type Lattice } from "../../apps/reptiles/src/colourings";
+import type { Piece } from "../../apps/reptiles/src/geometry/shape";
+import { ARCH_TILINGS } from "@tiling/geometry";
+
+export interface Grid {
+  key: string;
+  ring: Ring;
+  cells: Cyc[][];
+  /** cell index by `cellKey` */
+  index: Map<string, number>;
+  /** edge-sharing neighbours */
+  adj: number[][];
+  /** BFS distance to a rim cell (a cell with an unshared edge): 0 on the rim */
+  depth: number[];
+  lattice: Lattice;
+  /** each cell's translation orbit, and the orbit's representative cell */
+  orbit: number[];
+  reps: number[];
+}
+
+export const cellKey = (ring: Ring, verts: readonly Cyc[]): string =>
+  verts.map((v) => ring.key(v)).sort().join("|");
+
+/** The regular tilings, built directly. */
+function regular(key: string, r: number): { ring: Ring; cells: Cyc[][] } {
+  if (key === "square") {
+    const ring = cyclotomic(4);
+    const at = (x: number, y: number) => ring.add(ring.mul(ring.one.map((c) => c * x), ring.one), ring.zeta(1).map((c) => c * y));
+    const cells: Cyc[][] = [];
+    for (let x = -r; x < r; x++) for (let y = -r; y < r; y++) cells.push([at(x, y), at(x + 1, y), at(x + 1, y + 1), at(x, y + 1)]);
+    return { ring, cells };
+  }
+  const ring = cyclotomic(6);
+  const at = (x: number, y: number) => ring.add(ring.one.map((c) => c * x), ring.zeta(1).map((c) => c * y));
+  const cells: Cyc[][] = [];
+  if (key === "triangle") {
+    for (let x = -r; x < r; x++) for (let y = -r; y < r; y++) {
+      cells.push([at(x, y), at(x + 1, y), at(x, y + 1)]);
+      cells.push([at(x + 1, y), at(x + 1, y + 1), at(x, y + 1)]);
+    }
+  } else if (key === "hexagon") {
+    // hexagons centred on 3·(x, y), corners at 3·(x, y) + ζᵏ + ζᵏ⁺¹: the
+    // whole tiling scaled by √3 so every corner is a lattice point
+    const dirs = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+    for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) {
+      cells.push(dirs.map((_, k) => {
+        const [a, b] = dirs[k]!, [c, d] = dirs[(k + 1) % 6]!;
+        return at(3 * x + a + c, 3 * y + b + d);
+      }));
+    }
+  } else throw new Error(`unknown regular tiling ${key}`);
+  return { ring, cells };
+}
+
+function windowOf(key: string, size: number): { ring: Ring; cells: Cyc[][] } {
+  if (["square", "triangle", "hexagon"].includes(key)) return regular(key, size);
+  const spec = ARCH_TILINGS.find((t) => t.key === key);
+  if (!spec) throw new Error(`unknown tiling ${key}`);
+  if (spec.family === "dual") {
+    const primal = ARCH_TILINGS.find((t) => t.family === "uniform" && t.config.join() === spec.config.join())!;
+    return lavesWindow(primal.key, size);
+  }
+  if (spec.family === "2-isohedral") return lavesWindow(key.replace(/dual$/, ""), size);
+  const w = templateWindow(key, size);
+  return { ring: w.ring, cells: w.cells };
+}
+
+export function buildGrid(key: string, size: number): Grid {
+  const { ring, cells } = windowOf(key, size);
+  const index = new Map(cells.map((c, i) => [cellKey(ring, c), i]));
+  const byEdge = new Map<string, number[]>();
+  cells.forEach((c, i) =>
+    c.forEach((v, j) => {
+      const e = [ring.key(v), ring.key(c[(j + 1) % c.length]!)].sort().join("~");
+      byEdge.set(e, [...(byEdge.get(e) ?? []), i]);
+    }),
+  );
+  const adj = cells.map(() => [] as number[]);
+  const rim = new Set<number>();
+  for (const owners of byEdge.values()) {
+    if (owners.length === 2) { adj[owners[0]!]!.push(owners[1]!); adj[owners[1]!]!.push(owners[0]!); }
+    else if (owners.length === 1) rim.add(owners[0]!);
+    else throw new Error("an edge with three owners");
+  }
+  const depth = cells.map(() => -1);
+  const queue = [...rim];
+  for (const r of queue) depth[r] = 0;
+  for (let i = 0; i < queue.length; i++) for (const w of adj[queue[i]!]!) if (depth[w] < 0) { depth[w] = depth[queue[i]!]! + 1; queue.push(w); }
+  const lattice = latticeOf(ring, cells.map((verts) => [{ verts } as unknown as Piece]));
+  // orbits: each cell's corner sum reduced modulo m·lattice (m corners)
+  const [ux, uy] = ring.toXY(lattice.u), [vx, vy] = ring.toXY(lattice.v);
+  const det = ux * vy - uy * vx;
+  const scale = (a: Cyc, k: number): Cyc => a.map((x) => x * k);
+  const orbitKeys = cells.map((c) => {
+    const m = c.length;
+    const sum = c.reduce((s, v) => ring.add(s, v), ring.zero);
+    const [x, y] = ring.toXY(sum);
+    const a = Math.floor((x * vy - y * vx) / det / m), b = Math.floor((ux * y - uy * x) / det / m);
+    let best: string | undefined;
+    for (let i = -1; i <= 2; i++) for (let j = -1; j <= 2; j++) {
+      const r = ring.sub(sum, ring.add(scale(lattice.u, m * (a + i)), scale(lattice.v, m * (b + j))));
+      const [rx, ry] = ring.toXY(r);
+      const p = (rx * vy - ry * vx) / det / m, q = (ux * ry - uy * rx) / det / m;
+      if (p < -1e-6 || p >= 1 + 1e-6 || q < -1e-6 || q >= 1 + 1e-6) continue;
+      const k = `${m}:${ring.key(r)}`;
+      if (best === undefined || k < best) best = k;
+    }
+    return best!;
+  });
+  const orbitIds = new Map<string, number>();
+  const orbit = orbitKeys.map((k) => { if (!orbitIds.has(k)) orbitIds.set(k, orbitIds.size); return orbitIds.get(k)!; });
+  const reps: number[] = Array(orbitIds.size).fill(-1);
+  cells.forEach((_, i) => {
+    const o = orbit[i]!, r = reps[o]!;
+    if (r < 0 || depth[i]! > depth[r]!) reps[o] = i;
+  });
+  return { key, ring, cells, index, adj, depth, lattice, orbit, reps };
+}
+
+/** The translation carrying cell `from` onto cell `to` (same orbit). */
+export function translationBetween(g: Grid, from: number, to: number): Cyc {
+  const { ring } = g;
+  const a = g.cells[from]!, b = g.cells[to]!;
+  const sum = (c: Cyc[]) => c.reduce((s, v) => ring.add(s, v), ring.zero);
+  const d = ring.sub(sum(b), sum(a));
+  const m = a.length;
+  if (d.some((x) => x % m !== 0)) throw new Error("not a whole translation");
+  return d.map((x) => x / m);
+}
+
+/** Cell `c` moved by `t`, as a window cell, or -1 if it is not in the window. */
+export function moved(g: Grid, c: number, t: Cyc): number {
+  return g.index.get(cellKey(g.ring, g.cells[c]!.map((v) => g.ring.add(v, t)))) ?? -1;
+}
