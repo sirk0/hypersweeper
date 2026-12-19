@@ -46,7 +46,9 @@
      level's two quadrilaterals, and three of the aperiodic tilings' two).
      A tile of several pieces (the fish, the kissing squares) has no one side
      count: it is slate, off the hue ramp. A star (the star tilings') is
-     orchid whatever its sides, and a second kind of star periwinkle. */
+     orchid whatever its sides, and a second kind of star periwinkle. A
+     Heesch shape, a polyform of a dozen to thirty sides, is tan, off the
+     ramp too. */
   --tile-3: #e07f72;
   --tile-3-edge: #8f3a2f;
   --tile-4: #e9a85a;
@@ -77,6 +79,8 @@
   --tile-twin-edge: #7d3453;
   --tile-pieces: #9aa3b5;
   --tile-pieces-edge: #48505f;
+  --tile-heesch: #c9ad86;
+  --tile-heesch-edge: #6b5233;
   /* A coloured board's paints (Colourings): a tile is painted by the colour
      its marks give it, whatever its sides, and each edge's band is painted
      the colour that must lie across it. Four hues well apart — terracotta,
@@ -177,6 +181,8 @@
     --tile-twin-edge: #f2c0d2;
     --tile-pieces: #7c859a;
     --tile-pieces-edge: #d3d9e6;
+    --tile-heesch: #a68c67;
+    --tile-heesch-edge: #ecdcc2;
     --paint-0: #c9665a;
     --paint-0-edge: #f4b8ae;
     --paint-1: #5f8db8;
@@ -248,6 +254,8 @@
   --tile-twin-edge: #f2c0d2;
   --tile-pieces: #7c859a;
   --tile-pieces-edge: #d3d9e6;
+  --tile-heesch: #a68c67;
+  --tile-heesch-edge: #ecdcc2;
   --paint-0: #c9665a;
   --paint-0-edge: #f4b8ae;
   --paint-1: #5f8db8;
@@ -731,6 +739,11 @@ button.primary {
   stroke: var(--tile-pieces-edge);
 }
 
+.tile.heesch {
+  fill: var(--tile-heesch);
+  stroke: var(--tile-heesch-edge);
+}
+
 .tile.twin {
   fill: var(--tile-twin);
   stroke: var(--tile-twin-edge);
@@ -891,6 +904,10 @@ button.primary {
 
 .tile-edge.pieces {
   stroke: var(--tile-pieces-edge);
+}
+
+.tile-edge.heesch {
+  stroke: var(--tile-heesch-edge);
 }
 
 .tile-edge.twin {

@@ -52,8 +52,8 @@ export const MENU_GROUPS: readonly MenuGroup[] = [
   {
     key: "nonperiodic",
     name: "Non-periodic",
-    hint: "Rep-tiles, spirals and tilings that repeat nowhere",
-    families: ["reptile", "spiral", "aperiodic"],
+    hint: "Rep-tiles, spirals, tilings that repeat nowhere, and shapes that tile nothing",
+    families: ["reptile", "spiral", "aperiodic", "heesch"],
     icon: "spectre",
   },
 ];

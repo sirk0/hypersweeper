@@ -631,6 +631,36 @@
     "group": "aperiodic"
   },
   {
+    "key": "heesch2fan",
+    "label": "Heesch number 2: a fanned pentaform with 2 rings of itself round it",
+    "name": "Fanned pentaform",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch2hex",
+    "label": "Heesch number 2: a hexahex with 2 rings of itself round it",
+    "name": "Hexahex",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch3hex",
+    "label": "Heesch number 3: a heptahex with 3 rings of itself round it",
+    "name": "Heptahex",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch3fan",
+    "label": "Heesch number 3: a fanned octiform with 3 rings of itself round it",
+    "name": "Fanned octiform",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch4fan",
+    "label": "Heesch number 4: a fanned hexiform with 4 rings of itself round it",
+    "name": "Fanned hexiform",
+    "group": "heesch"
+  },
+  {
     "key": "squares.lines",
     "label": "Squares, lines",
     "name": "4⁴ · lines",

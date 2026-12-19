@@ -152,7 +152,24 @@ Times:
    n = 11.
 3. **Other grids:** the 2-uniform tilings themselves, the star tilings, the
    bonds. `buildGrid` takes any `templateWindow` key.
-4. **Game levels** (planned, the next PRs): the H = 4 shape and the H = 3 ones
-   as a Heesch family in Rep-tiles (fill the corona region) and in
-   Hypersweeper (copies as cells). `results/heesch-summary.json` has their
-   cells and coronas.
+4. **Game levels.**
+   - *Rep-tiles: done.* Five levels form the Heesch family, in the
+     Non-periodic group:
+     - two of Heesch number 2 (a fanned pentaform, a hexahex);
+     - two of Heesch number 3 (a heptahex, a fanned octiform);
+     - the H = 4 fanned hexiform with all four of its rings (61 tiles).
+
+     Each board is the shape and its coronas. The player fills it with
+     copies of the shape.
+     - `export-levels.py` re-solves the coronas and writes
+       `apps/reptiles/src/heesch.json` (two minutes). It needs the local
+       `../polyforms/results/forms-*.json`.
+     - It first proves each number again: the next corona is UNSAT.
+     - It writes each ring's copies as (orbit, i, j) cells.
+     - `apps/reptiles/src/heesch.ts` turns them into exact polygons.
+     - `apps/reptiles/tests/unit/heesch.test.ts` checks every copy and ring.
+
+     To add a level, add a row to `LEVELS` in the script, re-run it, then run
+     `npm run levels` and `ONLY=missing npm run difficulty` in
+     `apps/reptiles`.
+   - *Hypersweeper* (copies as cells): still planned.
