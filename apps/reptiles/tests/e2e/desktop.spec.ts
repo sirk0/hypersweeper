@@ -139,6 +139,7 @@ test("a group's page: its families in grids, a jump to each", async ({ page }) =
     "Rep-tiles",
     "Spirals",
     "Aperiodic",
+    "Heesch",
   ]);
   await expect(page.locator('#sidebar [data-side="group:nonperiodic"]')).toHaveClass(/\bactive\b/);
 });
@@ -191,13 +192,13 @@ test("crossing the desktop's width redraws the screen, and keeps a level's tiles
 }) => {
   const errors = watchErrors(page);
   await page.goto("/?group=nonperiodic");
-  await expect(page.locator("#catalog-list .family")).toHaveCount(3);
+  await expect(page.locator("#catalog-list .family")).toHaveCount(4);
   // narrowed to a phone: the same group's page, its cards small, and no
   // sidebar; Tilings there is the five groups' index
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("#sidebar")).toBeHidden();
   await expect(page.locator("#catalog-title")).toHaveText("Non-periodic");
-  await expect(page.locator("#catalog-list .family")).toHaveCount(3);
+  await expect(page.locator("#catalog-list .family")).toHaveCount(4);
   await expect(page.locator("#catalog-list .card-meta .bars").first()).toBeHidden();
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(page.locator("#catalog-title")).toHaveText("Non-periodic");
