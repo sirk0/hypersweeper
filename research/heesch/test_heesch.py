@@ -71,10 +71,10 @@ def test_tiler_found_periodic():
 
 
 def test_heesch_four_coronas():
-    """The fanned hexagonal dual's hexiform #6: four hole-free coronas of 6, 12,
+    """The fanned hexagonal dual's hexiform #4: four hole-free coronas of 6, 12,
     18 and 24 copies, none of them overlapping and none leaving a hole."""
     data = load("fannedhexdual-6")
-    form = data["forms"]["6"]
+    form = data["forms"]["4"]
     rec = classify(data["grid"], form)
     assert (rec["Hc"], rec["Hh"]) == (4, 4)
     assert [len(c) for c in rec["coronas"]] == [1, 6, 12, 18, 24]
