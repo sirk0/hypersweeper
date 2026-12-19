@@ -1,0 +1,590 @@
+{
+ "floret": {
+  "label": "Floret pentagonal",
+  "family": "dual",
+  "orbits": 6,
+  "free": [
+   1,
+   3,
+   8,
+   25,
+   80,
+   291
+  ],
+  "fixed": [
+   6,
+   15,
+   44,
+   141,
+   480,
+   1703
+  ]
+ },
+ "prismaticpent": {
+  "label": "Prismatic pentagonal",
+  "family": "dual",
+  "orbits": 2,
+  "free": [
+   1,
+   3,
+   5,
+   20,
+   56,
+   225
+  ],
+  "fixed": [
+   2,
+   5,
+   16,
+   57,
+   212,
+   817
+  ]
+ },
+ "cairo": {
+  "label": "Cairo pentagonal",
+  "family": "dual",
+  "orbits": 4,
+  "free": [
+   1,
+   2,
+   5,
+   17,
+   55,
+   206
+  ],
+  "fixed": [
+   4,
+   10,
+   32,
+   112,
+   412,
+   1572
+  ]
+ },
+ "deltoidal": {
+  "label": "Deltoidal trihexagonal",
+  "family": "dual",
+  "orbits": 6,
+  "free": [
+   1,
+   2,
+   4,
+   10,
+   27,
+   85
+  ],
+  "fixed": [
+   6,
+   12,
+   32,
+   93,
+   288,
+   926
+  ]
+ },
+ "rhombille": {
+  "label": "Rhombille",
+  "family": "dual",
+  "orbits": 3,
+  "free": [
+   1,
+   1,
+   3,
+   4,
+   12,
+   27
+  ],
+  "fixed": [
+   3,
+   6,
+   14,
+   36,
+   99,
+   281
+  ]
+ },
+ "triakis": {
+  "label": "Triakis triangular",
+  "family": "dual",
+  "orbits": 6,
+  "free": [
+   1,
+   2,
+   2,
+   4,
+   4,
+   10
+  ],
+  "fixed": [
+   6,
+   9,
+   14,
+   24,
+   42,
+   77
+  ]
+ },
+ "kisrhombille": {
+  "label": "Kisrhombille",
+  "family": "dual",
+  "orbits": 12,
+  "free": [
+   1,
+   3,
+   3,
+   9,
+   14,
+   38
+  ],
+  "fixed": [
+   12,
+   18,
+   36,
+   75,
+   168,
+   386
+  ]
+ },
+ "tetrakis": {
+  "label": "Tetrakis square",
+  "family": "dual",
+  "orbits": 4,
+  "free": [
+   1,
+   2,
+   2,
+   6,
+   8,
+   22
+  ],
+  "fixed": [
+   4,
+   6,
+   12,
+   25,
+   56,
+   132
+  ]
+ },
+ "studdedtridual": {
+  "label": "Studded triangular dual",
+  "family": "2-isohedral",
+  "orbits": 8,
+  "free": [
+   2,
+   3,
+   8,
+   23,
+   74,
+   261
+  ],
+  "fixed": [
+   8,
+   21,
+   66,
+   223,
+   798,
+   2964
+  ]
+ },
+ "studdedtri2dual": {
+  "label": "Twisted studded triangular dual",
+  "family": "2-isohedral",
+  "orbits": 12,
+  "free": [
+   2,
+   4,
+   15,
+   56,
+   223,
+   924
+  ],
+  "fixed": [
+   12,
+   33,
+   110,
+   396,
+   1500,
+   5884
+  ]
+ },
+ "elongated2dual": {
+  "label": "Half-elongated triangular dual",
+  "family": "2-isohedral",
+  "orbits": 3,
+  "free": [
+   2,
+   4,
+   10,
+   32,
+   107,
+   413
+  ],
+  "fixed": [
+   3,
+   8,
+   27,
+   99,
+   384,
+   1544
+  ]
+ },
+ "elongated3dual": {
+  "label": "Third-elongated triangular dual",
+  "family": "2-isohedral",
+  "orbits": 4,
+  "free": [
+   2,
+   4,
+   12,
+   44,
+   150,
+   611
+  ],
+  "fixed": [
+   4,
+   11,
+   38,
+   143,
+   566,
+   2321
+  ]
+ },
+ "trirhombitrihexdual": {
+  "label": "Fanned rhombitrihexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 7,
+  "free": [
+   2,
+   3,
+   8,
+   22,
+   74,
+   270
+  ],
+  "fixed": [
+   7,
+   18,
+   59,
+   209,
+   783,
+   3043
+  ]
+ },
+ "tritrunctrihexdual": {
+  "label": "Fanned truncated trihexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 14,
+  "free": [
+   2,
+   4,
+   8,
+   21,
+   50,
+   142
+  ],
+  "fixed": [
+   14,
+   30,
+   78,
+   205,
+   564,
+   1595
+  ]
+ },
+ "fannedhexdual": {
+  "label": "Fanned hexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 7,
+  "free": [
+   2,
+   3,
+   6,
+   14,
+   33,
+   97
+  ],
+  "fixed": [
+   7,
+   15,
+   39,
+   107,
+   318,
+   993
+  ]
+ },
+ "hexbandsdual": {
+  "label": "Banded hexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 4,
+  "free": [
+   2,
+   4,
+   8,
+   22,
+   59,
+   189
+  ],
+  "fixed": [
+   4,
+   9,
+   24,
+   69,
+   214,
+   696
+  ]
+ },
+ "snubelongated2dual": {
+  "label": "Pinwheel snub square dual",
+  "family": "2-isohedral",
+  "orbits": 12,
+  "free": [
+   2,
+   5,
+   13,
+   47,
+   159,
+   612
+  ],
+  "fixed": [
+   12,
+   30,
+   96,
+   338,
+   1248,
+   4780
+  ]
+ },
+ "snubelongateddual": {
+  "label": "Zigzag snub square dual",
+  "family": "2-isohedral",
+  "orbits": 8,
+  "free": [
+   2,
+   6,
+   16,
+   60,
+   209,
+   815
+  ],
+  "fixed": [
+   8,
+   20,
+   64,
+   226,
+   836,
+   3208
+  ]
+ },
+ "dissectedtrunchex2dual": {
+  "label": "Turned dissected truncated hexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 12,
+  "free": [
+   2,
+   4,
+   9,
+   27,
+   78,
+   272
+  ],
+  "fixed": [
+   12,
+   27,
+   80,
+   258,
+   870,
+   3047
+  ]
+ },
+ "squarerows2dual": {
+  "label": "Doubly elongated triangular dual",
+  "family": "2-isohedral",
+  "orbits": 3,
+  "free": [
+   2,
+   4,
+   8,
+   25,
+   76,
+   270
+  ],
+  "fixed": [
+   3,
+   7,
+   22,
+   75,
+   268,
+   994
+  ]
+ },
+ "squarerows3dual": {
+  "label": "Triply elongated triangular dual",
+  "family": "2-isohedral",
+  "orbits": 4,
+  "free": [
+   2,
+   4,
+   9,
+   31,
+   89,
+   325
+  ],
+  "fixed": [
+   4,
+   9,
+   28,
+   94,
+   330,
+   1199
+  ]
+ },
+ "dissectedtrunchexdual": {
+  "label": "Dissected truncated hexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 12,
+  "free": [
+   2,
+   4,
+   9,
+   26,
+   77,
+   264
+  ],
+  "fixed": [
+   12,
+   27,
+   80,
+   255,
+   852,
+   2962
+  ]
+ },
+ "hexrowsdual": {
+  "label": "Bow-tie hexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 3,
+  "free": [
+   2,
+   3,
+   6,
+   13,
+   32,
+   88
+  ],
+  "fixed": [
+   3,
+   6,
+   14,
+   37,
+   105,
+   309
+  ]
+ },
+ "dodecasquaredual": {
+  "label": "Square dodecagonal dual",
+  "family": "2-isohedral",
+  "orbits": 8,
+  "free": [
+   2,
+   3,
+   5,
+   10,
+   17,
+   36
+  ],
+  "fixed": [
+   8,
+   14,
+   28,
+   57,
+   116,
+   244
+  ]
+ },
+ "hexringsdual": {
+  "label": "Dissected truncated trihexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 18,
+  "free": [
+   2,
+   5,
+   9,
+   28,
+   74,
+   240
+  ],
+  "fixed": [
+   18,
+   36,
+   96,
+   279,
+   852,
+   2709
+  ]
+ },
+ "squaretrihexdual": {
+  "label": "Elongated trihexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 5,
+  "free": [
+   2,
+   4,
+   8,
+   22,
+   59,
+   180
+  ],
+  "fixed": [
+   5,
+   10,
+   26,
+   74,
+   221,
+   680
+  ]
+ },
+ "squaretrihex2dual": {
+  "label": "Staggered elongated trihexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 5,
+  "free": [
+   2,
+   4,
+   8,
+   22,
+   59,
+   180
+  ],
+  "fixed": [
+   5,
+   10,
+   26,
+   74,
+   221,
+   681
+  ]
+ },
+ "dodecarhombitrihexdual": {
+  "label": "Studded rhombitrihexagonal dual",
+  "family": "2-isohedral",
+  "orbits": 18,
+  "free": [
+   2,
+   4,
+   7,
+   16,
+   36,
+   92
+  ],
+  "fixed": [
+   18,
+   30,
+   68,
+   162,
+   402,
+   1021
+  ]
+ }
+}

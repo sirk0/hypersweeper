@@ -1,0 +1,5 @@
+# The research solvers (research/heesch, research/reptiles) and their tests:
+# uv venv research/.venv --python 3.13
+# uv pip install --python research/.venv/bin/python -r research/requirements.txt
+python-sat==1.9.dev27
+pytest>=8

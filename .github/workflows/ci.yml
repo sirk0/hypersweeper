@@ -47,6 +47,24 @@ jobs:
       - name: Lint
         run: make lint PY=python
 
+  research:
+    # The SAT solvers in research/ (Heesch numbers, rep-tiles) against
+    # Kaplan's tables, the settled rep-tile cases, and the committed results —
+    # small cases only, about fifteen seconds. Their own requirements
+    # (python-sat), so the game's test job needs none of it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r research/requirements.txt
+      - name: Run tests
+        run: python -m pytest research -q
+
   data-sync:
     # The shared JSON config (data/*.json) is the single source both front-ends
     # read. Regenerate it from the Python side and fail if it drifts from what
