@@ -864,7 +864,8 @@ describe("puzzle", () => {
     // the kisrhombille's triangles, the 2-isohedral tilings whose tiles
     // come in mirror pairs, the pentagonal tilings but type 10, the
     // rep-tiles whose dissection reflects a child, and the Socolar–Taylor
-    // tile, which tiles only with its mirror image
+    // tile, which tiles only with its mirror image — and the Heesch shapes
+    // whose coronas lay a copy mirrored (all but the fanned pentaform)
     expect(
       LEVELS.filter((l) => l.mirror && !l.decor)
         .map((l) => l.key)
@@ -875,6 +876,10 @@ describe("puzzle", () => {
       "fish",
       "halftrapezoid",
       "hat",
+      "heesch2hex",
+      "heesch3fan",
+      "heesch3hex",
+      "heesch4fan",
       "hexringsdual",
       "kisrhombille",
       "kissingtriangles",

@@ -103,7 +103,7 @@ by number. A retired column is left in place and stops being written.
 | `blob1` | kind | `start`, `end` or `leave` |
 | `blob2` | band | `easy`, `medium`, `hard`; empty in the tutorial |
 | `blob3` | tiling | the plain tiling's key, `trihex`; empty in the tutorial |
-| `blob4` | family | the plain tiling's family: `regular`, `uniform`, `2-uniform`, `star-angle`, `star`, `laves`, `2-isohedral`, `pentagonal`, `girih`, `isogonal`, `rectangle`, `reptile`, `spiral`, `aperiodic` |
+| `blob4` | family | the plain tiling's family: `regular`, `uniform`, `2-uniform`, `star-angle`, `star`, `laves`, `2-isohedral`, `pentagonal`, `girih`, `isogonal`, `rectangle`, `reptile`, `spiral`, `aperiodic`, `heesch` |
 | `blob5` | marking | `plain`, `rules`, `colourings`, `jigsaw`, `vertex`, `tutorial` |
 | `blob6` | label | the first board's name, `Trihexagonal, lines` — a title, never a key |
 | `blob7` | trigger | how it was opened: `menu`, `band`, `random`, `next`, `restart`, `link`, `tutorial` |

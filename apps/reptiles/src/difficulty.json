@@ -4824,20 +4824,20 @@
     "hidden": 81
   },
   "heesch2hex": {
-    "score": 2.049,
+    "score": 2.408,
     "presses": 11,
-    "flips": 4,
-    "fits": 4057,
-    "seen": 2484,
-    "hidden": 1125
+    "flips": 7,
+    "fits": 4110,
+    "seen": 2591,
+    "hidden": 1071
   },
   "heesch3hex": {
-    "score": 1.878,
-    "presses": 12,
-    "flips": 3,
-    "fits": 8834,
-    "seen": 5894,
-    "hidden": 2147
+    "score": 2.297,
+    "presses": 15,
+    "flips": 8,
+    "fits": 8950,
+    "seen": 6317,
+    "hidden": 1840
   },
   "heesch3fan": {
     "score": 2.068,

@@ -5,7 +5,7 @@
 // its grid cells (orbit, i, j) in the canonical frame of src/polyforms. Here
 // each cell is laid out exactly — its orbit's residue cell moved by i·u + j·v
 // — and each copy's cells joined into its one outline.
-import type { Cyc, Ring } from "./geometry/cyclotomic";
+import { cyclotomic, type Cyc, type Ring } from "./geometry/cyclotomic";
 import { outline } from "./geometry/outline";
 import { realCorners } from "./geometry/shape";
 import { buildGrid, type Grid } from "./polyforms/grid";
@@ -78,6 +78,22 @@ function outlineOf(ring: Ring, key: string, cells: Cyc[][]): Cyc[] {
   return loop.filter((_, k) => real[k]);
 }
 
+/** `a` of ℤ[ζn] as an element of ℤ[ζN], n dividing N: ζn is ζN^(N/n). */
+function liftInto(from: Ring, to: Ring, a: Cyc): Cyc {
+  if (from === to) return a;
+  const step = to.n / from.n;
+  return a.reduce<Cyc>(
+    (out, c, j) =>
+      c === 0
+        ? out
+        : to.add(
+            out,
+            to.zeta(j * step).map((x) => x * c),
+          ),
+    to.zero,
+  );
+}
+
 const patches = new Map<string, HeeschPatch>();
 
 /** A Heesch level's patch: the shape and its coronas, exactly. */
@@ -98,7 +114,17 @@ export function heeschPatch(key: string): HeeschPatch {
       level.push(k);
     }),
   );
-  const patch = { ring: g.ring, copies, level, cells };
+  // A polyhex's grid is ℤ[ζ6], its hexagons pointy-top: no turn there lays
+  // one on a side, and a tray tile rests on one (`restFlat`), so it is lifted
+  // into ℤ[ζ12], whose 30° turns do — as the game's own hexagons are built.
+  const to = g.ring.n % 4 === 0 ? g.ring : cyclotomic(12, g.ring.unit);
+  const up = (poly: Cyc[]): Cyc[] => poly.map((v) => liftInto(g.ring, to, v));
+  const patch = {
+    ring: to,
+    copies: copies.map(up),
+    level,
+    cells: cells.map((polys) => polys.map(up)),
+  };
   patches.set(key, patch);
   return patch;
 }

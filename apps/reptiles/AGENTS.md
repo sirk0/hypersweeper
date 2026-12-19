@@ -45,7 +45,8 @@ some back off.
   second, none where the device asks for reduced motion (`smoke.spec.ts`, "a
   turn swings the tray tiles round…").
 - Where a board uses a tile both ways round (the kisrhombille's triangles,
-  five of the 2-isohedral levels' tiles, the hat and the turtle),
+  five of the 2-isohedral levels' tiles, the hat and the turtle, four of
+  the Heesch shapes),
   a flip control (or F) mirrors every tray tile and the one in hand across
   the upright line through its middle, as its icon draws it, however the
   tiles are turned — so a flip changes the turn too (`Puzzle.flipTurn`: held
@@ -1463,7 +1464,9 @@ tray tile's middle are on screen).
 - `src/heesch.ts` — **the Heesch levels** (`HEESCH`): each shape's rings of
   copies as `research/heesch/export-levels.py` writes them to
   `src/heesch.json`, cells as (orbit, i, j) on a `src/polyforms/` grid, made
-  exact polygons (`cellPolygon`) and each copy one tile (`heeschPatch`).
+  exact polygons (`cellPolygon`) and each copy one tile (`heeschPatch`) —
+  a polyhex lifted from its grid's ℤ[ζ6] into ℤ[ζ12], whose 30° turn rests
+  a pointy-top hexagon's tray tile on a side.
   `heeschLevel` in `levels.ts` makes the level; `levelExtension` gives it
   none (`Level.heesch`). `tests/unit/heesch.test.ts` is its oracle: each copy
   the shape, no two overlapping, each ring closing round the last one and
