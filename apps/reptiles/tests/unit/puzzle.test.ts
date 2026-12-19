@@ -251,7 +251,7 @@ describe("puzzle", () => {
   // Hypersweeper board to match, nor has the hat's family:
   // tests/unit/hat.test.ts is its oracle — nor have the star tilings:
   // tests/unit/stars.test.ts is theirs — nor the girih tilings:
-  // tests/unit/girih.test.ts)
+  // tests/unit/girih.test.ts — nor the Heesch shapes: tests/unit/heesch.test.ts)
   const unturned = BOARD_LEVELS.filter(
     (l) =>
       !l.window?.turned &&
@@ -263,6 +263,7 @@ describe("puzzle", () => {
       !l.girih &&
       !l.grown &&
       !l.girihTiling &&
+      !l.heesch &&
       !l.decor,
   ).map((l) => l.key);
   /** A board past a tiling's first, cut from Hypersweeper's template as
@@ -321,6 +322,7 @@ describe("puzzle", () => {
         "star-angle",
         "star",
         "girih",
+        "heesch",
       ].includes(familyOf(l)),
   ).map((l) => l.key);
   it.each(part(ofPolygons))(
@@ -900,9 +902,10 @@ describe("puzzle", () => {
     expect(p.orientations(0).some((rot) => p.snap(0, centre, 0.2, rot, true))).toBe(true);
   });
 
-  // (not a rep-tile, nor one marked: its board is the shape of its tile)
+  // (not a rep-tile, nor one marked: its board is the shape of its tile; nor
+  // a Heesch shape: its board is the shape of its coronas)
   const windows = BOARD_LEVELS.filter(
-    (l) => levelByKey(l.decor?.of ?? l.key)!.group !== "reptile",
+    (l) => !["reptile", "heesch"].includes(levelByKey(l.decor?.of ?? l.key)!.group),
   ).map((l) => l.key);
   it.each(part(windows))("%s is about as wide as it is tall", (key) => {
     const { ring, region } = levelByKey(key)!;

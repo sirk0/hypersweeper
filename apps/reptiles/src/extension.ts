@@ -159,6 +159,8 @@ export function levelExtension(level: Level, want = wantedReach(level)): TilingE
   const mid = levelMid(level);
   // a marked level is its plain level's board: what that is cut from, it is
   const plain = (level.decor && levelByKey(level.decor.of)) || level;
+  // a Heesch shape tiles nothing: its board is all there is
+  if (plain.heesch) return null;
   const patches = grown(plain);
   const repTile = plain.inflations !== undefined || plain.pieceTile !== undefined;
   if (patches && !repTile) return grownExtension(cells, mid, patches, want);

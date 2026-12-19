@@ -707,11 +707,11 @@ title. Home is **Quick start**: Easy, Medium and Hard as three cards side by
 side, each the picture of a tiling of that difficulty (`SHOWCASE` in
 `home.ts`: its outline and tiles, as its Tilings card draws it — never the
 board tiled), its counts and its hint; below 1100px, one under another. The
-catalog's fourteen families are put together in **five groups**
+catalog's fifteen families are put together in **five groups**
 (`MENU_GROUPS`): Regular polygons (regular, uniform, 2-uniform), Star polygons
 (adjustable angle, fixed angle), Irregular tiles (Laves, 2-isohedral,
 pentagonal, girih), Offset corners (isogonal, bonds) and Non-periodic
-(rep-tiles, spirals, aperiodic) — each family in exactly one
+(rep-tiles, spirals, aperiodic, Heesch) — each family in exactly one
 (`tests/unit/groups.test.ts`). An old group's link (`?group=self-similar`,
 `?group=aperiodic`) opens the group it is in now. A group's page (`?group=<key>`; `?tilings`
 opens the first) is its families' sections, their cards in grids that wrap,
@@ -840,7 +840,7 @@ tilings beside them, which Hypersweeper has not), then spirals and
 aperiodic ones, and the uniform tilings again with every point held to their
 vertex configuration (`Level.rule`, the `.vertex` levels above).
 
-**Status: 141 tilings in fourteen sections, then 220 matching rules (lines on the eleven uniform tilings, nineteen of the twenty 2-uniform ones, twenty-eight of the thirty star tilings, the eight Laves tilings, the twenty 2-isohedral ones, four of the five bonds, the three pentagonal tilings and the six isogonal ones, Penrose's arrows on his rhombi and his kites and darts, and a rule read off its patch on each of the eight other aperiodic levels that ask one, four of the five spirals and sixteen of the seventeen rep-tiles) and 270 colourings of the uniform, 2-uniform, star, Laves and 2-isohedral tilings, four of the bonds, the three pentagonal tilings and the six isogonal ones, Ammann–Beenker, Klaassen's spiral and six rep-tiles in three more, then 210 of those colourings again as jigsaws, and a vertex rule on seven of the eight uniform tilings, every marking on every board of its tiling that it makes the same tray on, 3459 levels in all (see Boards above), deployed at <https://tiling-games.pages.dev/rep-tiles/>** — named as
+**Status: 146 tilings in fifteen sections, then 220 matching rules (lines on the eleven uniform tilings, nineteen of the twenty 2-uniform ones, twenty-eight of the thirty star tilings, the eight Laves tilings, the twenty 2-isohedral ones, four of the five bonds, the three pentagonal tilings and the six isogonal ones, Penrose's arrows on his rhombi and his kites and darts, and a rule read off its patch on each of the eight other aperiodic levels that ask one, four of the five spirals and sixteen of the seventeen rep-tiles) and 270 colourings of the uniform, 2-uniform, star, Laves and 2-isohedral tilings, four of the bonds, the three pentagonal tilings and the six isogonal ones, Ammann–Beenker, Klaassen's spiral and six rep-tiles in three more, then 210 of those colourings again as jigsaws, and a vertex rule on seven of the eight uniform tilings, every marking on every board of its tiling that it makes the same tray on, 3464 levels in all (see Boards above), deployed at <https://tiling-games.pages.dev/rep-tiles/>** — named as
 Hypersweeper names its families (`menu.familyLabels` in `data/catalog.json`):
 *Regular* (4⁴, 3⁶, 6³), *Uniform* (the other eight uniform tilings, 3.6.3.6 to
 4.6.12), *2-uniform* (all twenty, named as Hypersweeper's catalog writes them,
@@ -937,7 +937,15 @@ Spectre's board is two levels: *Tile(1,1)* (`?level=tile11`), the tile with
 straight edges, and *the Spectre* (`?level=spectre`), the same tile with its
 fourteen unit edges bulging out and in by turns — **round edges**: a tile lies
 along a round edge only where its own edge there is the same curve, whole
-(`Shape.curve`, below). Each
+(`Shape.curve`, below). Last, *Heesch* (a family
+of its own, in the Non-periodic group: Hypersweeper has none) — five shapes
+that tile nothing, each the board of itself and every ring of copies round
+it that can be laid, as many as its Heesch number: a fanned pentaform and a
+hexahex (two rings), a heptahex and a fanned octiform (three), and a fanned
+hexiform with four, 61 tiles — found and proved by `research/heesch/`
+(`?level=heesch4fan`, "Fanned hexiform", its Heesch number in its tooltip). One tile kind, never a
+region it can fill but its own coronas' outline, so it is one board, with no
+tiling past its rim and no markings. Each
 window board is as near square as its tiling allows at two or three
 dozen tiles — but V[3.4.3.12; 3.12²], whose dodecagon centres make it coarse:
 20 tiles, its next square window 60; and the 3×3 basket weave, 48, a whole
@@ -1452,8 +1460,16 @@ tray tile's middle are on screen).
   ℤ[ζ lcm], each scaled by the other's drawing `unit`, compared by products
   of edge vectors; a round tile matches only one whose curves land on its
   own, a tile of several pieces only piece for piece.
-- `src/polyforms/` — **polyforms on a tiling**, for `research/` (no level
-  uses them yet): `grid.ts` builds a window of any tiling `lavesWindow` or
+- `src/heesch.ts` — **the Heesch levels** (`HEESCH`): each shape's rings of
+  copies as `research/heesch/export-levels.py` writes them to
+  `src/heesch.json`, cells as (orbit, i, j) on a `src/polyforms/` grid, made
+  exact polygons (`cellPolygon`) and each copy one tile (`heeschPatch`).
+  `heeschLevel` in `levels.ts` makes the level; `levelExtension` gives it
+  none (`Level.heesch`). `tests/unit/heesch.test.ts` is its oracle: each copy
+  the shape, no two overlapping, each ring closing round the last one and
+  every copy in it touching the ring inside it and no earlier ring.
+- `src/polyforms/` — **polyforms on a tiling**, for `research/` and the
+  Heesch levels: `grid.ts` builds a window of any tiling `lavesWindow` or
   `templateWindow` can, or the square, triangle or hexagon tiling, as an exact
   cell graph with its translation lattice (in one canonical basis) and each
   cell's orbit, numbered by its exact residue so the numbering is the
@@ -1770,7 +1786,8 @@ the shared data the `@tiling/data` one (`data/`) and the sound `@tiling/sound`
   `src/geometry/socolarTaylor.ts`, checked by its patch having no overlap and
   no gap — and for the hat's family, cut in `src/geometry/hat.ts` from
   the shared patch (`hatMetatiles`) with windows of its own, and checked the
-  same way. Build its cells exactly — for a
+  same way — and for the Heesch shapes, which tile nothing, read from
+  `src/heesch.json` and checked by `tests/unit/heesch.test.ts`. Build its cells exactly — for a
   periodic tiling, `uniformLevel` with the template key and a box size found by
   scanning (square, one outline, a couple of dozen tiles) — and the tests check
   it tile for tile against the Hypersweeper board (`archimedeanBoard` for a
@@ -1786,7 +1803,7 @@ the shared data the `@tiling/data` one (`data/`) and the sound `@tiling/sound`
   10, the girih decagon, a bluer cyan, between 8 and 12; 13, Tile(1,1),
   the Spectre, the hat and the turtle, violet at its end, and 18 lavender past
   it — real corners, `sideCount`), a tile
-  of several pieces in slate, off the ramp (`.pieces`), a star in orchid
+  of several pieces in slate, off the ramp (`.pieces`), a Heesch shape in tan, off the ramp too (`.heesch`), a star in orchid
   whatever its corners, off the ramp too (`.star`, `starLike` in `shape.ts`;
   a second kind of star periwinkle, `.star-2`), and a second kind
   coloured as another in rose (`.twin`), and a coloured board's tile in its

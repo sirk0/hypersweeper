@@ -59,6 +59,7 @@ import aperiodicColouringsData from "./aperiodicColourings.json";
 import { ccw, outline } from "./geometry/outline";
 import { cutAlike } from "./geometry/cutAlike";
 import colouringsData from "./colourings.json";
+import { HEESCH, heeschPatch } from "./heesch";
 import levelIndexData from "./levelIndex.json";
 import markedBoardsData from "./markedBoards.json";
 import {
@@ -202,6 +203,11 @@ export interface Level {
    * defined here in `geometry/socolarTaylor.ts` — how many rings of its patch
    * round the middle hexagon the board keeps. */
   socolarTaylor?: { rings: number };
+  /** For a Heesch level — a polyform that tiles nothing, ringed by as many
+   * coronas of itself as it can be (src/heesch.ts, found by research/heesch)
+   * — its Heesch number: how many coronas the board is. There is no tiling
+   * past its rim to show. */
+  heesch?: { number: number };
   /** For a level of the hat's family — the hat, the turtle or the hat's four
    * metatiles, cut in `geometry/hat.ts` from the patch Hypersweeper's boards
    * of them are cut from (`hatMetatiles` in @tiling/geometry) — which tile, how many substitutions grow the H
@@ -477,7 +483,13 @@ function makeLevel(
   );
   const tiles = kinds.map((k) => k.shape);
   const colour = (s: Shape): string =>
-    s.pieces.length > 1 ? "pieces" : starLike(s) ? "star" : `sides-${sides(s)}`;
+    group === "heesch"
+      ? "heesch"
+      : s.pieces.length > 1
+        ? "pieces"
+        : starLike(s)
+          ? "star"
+          : `sides-${sides(s)}`;
   const colours = tiles.map((t, i) => {
     if (paints) return `${colour(t)} paint paint-${kinds[i]!.paint}`;
     const twin = tiles.slice(0, i).some((u) => colour(u) === colour(t));
@@ -829,6 +841,12 @@ export const GROUPS = [
     key: "aperiodic",
     name: familyLabel("aperiodic"),
     hint: "A window onto a tiling that repeats nowhere",
+  },
+  {
+    key: "heesch",
+    // (Hypersweeper has no such family, so no label of its for it)
+    name: "Heesch",
+    hint: "A shape that tiles nothing, in every ring of itself it can have",
   },
 ] as const;
 
@@ -1205,6 +1223,26 @@ function hatLevel(key: string, tile: HatTile, depth: number, keep: number, centr
   return {
     ...makeLevel(key, label, ring, whole(cells), "aperiodic", [], label),
     hat: { tile, depth, keep, ...(centre === undefined ? {} : { centre }) },
+  };
+}
+
+/** A Heesch level (src/heesch.ts): a polyform of a grid that tiles nothing —
+ * no tiling of the plane by copies of it exists — and around it every
+ * corona of copies it has, without a hole: the board is the shape and its
+ * Heesch number of rings, cut from the solver's own patch. Any cover wins, as
+ * ever, but the shape tiles so little that the board's own is nearly the
+ * only one. */
+function heeschLevel(key: string): Level {
+  const spec = HEESCH.find((s) => s.key === key)!;
+  const { ring, copies } = heeschPatch(key);
+  // the card and the header name the shape; the family's heading and the
+  // tooltip say what it is
+  const name = spec.name[0]!.toUpperCase() + spec.name.slice(1);
+  const rings = spec.heesch === 1 ? "one ring" : `${spec.heesch} rings`;
+  const label = `Heesch number ${spec.heesch}: a ${spec.name} with ${rings} of itself round it`;
+  return {
+    ...makeLevel(key, label, ring, whole(copies), "heesch", [], name),
+    heesch: { number: spec.heesch },
   };
 }
 
@@ -2711,6 +2749,9 @@ const SECTIONS: { keys: string[]; byEase?: boolean }[] = [
       ),
       // …and one tile that does it alone, in nineteen pieces.
       maker("socolartaylor", () => socolarTaylorLevel(2)),
+      // The Heesch shapes: tiling nothing, ringed by copies of themselves as
+      // far as they go — Heesch number 2 to 4.
+      ...HEESCH.map(({ key }) => maker(key, () => heeschLevel(key))),
     ],
   },
 ];

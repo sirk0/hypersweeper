@@ -4815,6 +4815,46 @@
     "seen": 2585,
     "hidden": 48
   },
+  "heesch2fan": {
+    "score": 2.195,
+    "presses": 11,
+    "flips": 0,
+    "fits": 871,
+    "seen": 627,
+    "hidden": 81
+  },
+  "heesch2hex": {
+    "score": 2.049,
+    "presses": 11,
+    "flips": 4,
+    "fits": 4057,
+    "seen": 2484,
+    "hidden": 1125
+  },
+  "heesch3hex": {
+    "score": 1.878,
+    "presses": 12,
+    "flips": 3,
+    "fits": 8834,
+    "seen": 5894,
+    "hidden": 2147
+  },
+  "heesch3fan": {
+    "score": 2.068,
+    "presses": 11,
+    "flips": 6,
+    "fits": 2991,
+    "seen": 2062,
+    "hidden": 610
+  },
+  "heesch4fan": {
+    "score": 1.894,
+    "presses": 11,
+    "flips": 6,
+    "fits": 3541,
+    "seen": 2372,
+    "hidden": 719
+  },
   "squares.lines": {
     "score": 0.285,
     "presses": 1,
