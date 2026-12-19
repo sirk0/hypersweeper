@@ -12,6 +12,9 @@ export interface Level {
   free: number;
   /** one placement (cell indices) per free polyform */
   forms: number[][];
+  /** for each free polyform, every fixed placement of it (one per
+   * translation class): its orientations on the grid */
+  orientations: number[][][];
 }
 
 const keyOf = (cells: number[]): string => [...cells].sort((a, b) => a - b).join(",");
@@ -34,12 +37,13 @@ export function* enumerate(g: Grid, nMax: number): Generator<Level> {
   let layer = new Map<string, number[]>();
   for (const rep of g.reps) layer.set(keyOf([rep]), [rep]);
   for (let n = 1; ; n++) {
-    const free = new Map<string, number[]>();
+    const free = new Map<string, number[][]>();
     for (const cells of layer.values()) {
       const k = congruenceKey(g.ring, cells.map((c) => g.cells[c]!));
-      if (!free.has(k)) free.set(k, cells);
+      free.set(k, [...(free.get(k) ?? []), cells]);
     }
-    yield { n, fixed: layer.size, free: free.size, forms: [...free.values()] };
+    const orientations = [...free.values()];
+    yield { n, fixed: layer.size, free: free.size, forms: orientations.map((o) => o[0]!), orientations };
     if (n === nMax) return;
     const next = new Map<string, number[]>();
     for (const cells of layer.values()) {

@@ -79,11 +79,81 @@ Polyabolos and polydrafters are counted differently (by outline, and with
 joins along unequal edges), so the `tetrakis` and `kisrhombille` counts are not
 A006074 or A056842.
 
+## Phase 3: Heesch numbers and which polyforms tile
+
+Two halves, joined by a JSON file:
+
+- **`export-polyforms.mts <tiling> <n>…`** writes `results/forms-<tiling>.json`
+  (`lib/abstract.ts`):
+  - every cell of the infinite tiling as (orbit, i, j), so translations are
+    integer offsets and no window bounds anything;
+  - each orbit's edge neighbours and corner neighbours (the halo);
+  - every free polyform, with all its orientations on the grid and whether it
+    has a hole (Euler characteristic).
+
+  The lattice basis is Gauss-reduced first. A skewed basis made the hole test's
+  box a sliver and invented holes; this was caught on the 7-iamond.
+- **`heesch.py <tiling> <n>`** (in `.venv`, `pip install python-sat`) runs the
+  following for each polyform without a hole:
+  1. Periodic test: does it exactly cover a torus (the plane modulo a sublattice
+     of the tiling's lattice) with ≤ 4 copies per period? If so, it tiles.
+  2. Kaplan's SAT formula F_n ("Heesch numbers of unmarked polyforms", 2021),
+     clause for clause, for n = 1, 2, 3. If a corona fails, the shape provably
+     does not tile.
+  3. Periodic test again with ≤ 8 copies, then coronas up to the cap (6), then
+     periodic with ≤ 12. A shape that gets all the way through is
+     "unresolved", which would make it a candidate aperiodic tile.
+
+  H_h allows holes in the outer corona. H_c forbids them: each packing is
+  searched for holes and every hole found is cut off by a clause, as Kaplan
+  does, until a hole-free packing or UNSAT. The SAT solver is CaDiCaL.
+
+**Validated against every row of Kaplan's tables in range**, H_c and H_h,
+exactly:
+
+| Shapes | Sizes |
+|---|---|
+| polyominoes | 7, 8, 9 |
+| polyhexes | 6, 7 |
+| polyiamonds | 7, 9 |
+
+Then all 8 Laves and 20 2-isohedral tilings at n = 3–7, and the fanned
+hexagonal dual to n = 10: a few minutes in all. `run-all.sh` and
+`export-all.sh` drive the sweep. `summarize.py` folds the runs into
+`results/heesch-summary.json` (counts, and every shape with H_h ≥ 2 with its
+coronas). The full per-run files are regenerated, not committed.
+
+### Results
+
+- **No shape is unresolved.** Every polyform here either tiles periodically or
+  provably does not tile.
+- **A 6-cell polyform on the fanned hexagonal dual grid has H_c = H_h = 4.**
+  That's `fannedhexdual`, the dual of the fanned hexagonal 2-uniform tiling,
+  shape index 6 at n = 6.
+  - Its coronas are concentric rings of 6, 12, 18 and 24 copies:
+    `results/corona-fannedhexdual-6-6.png`.
+  - A 5-corona is UNSAT under CaDiCaL, Glucose and MiniSat alike.
+  - The 4-corona was checked directly against the definition: no overlap,
+    every inner copy's halo covered, each copy touching the previous corona
+    and none earlier, no hole.
+  - For scale: the record is H = 6 (Bašić 2021). In Kaplan's tables, H_c = 3
+    first appears among polyominoes at n = 17, and H_c = 4 among polyhexes at
+    n = 11.
+  - Its neighbours on the same grid: a 5-cell shape with H = 3, and H = 3
+    again at n = 8 and 9. Nothing above 4 up to n = 10.
+- Every other new grid reaches at most H = 2 by n = 7 (`studdedtridual`:
+  H_h = 3 at n = 5).
+
+Caveat: these are Heesch numbers *on the grid*, Kaplan's convention for
+polyforms. Copies are placed only where they are unions of grid cells. A
+shape's Heesch number among all rigid motions can only be the same or higher.
+
+`draw.py <tiling> <n> <index>` draws a shape's coronas to SVG.
+
 ## Next
 
-- Phase 3: Heesch numbers (coronas) and an isohedral/periodic classifier for
-  each polyform, validated against Kaplan's published polyomino, polyiamond,
-  polyhex and polykite tables, then run on the new grids.
+- Push the fanned hexagonal dual, and the other grids, to larger n on a laptop
+  (`run-all.sh`, `JOBS=` sets the parallelism): the hunt for H ≥ 7.
 - Phase 4: open rep-tile cases.
 
 Long runs belong on a laptop: they are resumable batches that write results

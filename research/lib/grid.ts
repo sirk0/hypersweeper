@@ -75,6 +75,21 @@ function windowOf(key: string, size: number): { ring: Ring; cells: Cyc[][] } {
   return { ring: w.ring, cells: w.cells };
 }
 
+/** Gauss's reduction: the same lattice, its basis as short and square as
+ * can be (floats only choose the multiple to take off; the steps are exact
+ * and change the lattice not at all). */
+function reduced(ring: Ring, { u, v }: Lattice): Lattice {
+  const len2 = (a: Cyc) => { const [x, y] = ring.toXY(a); return x * x + y * y; };
+  const dot = (a: Cyc, b: Cyc) => { const [x, y] = ring.toXY(a), [p, q] = ring.toXY(b); return x * p + y * q; };
+  for (let guard = 0; guard < 1000; guard++) {
+    if (len2(v) < len2(u)) [u, v] = [v, u];
+    const m = Math.round(dot(u, v) / len2(u));
+    if (m === 0) return { u, v };
+    v = ring.sub(v, u.map((x) => x * m));
+  }
+  throw new Error("lattice reduction did not settle");
+}
+
 export function buildGrid(key: string, size: number): Grid {
   const { ring, cells } = windowOf(key, size);
   const index = new Map(cells.map((c, i) => [cellKey(ring, c), i]));
@@ -96,7 +111,7 @@ export function buildGrid(key: string, size: number): Grid {
   const queue = [...rim];
   for (const r of queue) depth[r] = 0;
   for (let i = 0; i < queue.length; i++) for (const w of adj[queue[i]!]!) if (depth[w] < 0) { depth[w] = depth[queue[i]!]! + 1; queue.push(w); }
-  const lattice = latticeOf(ring, cells.map((verts) => [{ verts } as unknown as Piece]));
+  const lattice = reduced(ring, latticeOf(ring, cells.map((verts) => [{ verts } as unknown as Piece])));
   // orbits: each cell's corner sum reduced modulo m·lattice (m corners)
   const [ux, uy] = ring.toXY(lattice.u), [vx, vy] = ring.toXY(lattice.v);
   const det = ux * vy - uy * vx;
