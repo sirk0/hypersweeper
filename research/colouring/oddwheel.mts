@@ -1,8 +1,8 @@
 // Phase 0: why do the hat/Spectre windows need four colours?
 // For each tile, if the graph of its neighbours is not bipartite, the tile and
 // an odd cycle among its neighbours already need four colours.
-import { patchFrames } from "../apps/reptiles/src/levels";
-import { refine, meetings } from "../apps/reptiles/src/patchMarks";
+import { patchFrames } from "../../apps/reptiles/src/levels";
+import { refine, meetings } from "../../apps/reptiles/src/patchMarks";
 
 const keys = process.argv.slice(2);
 for (const key of keys) {

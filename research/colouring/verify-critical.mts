@@ -4,7 +4,7 @@
 import { fileURLToPath as toPath } from "node:url";
 const RESULTS = toPath(new URL("results/", import.meta.url));
 import { readFileSync, writeFileSync } from "node:fs";
-import { patchFrames } from "../apps/reptiles/src/levels";
+import { patchFrames } from "../../apps/reptiles/src/levels";
 
 const key = process.argv[2] ?? "hat";
 const { cells } = JSON.parse(readFileSync(`${RESULTS}critical-${key}.json`, "utf8")) as { cells: number[] };

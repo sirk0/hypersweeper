@@ -1452,6 +1452,18 @@ tray tile's middle are on screen).
   ℤ[ζ lcm], each scaled by the other's drawing `unit`, compared by products
   of edge vectors; a round tile matches only one whose curves land on its
   own, a tile of several pieces only piece for piece.
+- `src/polyforms/` — **polyforms on a tiling**, for `research/` (no level
+  uses them yet): `grid.ts` builds a window of any tiling `lavesWindow` or
+  `templateWindow` can, or the square, triangle or hexagon tiling, as an exact
+  cell graph with its translation lattice (in one canonical basis) and each
+  cell's orbit, numbered by its exact residue so the numbering is the
+  tiling's, not the window's; `enumerate.ts` grows every n-cell polyform,
+  fixed (up to translation) and free (`congruenceKey`); `lattice.ts` names
+  every cell (orbit, i, j), each orbit's edge and corner neighbours as
+  offsets, and tells a disc from a ring (`eulerCharacteristic`).
+  `tests/unit/polyforms.test.ts` holds the counts to OEIS and the
+  coordinates to the same frame whatever window. Promoted to
+  `@tiling/geometry`, with the geometry under it, once a second game needs it.
 - `src/geometry/vertexRule.ts` — the vertex rule: whether the corners round a
   point can still be completed to a vertex configuration. Applied only where a
   level sets `rule`.

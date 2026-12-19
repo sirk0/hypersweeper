@@ -31,7 +31,7 @@ test:            ## run the test suite
 	$(PY) -m pytest -q
 
 lint:            ## ruff over the code and tests
-	$(PY) -m ruff check minesweeper tests scripts main.py
+	$(PY) -m ruff check minesweeper tests scripts main.py research
 
 run:             ## run the pygame game
 	$(PY) -m minesweeper

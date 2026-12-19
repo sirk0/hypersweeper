@@ -1,4 +1,6 @@
 .venv/
+__pycache__/
 logs/
-results/forms-*.json
-results/heesch-*-*.json
+# regenerated per run (README, "Results")
+polyforms/results/forms-*.json
+heesch/results/heesch-*-*.json

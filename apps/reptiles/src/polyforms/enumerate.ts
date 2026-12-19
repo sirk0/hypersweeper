@@ -3,7 +3,7 @@
 // Grown a cell at a time from one cell of each translation orbit. A placement
 // is stored canonically: of its translates that carry one of its cells onto
 // that cell's orbit representative, the one with the least key.
-import { congruenceKey } from "../../apps/reptiles/src/geometry/congruent";
+import { congruenceKey } from "../geometry/congruent";
 import { moved, translationBetween, type Grid } from "./grid";
 
 export interface Level {
@@ -39,11 +39,20 @@ export function* enumerate(g: Grid, nMax: number): Generator<Level> {
   for (let n = 1; ; n++) {
     const free = new Map<string, number[][]>();
     for (const cells of layer.values()) {
-      const k = congruenceKey(g.ring, cells.map((c) => g.cells[c]!));
+      const k = congruenceKey(
+        g.ring,
+        cells.map((c) => g.cells[c]!),
+      );
       free.set(k, [...(free.get(k) ?? []), cells]);
     }
     const orientations = [...free.values()];
-    yield { n, fixed: layer.size, free: free.size, forms: orientations.map((o) => o[0]!), orientations };
+    yield {
+      n,
+      fixed: layer.size,
+      free: free.size,
+      forms: orientations.map((o) => o[0]!),
+      orientations,
+    };
     if (n === nMax) return;
     const next = new Map<string, number[]>();
     for (const cells of layer.values()) {

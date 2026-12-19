@@ -2,8 +2,8 @@
 import { fileURLToPath as toPath } from "node:url";
 const RESULTS = toPath(new URL("results/", import.meta.url));
 import { writeFileSync } from "node:fs";
-import { patchFrames } from "../apps/reptiles/src/levels";
-import { refine, meetings } from "../apps/reptiles/src/patchMarks";
+import { patchFrames } from "../../apps/reptiles/src/levels";
+import { refine, meetings } from "../../apps/reptiles/src/patchMarks";
 
 const key = process.argv[2] ?? "hat";
 const t0 = performance.now();

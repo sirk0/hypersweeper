@@ -1,12 +1,12 @@
-// npx vite-node research/sweep.mts <nMax> [family…]
+// npx vite-node ../../research/polyforms/sweep.mts <nMax> [family…]
 // Free and fixed polyform counts on every tiling of the given families,
-// written to research/results/polyform-counts.json (merged with what is there).
+// written to research/polyforms/results/polyform-counts.json (merged with what is there).
 import { fileURLToPath as toPath } from "node:url";
 const RESULTS = toPath(new URL("results/", import.meta.url));
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { ARCH_TILINGS } from "@tiling/geometry";
-import { buildGrid } from "./lib/grid";
-import { enumerate } from "./lib/polyforms";
+import { buildGrid } from "../../apps/reptiles/src/polyforms/grid";
+import { enumerate } from "../../apps/reptiles/src/polyforms/enumerate";
 
 const [nArg = "6", ...families] = process.argv.slice(2);
 const nMax = Number(nArg);

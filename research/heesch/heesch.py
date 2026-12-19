@@ -1,6 +1,6 @@
 """Heesch numbers and tiling tests for polyforms on any periodic tiling.
 
-Reads results/forms-<tiling>.json (from export-polyforms.mts): the tiling as
+Reads ../polyforms/results/forms-<tiling>.json (from export-polyforms.mts): the tiling as
 cells (orbit, i, j) with edge and vertex neighbour offsets, and every free
 polyform with its orientations. For each polyform without a hole:
 
@@ -33,6 +33,7 @@ from pysat.card import CardEnc, EncType
 from pysat.solvers import Solver
 
 HERE = Path(__file__).resolve().parent
+FORMS = HERE.parent / "polyforms" / "results"
 SOLVER = "cadical153"
 
 Cell = tuple[int, int, int]
@@ -110,7 +111,6 @@ def tiles_torus(shape: Shape, a: int, b: int, c: int) -> list[Placement] | None:
         return (o, (i - q * b) % a, j - q * c)
 
     cells = [(o, i, j) for o in range(shape.orbits) for i in range(a) for j in range(c)]
-    index = {x: n + 1 for n, x in enumerate(cells)}
     placements: dict[frozenset, int] = {}
     for k in range(len(shape.orients)):
         for ti in range(a):
@@ -297,6 +297,41 @@ def heesch(shape: Shape, cap: int, hole_free: bool, start: int = 1, found=None):
     return best, best_coronas
 
 
+def classify(grid: dict, form: dict, cap: int = 6, period: int = 4, period2: int = 8, period3: int = 12) -> dict:
+    """One polyform (an entry of forms-<tiling>.json): "hole", "tiler" (with
+    the period found), "nontiler" (with H_h, H_c and the coronas) or
+    "unresolved" (through `cap` coronas and no period: a candidate aperiodic
+    tile)."""
+    rec: dict = {"cells": form["orientations"][0]}
+    if form["hole"]:
+        return {**rec, "class": "hole"}
+    shape = Shape(grid, form["orientations"])
+    t0 = time.time()
+    per = periodic_tiling(shape, period)
+    if per:
+        rec.update({"class": "tiler", "period": per})
+    else:
+        # cheap coronas first: stopping short proves it does not tile
+        early = min(3, cap)
+        hh, coronas_h = heesch(shape, early, hole_free=False)
+        if hh == early and early < cap:
+            per = periodic_tiling(shape, period2)
+            if per:
+                return {**rec, "class": "tiler", "period": per, "seconds": round(time.time() - t0, 3)}
+            hh, coronas_h = heesch(shape, cap, hole_free=False, start=early + 1, found=coronas_h)
+        # inner coronas are hole-free by construction, so H_c is H_h or one less
+        coronas_c = has_corona(shape, hh, True, corona_sets(shape, hh)) if hh else None
+        hc = hh if coronas_c is not None or hh == 0 else hh - 1
+        rec.update({"Hh": hh, "Hc": hc, "coronas": [[list(p) for p in ps] for ps in coronas_c or coronas_h]})
+        if hh < cap:
+            rec["class"] = "nontiler"
+        else:
+            per = periodic_tiling(shape, period3)
+            rec.update({"class": "tiler", "period": per} if per else {"class": "unresolved"})
+    rec["seconds"] = round(time.time() - t0, 3)
+    return rec
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("tiling")
@@ -308,7 +343,7 @@ def main() -> None:
     ap.add_argument("--only", default="", help="comma-separated form indices")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
-    data = json.loads((HERE / "results" / f"forms-{args.tiling}.json").read_text())
+    data = json.loads((FORMS / f"forms-{args.tiling}.json").read_text())
     forms = data["forms"][str(args.n)]
     only = {int(x) for x in args.only.split(",") if x}
     out_path = Path(args.out) if args.out else HERE / "results" / f"heesch-{args.tiling}-{args.n}.json"
@@ -318,39 +353,7 @@ def main() -> None:
     for idx, form in enumerate(forms):
         if only and idx not in only:
             continue
-        rec = {"index": idx, "cells": form["orientations"][0]}
-        if form["hole"]:
-            rec["class"] = "hole"
-            tally["hole"] += 1
-            results.append(rec)
-            continue
-        shape = Shape(data["grid"], form["orientations"])
-        t0 = time.time()
-        per = periodic_tiling(shape, args.period)
-        if per:
-            rec.update({"class": "tiler", "period": per})
-        else:
-            # cheap coronas first: stopping short proves it does not tile
-            early = min(3, args.cap)
-            hh, coronas_h = heesch(shape, early, hole_free=False)
-            if hh == early and early < args.cap:
-                per = periodic_tiling(shape, args.period2)
-                if per:
-                    rec.update({"class": "tiler", "period": per, "seconds": round(time.time() - t0, 3)})
-                    tally["tiler"] += 1
-                    results.append(rec)
-                    continue
-                hh, coronas_h = heesch(shape, args.cap, hole_free=False, start=early + 1, found=coronas_h)
-            # inner coronas are hole-free by construction, so H_c is H_h or one less
-            coronas_c = has_corona(shape, hh, True, corona_sets(shape, hh)) if hh else None
-            hc = hh if coronas_c is not None or hh == 0 else hh - 1
-            rec.update({"Hh": hh, "Hc": hc, "coronas": [[list(p) for p in ps] for ps in coronas_c or coronas_h]})
-            if hh < args.cap:
-                rec["class"] = "nontiler"
-            else:
-                per = periodic_tiling(shape, args.period3)
-                rec.update({"class": "tiler", "period": per} if per else {"class": "unresolved"})
-        rec["seconds"] = round(time.time() - t0, 3)
+        rec = {"index": idx, **classify(data["grid"], form, args.cap, args.period, args.period2, args.period3)}
         tally[rec["class"]] += 1
         if rec["class"] == "nontiler":
             tally[f"Hc={rec['Hc']}"] += 1

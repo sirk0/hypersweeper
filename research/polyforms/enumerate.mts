@@ -1,7 +1,7 @@
-// npx vite-node research/enumerate.mts <tiling> <nMax> [windowSize]
+// npx vite-node ../../research/polyforms/enumerate.mts <tiling> <nMax> [windowSize]
 // Counts fixed and free polyforms on a tiling, checking against OEIS where known.
-import { buildGrid } from "./lib/grid";
-import { enumerate } from "./lib/polyforms";
+import { buildGrid } from "../../apps/reptiles/src/polyforms/grid";
+import { enumerate } from "../../apps/reptiles/src/polyforms/enumerate";
 
 const KNOWN: Record<string, { free: number[]; fixed?: number[]; name: string }> = {
   square: { name: "polyominoes A000105/A001168", free: [1, 1, 2, 5, 12, 35, 108, 369, 1285, 4655], fixed: [1, 2, 6, 19, 63, 216, 760, 2725, 9910, 36446] },

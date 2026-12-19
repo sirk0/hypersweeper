@@ -14,16 +14,17 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+FORMS = HERE.parent / "polyforms" / "results"
 FILLS = ["#2f3e46", "#d1603d", "#e0b13a", "#4fa36b", "#3d7dd1", "#9b5de5", "#f15bb5", "#00bbf9"]
 
 
 def main() -> None:
     tiling, n, index = sys.argv[1], sys.argv[2], int(sys.argv[3])
     out = Path(sys.argv[4]) if len(sys.argv) > 4 else HERE / "results" / f"corona-{tiling}-{n}-{index}.svg"
-    grid = json.loads((HERE / "results" / f"forms-{tiling}.json").read_text())["grid"]
+    grid = json.loads((FORMS / f"forms-{tiling}.json").read_text())["grid"]
     run = json.loads((HERE / "results" / f"heesch-{tiling}-{n}.json").read_text())
     rec = next(r for r in run["forms"] if r["index"] == index)
-    forms = json.loads((HERE / "results" / f"forms-{tiling}.json").read_text())["forms"][n]
+    forms = json.loads((FORMS / f"forms-{tiling}.json").read_text())["forms"][n]
     orients = forms[index]["orientations"]
     u, v = grid["u"], grid["v"]
 
