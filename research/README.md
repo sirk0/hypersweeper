@@ -150,11 +150,51 @@ shape's Heesch number among all rigid motions can only be the same or higher.
 
 `draw.py <tiling> <n> <index>` draws a shape's coronas to SVG.
 
+## Phase 4: open rep-tile cases
+
+`reptile.py <shape> <k>…` asks whether k² copies of a polyomino tile it scaled
+by k (rep-k²).
+- It is an exact cover, solved by CaDiCaL. The variables are every placement
+  of the shape (eight orientations) inside the scaled region, with exactly one
+  placement on each cell.
+- `--blocks m` also offers every rectangle the shape tiles with ≤ m copies as
+  a single piece. Gardner's hexominoes pair into 3 × 4 rectangles. A block is
+  real copies, so a solution found this way is a genuine rep-tiling. It is
+  expanded back into single pieces and checked before it is written. It makes
+  "yes" easier to find but cannot help prove "no".
+- Solutions go to `results/reptile-<shape>-<k>.txt`.
+
+The targets are Gardner's three hexominoes. Shimizu, Kobayashi, Uehara et al.
+("Solving Rep-tile by Computers", arXiv 2110.05184, 2021) settled them to
+k = 25, except for these, where every solver timed out (clingo after 12 hours,
+NaPS after 2 days):
+
+| Shape | Open k | Known yes | Known no |
+|---|---|---|---|
+| stair `stair` | 19, 20, 21, 22 | 11, 12, 13, 23, 24, 25 | 2–10, 14–18 |
+| F `F` | 18, 22 | 8, 9, 12, 13, 15–17, 19–21, 23–25 | 2–7, 10, 11, 14 |
+
+The paper's 2024 version (Springer) may have settled some of these. It is
+paywalled, and we have not seen it.
+
+Validated against every settled case tried: J k ≤ 7, F k ≤ 9, stair k ≤ 14.
+Stair k = 14 (no) takes 5 s here.
+
+The open cases run for hours or days. To run them on a laptop:
+
+```sh
+uv venv research/.venv --python 3.13 && uv pip install --python research/.venv/bin/python python-sat
+caffeinate -i research/.venv/bin/python research/reptile.py stair 19 &   # one process per case
+caffeinate -i research/.venv/bin/python research/reptile.py stair 19 --blocks 2 &
+```
+
 ## Next
 
 - Push the fanned hexagonal dual, and the other grids, to larger n on a laptop
   (`run-all.sh`, `JOBS=` sets the parallelism): the hunt for H ≥ 7.
-- Phase 4: open rep-tile cases.
+- The open rep-tile cases above, on a laptop, for as long as they take.
 
-Long runs belong on a laptop: they are resumable batches that write results
-here.
+Long runs belong on a laptop. The Heesch sweeps are batches, one result
+file per tiling and size, so a stopped sweep is rerun only for what is
+missing. A rep-tile search is one SAT run: it cannot resume, so give it a
+machine that stays up.
