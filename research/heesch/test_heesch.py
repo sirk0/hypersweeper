@@ -50,10 +50,10 @@ def test_tally(name, classes, hc, hh):
 @pytest.mark.parametrize(
     ("name", "index", "hc", "hh"),
     [
-        ("square-7", 1, 0, 1),  # a heptomino whose 1-corona must hold a hole
-        ("square-7", 104, 1, 1),
-        ("hexagon-7", 180, 0, 0),  # no corona at all
-        ("hexagon-7", 295, 0, 1),
+        ("square-7", 104, 0, 1),  # a heptomino whose 1-corona must hold a hole
+        ("square-7", 8, 1, 1),
+        ("hexagon-7", 331, 0, 0),  # no corona at all
+        ("hexagon-7", 124, 0, 1),
     ],
 )
 def test_heesch_number(name, index, hc, hh):
@@ -64,9 +64,10 @@ def test_heesch_number(name, index, hc, hh):
 
 def test_tiler_found_periodic():
     data = load("square-7")
-    rec = classify(data["grid"], data["forms"]["43"])
+    # the heptomino slowest to tile: no period of fewer than 4 copies
+    rec = classify(data["grid"], data["forms"]["7"])
     assert rec["class"] == "tiler"
-    shape = Shape(data["grid"], data["forms"]["43"]["orientations"])
+    shape = Shape(data["grid"], data["forms"]["7"]["orientations"])
     assert periodic_tiling(shape, 4)
 
 

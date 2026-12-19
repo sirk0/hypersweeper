@@ -64,7 +64,49 @@ Its inputs are small slices of the exported forms in `fixtures/`
 
 ## Results
 
-RESULTS
+All 28 Laves and 2-isohedral grids were swept at n = 3–7, and the fanned
+hexagonal dual to n = 10: 150 runs over 31 tilings, regular grids included.
+`results/heesch-summary.json` has every run's counts, each non-tiler with
+H_h ≥ 2 with its cells and coronas (`notable`), and the large-period tilers
+(`largePeriod`).
+
+- **No shape is unresolved.** Every polyform here either tiles periodically or
+  provably does not tile.
+- **A hexiform with H_c = H_h = 4.** This is hexiform #4 at n = 6 on the fanned
+  hexagonal dual (`fannedhexdual`), cells
+  `[[0,0,0],[1,0,0],[2,0,0],[3,0,0],[4,0,0],[6,0,0]]`.
+  - Its coronas are concentric rings of 6, 12, 18 and 24 copies, 61 copies in
+    all: `results/corona-fannedhexdual-6-4.png`.
+  - A 5-corona is UNSAT under CaDiCaL, Glucose and MiniSat alike.
+  - The 4-corona was checked directly from its cells (`test_heesch.py`): no
+    overlap, no hole.
+  - For scale: in Kaplan's tables, H_c = 3 first appears among polyominoes at
+    n = 17, and H_c = 4 among polyhexes at n = 11.
+- **Heesch number 3** (H_c = H_h = 3 unless noted):
+
+  | Grid | n | Index | Coronas |
+  |---|---|---|---|
+  | fanned hexagonal dual | 5 | 20 | 5, 13, 23 |
+  | fanned hexagonal dual | 8 | 31 | 6, 12, 18 |
+  | fanned hexagonal dual | 9 | 1684 | 6, 12, 18 |
+  | hexagons | 7 | 255 | 6, 13, 19 — Kaplan's |
+  | hexagons | 7 | 249 | H_c = 2, H_h = 3 — Kaplan's |
+  | `studdedtridual` | 5 | 56 | H_c = 2, H_h = 3 |
+
+  Nothing above 2 on the fanned hexagonal dual at n = 7 or 10.
+- **Large-period tilers.** A few shapes pass all six coronas and are then found
+  to tile. Each needs exactly 12 copies per period: the periodic test tries
+  every period in ascending order, and none with fewer copies tiles.
+  - `cairo` n = 7 #290 and #756;
+  - `deltoidal` n = 6 #28 (a hexakite);
+  - `kisrhombille` n = 7 #16 and #53;
+  - `rhombille` n = 7 #30;
+  - `tetrakis` n = 7 #21.
+
+  Polyforms whose every tiling needs many copies per period are studied in
+  their own right (the *isohedral number*), so these may deserve a look.
+- **Caveat:** these are Heesch numbers *on the grid*, Kaplan's convention for
+  polyforms. Copies are placed only where they are unions of grid cells.
 
 ## Run
 

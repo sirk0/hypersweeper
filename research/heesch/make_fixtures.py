@@ -15,8 +15,8 @@ FORMS = HERE.parent / "polyforms" / "results"
 CASES = [
     ("triangle", 7, None),
     ("hexagon", 6, None),
-    ("square", 7, [1, 43, 104]),
-    ("hexagon", 7, [180, 295]),
+    ("square", 7, [7, 8, 104]),
+    ("hexagon", 7, [124, 331]),
     ("fannedhexdual", 6, None),
 ]
 

@@ -87,7 +87,8 @@ index names the same shape however the file was made.
   - Orbit numbers, representative cells and the order of forms came from the
     window, which grows with n.
   - So re-exporting for larger n renumbered results already written: the
-    fanned hexagonal dual's Heesch-4 form stopped being index 6.
+    fanned hexagonal dual's Heesch-4 form stopped being index 6 (it is #4
+    in the canonical order).
   - Fixed: canonical basis, orbits numbered by residue, coordinates measured
     from the residue, canonical sort in the exporter. Everything was
     re-exported and the Heesch sweeps rerun.
