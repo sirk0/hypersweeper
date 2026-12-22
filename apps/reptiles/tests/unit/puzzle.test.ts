@@ -253,7 +253,8 @@ describe("puzzle", () => {
   // tests/unit/stars.test.ts is theirs — nor the girih tilings:
   // tests/unit/girih.test.ts — nor the Heesch shapes: tests/unit/heesch.test.ts
   // — nor the polyform levels: tests/unit/polyformLevels.test.ts —
-  // nor the convex tilings: tests/unit/convex.test.ts)
+  // nor the convex tilings: tests/unit/convex.test.ts — nor the wedge spiral:
+  // tests/unit/wedge.test.ts)
   const unturned = BOARD_LEVELS.filter(
     (l) =>
       !l.window?.turned &&
@@ -268,6 +269,7 @@ describe("puzzle", () => {
       !l.heesch &&
       !l.polyform &&
       !l.convex &&
+      l.key !== "wedgespiral" &&
       !l.decor,
   ).map((l) => l.key);
   /** A board past a tiling's first, cut from Hypersweeper's template as
@@ -648,7 +650,8 @@ describe("puzzle", () => {
   // The spirals: every one of Hypersweeper's but the brick rings (a square of
   // bricks, as easily laid in stacked rows), one tile each, wound round a
   // centre the board keeps.
-  const spirals = LEVELS.filter((l) => l.group === "spiral");
+  // — and one of Rep-tiles' own, the wedges (tests/unit/wedge.test.ts)
+  const spirals = LEVELS.filter((l) => l.group === "spiral" && l.key !== "wedgespiral");
   it("has Hypersweeper's spirals, in its order", () => {
     const theirs = (catalog.menu.spiral as string[]).filter((m) => m !== "brickrings");
     expect(spirals.map((l) => l.key)).toEqual(theirs);
@@ -812,6 +815,13 @@ describe("puzzle", () => {
   it("colours a second kind with as many sides as another apart", () => {
     expect(levelByKey("trihex")!.colours).toEqual(["sides-3", "sides-6"]);
     expect(levelByKey("hexrowsdual")!.colours).toEqual(["sides-4", "sides-4 twin"]);
+    // and a third apart from both
+    for (const key of ["sevenfold", "twelvefold"])
+      expect(levelByKey(key)!.colours, key).toEqual([
+        "sides-4",
+        "sides-4 twin",
+        "sides-4 twin third",
+      ]);
     // a jigsaw is one colour, its tiles coloured by shape as its plain
     // board's are: a twin just where that board has one
     for (const jig of LEVELS.filter((l) => l.decor?.jigsaw)) {
@@ -823,7 +833,8 @@ describe("puzzle", () => {
     );
     // and the aperiodic tilings of two quadrilaterals: Penrose's two rhombi,
     // his kite and dart, Ammann–Beenker's square and rhombus; Robinson's two
-    // triangles (with no rule level: theirs asks nothing); and the isogonal
+    // triangles (with no rule level: theirs asks nothing), and the sevenfold and
+    // twelvefold rhombi; and the isogonal
     // tilings of one polygon in two or three sizes — each with its lined
     // boards, which keep the plain board's classes (a coloured one is in its
     // paints); and the girih tilings with both the six-sided hexagon and
@@ -848,6 +859,7 @@ describe("puzzle", () => {
       "pythagorean.lines",
       "pythagorean.lines2",
       "robinson",
+      "sevenfold",
       "snubelongated2dual",
       "snubelongated2dual.lines",
       "snubelongated2dual.lines2",
@@ -863,6 +875,7 @@ describe("puzzle", () => {
       "threescaletri",
       "threescaletri.lines",
       "threescaletri.lines2",
+      "twelvefold",
     ]);
   });
 

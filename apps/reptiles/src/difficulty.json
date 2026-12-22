@@ -4223,6 +4223,14 @@
     "seen": 67,
     "hidden": 16
   },
+  "wedgespiral": {
+    "score": 1.661,
+    "presses": 15,
+    "flips": 0,
+    "fits": 306,
+    "seen": 150,
+    "hidden": 40
+  },
   "penrose": {
     "score": 1.506,
     "presses": 5,
@@ -4606,6 +4614,134 @@
     "fits": 519,
     "seen": 36,
     "hidden": 94
+  },
+  "sevenfold": {
+    "score": 1.87,
+    "presses": 7,
+    "flips": 0,
+    "fits": 410,
+    "seen": 81,
+    "hidden": 232
+  },
+  "sevenfold-2": {
+    "score": 1.865,
+    "presses": 8,
+    "flips": 0,
+    "fits": 368,
+    "seen": 54,
+    "hidden": 212
+  },
+  "sevenfold-3": {
+    "score": 1.92,
+    "presses": 9,
+    "flips": 0,
+    "fits": 368,
+    "seen": 77,
+    "hidden": 190
+  },
+  "sevenfold-4": {
+    "score": 1.943,
+    "presses": 9,
+    "flips": 0,
+    "fits": 420,
+    "seen": 46,
+    "hidden": 266
+  },
+  "sevenfold-5": {
+    "score": 1.929,
+    "presses": 9,
+    "flips": 0,
+    "fits": 378,
+    "seen": 62,
+    "hidden": 215
+  },
+  "sevenfold-6": {
+    "score": 1.926,
+    "presses": 9,
+    "flips": 0,
+    "fits": 375,
+    "seen": 68,
+    "hidden": 206
+  },
+  "sevenfold-7": {
+    "score": 1.897,
+    "presses": 8,
+    "flips": 0,
+    "fits": 398,
+    "seen": 68,
+    "hidden": 229
+  },
+  "sevenfold-8": {
+    "score": 1.864,
+    "presses": 8,
+    "flips": 0,
+    "fits": 363,
+    "seen": 61,
+    "hidden": 201
+  },
+  "twelvefold": {
+    "score": 1.708,
+    "presses": 6,
+    "flips": 0,
+    "fits": 380,
+    "seen": 51,
+    "hidden": 216
+  },
+  "twelvefold-2": {
+    "score": 1.684,
+    "presses": 6,
+    "flips": 0,
+    "fits": 349,
+    "seen": 74,
+    "hidden": 165
+  },
+  "twelvefold-3": {
+    "score": 1.799,
+    "presses": 8,
+    "flips": 0,
+    "fits": 357,
+    "seen": 66,
+    "hidden": 186
+  },
+  "twelvefold-4": {
+    "score": 1.859,
+    "presses": 10,
+    "flips": 0,
+    "fits": 353,
+    "seen": 52,
+    "hidden": 190
+  },
+  "twelvefold-5": {
+    "score": 1.748,
+    "presses": 7,
+    "flips": 0,
+    "fits": 343,
+    "seen": 61,
+    "hidden": 179
+  },
+  "twelvefold-6": {
+    "score": 1.78,
+    "presses": 8,
+    "flips": 0,
+    "fits": 353,
+    "seen": 59,
+    "hidden": 185
+  },
+  "twelvefold-7": {
+    "score": 1.781,
+    "presses": 8,
+    "flips": 0,
+    "fits": 341,
+    "seen": 50,
+    "hidden": 186
+  },
+  "twelvefold-8": {
+    "score": 1.801,
+    "presses": 8,
+    "flips": 0,
+    "fits": 372,
+    "seen": 36,
+    "hidden": 227
   },
   "tile11": {
     "score": 1.939,

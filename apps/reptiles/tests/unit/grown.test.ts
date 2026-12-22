@@ -75,9 +75,45 @@ describe.each(GROWN.map((g) => [g.key, g] as const))("the grown tiling %s", (key
     expect(level.grown).toEqual({ depth: grown.depth, keep: grown.keep });
     expect(level.cells).toHaveLength(grown.keep);
     expect(level.region).toHaveLength(1);
-    expect(PATCH_MARKED).toContain(key);
+    expect(PATCH_MARKED.includes(key)).toBe(!grown.plain);
     const keys = LEVELS.map((l) => l.key);
     expect(keys.indexOf(key)).toBeGreaterThan(keys.indexOf(grown.after));
+  });
+});
+
+describe("the multigrid tilings", () => {
+  it("are rhombi of unit sides, each kind one shape, all of them in the tray", () => {
+    for (const [key, angles] of [
+      ["sevenfold", [180 / 7, 360 / 7, 540 / 7]],
+      ["twelvefold", [30, 60, 90]],
+    ] as const) {
+      const { ring, cells, kinds } = grownWindow(key, 2, null);
+      const found = new Map<number, number>();
+      cells.forEach((c, i) => {
+        c.forEach((v, j) => expect(ring.eq(norm(ring, v, c[(j + 1) % 4]!), ring.one)).toBe(true));
+        const area = signedArea(c.map((v) => ring.toXY(v)));
+        const angle = (Math.asin(Math.min(1, area)) * 180) / Math.PI;
+        expect(angle).toBeCloseTo(found.get(kinds[i]!) ?? angle, 4);
+        found.set(kinds[i]!, angle);
+      });
+      const sorted = [...found.values()].sort((a, b) => a - b);
+      expect(sorted).toHaveLength(3);
+      sorted.forEach((a, i) => expect(a).toBeCloseTo(angles[i]!, 4));
+      expect(levelByKey(key)!.tiles).toHaveLength(3);
+      expect(levelByKey(key)!.mirror).toBe(false);
+    }
+  });
+
+  it("is sevenfold about its middle", () => {
+    const { ring, cells } = grownWindow("sevenfold", 2, null);
+    const key = (c: Cyc[]): string =>
+      c
+        .map((v) => ring.key(v))
+        .sort()
+        .join("|");
+    // the middle: every direction's first step, whose sum is 0
+    const all = new Set(cells.map(key));
+    for (const c of cells) expect(all.has(key(c.map((v) => ring.mul(v, ring.zeta(4)))))).toBe(true);
   });
 });
 

@@ -797,9 +797,9 @@ every board and writes to `src/markedBoards.json` those where it makes the
 very same tray as on its first board (`sameTray`: each tile the other's
 turned, marks and all, on whichever side it rests — a window can show a
 colouring's tiles in more ways or fewer: 107 of 1632 do): 1525 boards
-past the first, 2653 levels in all — and the jigsaws, on the boards their
+past the first, 2670 levels in all — and the jigsaws, on the boards their
 colourings are, 809 more, and the vertex rules, on every board, 33 more:
-3495. Run it after `npm run boards`,
+3512. Run it after `npm run boards`,
 `colourings` or `levels`, then `npm run difficulty`;
 `tests/unit/difficulty.test.ts` builds every listed one and holds it to that,
 and `tests/unit/boards.test.ts` to its numbering.
@@ -841,7 +841,7 @@ tilings beside them, which Hypersweeper has not), then spirals and
 aperiodic ones, and the uniform tilings again with every point held to their
 vertex configuration (`Level.rule`, the `.vertex` levels above).
 
-**Status: 177 tilings in seventeen sections, then 220 matching rules (lines on the eleven uniform tilings, nineteen of the twenty 2-uniform ones, twenty-eight of the thirty star tilings, the eight Laves tilings, the twenty 2-isohedral ones, four of the five bonds, the three pentagonal tilings and the six isogonal ones, Penrose's arrows on his rhombi and his kites and darts, and a rule read off its patch on each of the eight other aperiodic levels that ask one, four of the five spirals and sixteen of the seventeen rep-tiles laid by a rule) and 270 colourings of the uniform, 2-uniform, star, Laves and 2-isohedral tilings, four of the bonds, the three pentagonal tilings and the six isogonal ones, Ammann–Beenker, Klaassen's spiral and six rep-tiles in three more, then 210 of those colourings again as jigsaws, and a vertex rule on seven of the eight uniform tilings, every marking on every board of its tiling that it makes the same tray on, 3495 levels in all (see Boards above), deployed at <https://tiling-games.pages.dev/rep-tiles/>** — named as
+**Status: 180 tilings in seventeen sections, then 220 matching rules (lines on the eleven uniform tilings, nineteen of the twenty 2-uniform ones, twenty-eight of the thirty star tilings, the eight Laves tilings, the twenty 2-isohedral ones, four of the five bonds, the three pentagonal tilings and the six isogonal ones, Penrose's arrows on his rhombi and his kites and darts, and a rule read off its patch on each of the eight other aperiodic levels that ask one, four of the five spirals and sixteen of the seventeen rep-tiles laid by a rule) and 270 colourings of the uniform, 2-uniform, star, Laves and 2-isohedral tilings, four of the bonds, the three pentagonal tilings and the six isogonal ones, Ammann–Beenker, Klaassen's spiral and six rep-tiles in three more, then 210 of those colourings again as jigsaws, and a vertex rule on seven of the eight uniform tilings, every marking on every board of its tiling that it makes the same tray on, 3512 levels in all (see Boards above), deployed at <https://tiling-games.pages.dev/rep-tiles/>** — named as
 Hypersweeper names its families (`menu.familyLabels` in `data/catalog.json`):
 *Regular* (4⁴, 3⁶, 6³), *Uniform* (the other eight uniform tilings, 3.6.3.6 to
 4.6.12), *2-uniform* (all twenty, named as Hypersweeper's catalog writes them,
@@ -911,13 +911,15 @@ one board each, no markings), *Spirals* (five of Hypersweeper's six — the
 phyllotactic hexagons, Klaassen's heptagon, Klaassen's pentagons at five-,
 six- and seven-fold — one tile each, wound round a centre, 24 to 30 of them
 kept as Hypersweeper trims its board, a whole number of arms where that is
-squarest; the brick rings are left out, a square of bricks laid as easily in
+squarest; then the **wedge spiral** (`?level=wedgespiral`), Rep-tiles' own: a
+wheel of eight bent wedges a turn, two rows deep, half of it slid one side
+along a cut, 32 tiles, plain only; the brick rings are left out, a square of bricks laid as easily in
 stacked rows) and *Aperiodic* (all four of Hypersweeper's — Penrose's rhombi,
 his kites and darts, Ammann–Beenker's squares and rhombi, the Spectre — each
 the centred window of its builder's patch, 24 to 33 tiles, the sun or star in
 the middle; any cover wins, so the matching rules that keep the other three
 aperiodic are not enforced — the Spectre, never flipped, needs none — then
-three that Rep-tiles grows itself (`GROWN` in `src/geometry/grown.ts`), which
+five that Rep-tiles grows itself (`GROWN` in `src/geometry/grown.ts`), which
 Hypersweeper has no board for, none ever flipped: after Penrose's rhombi
 **Penrose's pentagons** (`?level=penrosep1`), his first tiling, P1 —
 pentagons, five-pointed stars, boats and thin 36° diamonds, 31 tiles round the
@@ -936,6 +938,10 @@ decagon, hexagon and bowtie cut τ² smaller, the small tiles straddling the
 big one's sides — 27 tiles round the decagon, which a cut keeps at the
 middle, ringed by hexagons and bowties whose ratio tends to τ, so it never
 repeats; its strapwork drawn as the periodic girih levels' is, then
+**the sevenfold and twelvefold rhombi** (`?level=sevenfold`, `twelvefold`),
+de Bruijn's multigrid with seven directions — three rhombi, 37 tiles round the
+sevenfold middle — and with six over half a turn — squares, 60° rhombi and 30°
+ones, 40 tiles — plain only (`GrownTiling.plain`), then
 **the hat's family**, cut from the patch Hypersweeper's three boards of it are
 (`hatMetatiles` in `@tiling/geometry`) but windowed Rep-tiles' own way (`?level=hat`,
 `?level=turtle`, `?level=hatmetatiles`): *the hat*, Tile(1,√3), the first
@@ -1282,6 +1288,12 @@ tray tile's middle are on screen).
   all come from this one entry (`grownLevel`, `grownBoards` in `levels.ts`).
   `tests/unit/grown.test.ts` is the oracle: no overlap and no gap, every tile
   its kind's first turned, and each tiling's own facts below.
+- `src/geometry/multigrid.ts` — rhombus tilings by de Bruijn's multigrid, a
+  rhombus for each crossing of two lines: `SEVENFOLD` in ℤ[ζ28] and
+  `TWELVEFOLD` in ℤ[ζ12]. Only the counts of lines are read from floats, and a
+  crossing too near a third line throws; the corners are exact.
+- `src/geometry/wedge.ts` — the wedge spiral, in ℤ[ζ16], reached through
+  `spiralPatch` as the others are; `tests/unit/wedge.test.ts` is its oracle.
 - `src/geometry/robinson.ts` — Robinson's triangles: the kites-and-darts
   patch (`aperiodicPatch("kitedart", …)`) with every tile cut along its axis,
   the diagonal through its two corners whose sides are equal, so exact in
