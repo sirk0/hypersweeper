@@ -875,6 +875,7 @@ describe("puzzle", () => {
         .map((l) => l.key)
         .sort(),
     ).toEqual([
+      "chevronhexagon",
       "dodecarhombitrihexdual",
       "drafter",
       "fish",
@@ -897,6 +898,7 @@ describe("puzzle", () => {
       "horseshoe",
       "kisrhombille",
       "kissingtriangles",
+      "octiamondhexagon",
       "pentagon13",
       "pentagon15",
       "ppentomino",
@@ -905,9 +907,11 @@ describe("puzzle", () => {
       "righttrapezoid",
       "socolartaylor",
       "sphinx",
+      "sphinxtriangle",
       "squaretrihex2dual",
       "squaretrihexdual",
       "stretchedchair",
+      "tetrahextriangle",
       "tritrunctrihexdual",
       "turtle",
     ]);

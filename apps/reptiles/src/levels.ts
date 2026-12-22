@@ -841,7 +841,7 @@ export const GROUPS = [
     key: "packing",
     // (Hypersweeper has no such family, so no label of its for it)
     name: "Packings",
-    hint: "One awkward shape, filling a rectangle or a triangle exactly",
+    hint: "One shape, filling a plain outline exactly: a rectangle, a triangle, a hexagon",
   },
   {
     key: "spiral",

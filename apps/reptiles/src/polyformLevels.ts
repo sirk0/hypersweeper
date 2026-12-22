@@ -1,6 +1,6 @@
 // The polyform levels: a polyomino, polyiamond or polyhex, and copies of it
 // filling a big copy of itself (the rep-tiles Hypersweeper has no board for)
-// or a plain outline, a rectangle or a triangle (the packings). The covers
+// or a plain outline, a rectangle, a triangle, a hexagon (the packings). The covers
 // were solved by research/reptiles/export-levels.py, which writes
 // src/polyformLevels.json: each copy its grid cells. Here each cell is laid
 // out exactly and each copy's cells joined into its one outline.
