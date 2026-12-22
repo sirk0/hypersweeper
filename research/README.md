@@ -27,6 +27,8 @@ what to try next. Start there.
   [python-sat](https://pysathq.github.io/), so the games never need them.
   - `heesch/heesch.py` computes Heesch numbers and runs the periodic tiling
     test.
+  - `heesch/freeplace.py` proves that a shape tiles nothing wherever its
+    copies lie, not only on its grid. It needs no SAT solver.
   - `reptiles/reptile.py` searches for rep-tiles by exact cover.
   - Their tests use small cases only and run in CI's `research` job (about 15
     seconds). `make lint` covers them too.

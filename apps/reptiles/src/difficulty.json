@@ -4815,6 +4815,22 @@
     "seen": 2585,
     "hidden": 48
   },
+  "heesch2omino": {
+    "score": 1.511,
+    "presses": 6,
+    "flips": 3,
+    "fits": 424,
+    "seen": 210,
+    "hidden": 97
+  },
+  "heesch2kite": {
+    "score": 1.72,
+    "presses": 10,
+    "flips": 3,
+    "fits": 503,
+    "seen": 275,
+    "hidden": 76
+  },
   "heesch2fan": {
     "score": 2.195,
     "presses": 11,
@@ -4822,6 +4838,22 @@
     "fits": 871,
     "seen": 627,
     "hidden": 81
+  },
+  "heesch2drafter": {
+    "score": 2.234,
+    "presses": 11,
+    "flips": 6,
+    "fits": 623,
+    "seen": 402,
+    "hidden": 92
+  },
+  "heesch2rhomb": {
+    "score": 2.319,
+    "presses": 11,
+    "flips": 6,
+    "fits": 1176,
+    "seen": 738,
+    "hidden": 268
   },
   "heesch2hex": {
     "score": 2.408,
@@ -4831,13 +4863,29 @@
     "seen": 2591,
     "hidden": 1071
   },
-  "heesch3hex": {
-    "score": 2.297,
-    "presses": 15,
-    "flips": 8,
-    "fits": 8950,
-    "seen": 6317,
-    "hidden": 1840
+  "heesch2penta": {
+    "score": 2.612,
+    "presses": 11,
+    "flips": 6,
+    "fits": 1131,
+    "seen": 854,
+    "hidden": 93
+  },
+  "heesch2nona": {
+    "score": 2.725,
+    "presses": 13,
+    "flips": 3,
+    "fits": 2082,
+    "seen": 1690,
+    "hidden": 187
+  },
+  "heesch2hept": {
+    "score": 2.813,
+    "presses": 13,
+    "flips": 6,
+    "fits": 4034,
+    "seen": 3198,
+    "hidden": 440
   },
   "heesch3fan": {
     "score": 2.068,
@@ -4846,6 +4894,22 @@
     "fits": 2991,
     "seen": 2062,
     "hidden": 610
+  },
+  "heesch3nona": {
+    "score": 2.094,
+    "presses": 11,
+    "flips": 6,
+    "fits": 4959,
+    "seen": 3870,
+    "hidden": 657
+  },
+  "heesch3hex": {
+    "score": 2.297,
+    "presses": 15,
+    "flips": 8,
+    "fits": 8950,
+    "seen": 6317,
+    "hidden": 1840
   },
   "heesch4fan": {
     "score": 1.894,
