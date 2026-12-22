@@ -17,6 +17,7 @@ import {
   type ExactTiles,
 } from "@tiling/geometry";
 import { exactPatch, type ExactPatch } from "./exact";
+import { wedgePatch } from "./wedge";
 
 /** Hypersweeper's spiral builders, by mode: (rings, keep) → exact tiles. */
 const SPIRALS: Record<string, (rings: number, keep: number | null) => ExactTiles> = {
@@ -29,9 +30,14 @@ const SPIRALS: Record<string, (rings: number, keep: number | null) => ExactTiles
 
 export const SPIRAL_MODES = Object.keys(SPIRALS);
 
+/** The spiral Hypersweeper has no board for, and how many rows deep its level
+ * is: the whole of its patch, 32 tiles. */
+export const WEDGE_SPIRAL = { key: "wedgespiral", name: "Wedge spiral", rings: 2 } as const;
+
 /** The spiral `mode` grown `rings` out, trimmed to its `keep` centremost
  * tiles — or, with `keep` null, all of it (the patch its marks are read off). */
 export function spiralPatch(mode: string, rings: number, keep: number | null): ExactPatch {
+  if (mode === WEDGE_SPIRAL.key) return wedgePatch(rings);
   const build = SPIRALS[mode];
   if (!build) throw new Error(`no spiral ${mode}`);
   return exactPatch(build(rings, keep));

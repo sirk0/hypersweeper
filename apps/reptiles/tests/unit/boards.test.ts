@@ -110,6 +110,8 @@ describe("boards", () => {
       "robinson",
       "ammannbeenker",
       "girih",
+      "sevenfold",
+      "twelvefold",
       "tile11",
       "spectre",
       "mystic",

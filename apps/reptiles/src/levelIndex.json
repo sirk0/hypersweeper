@@ -650,6 +650,7 @@
     "name": "Pentagonal spiral (7-fold)",
     "group": "spiral"
   },
+  { "key": "wedgespiral", "label": "Wedge spiral", "name": "Wedge spiral", "group": "spiral" },
   { "key": "penrose", "label": "Penrose rhombi", "name": "Penrose rhombi", "group": "aperiodic" },
   {
     "key": "penrosep1",
@@ -679,6 +680,18 @@
     "key": "girih",
     "label": "A girih decagon, hexagons and bowties, cut τ² smaller over and over: it never repeats",
     "name": "Girih",
+    "group": "aperiodic"
+  },
+  {
+    "key": "sevenfold",
+    "label": "Three rhombi in seven directions, as Penrose's two are in five",
+    "name": "Sevenfold rhombi",
+    "group": "aperiodic"
+  },
+  {
+    "key": "twelvefold",
+    "label": "Squares, wide rhombi and thin ones, in twelve directions",
+    "name": "Twelvefold rhombi",
     "group": "aperiodic"
   },
   { "key": "tile11", "label": "Tile(1,1)", "name": "Tile(1,1)", "group": "aperiodic" },

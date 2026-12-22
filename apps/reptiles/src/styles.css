@@ -79,6 +79,8 @@
   --tile-star-2-edge: #34458a;
   --tile-twin: #d68aa6;
   --tile-twin-edge: #7d3453;
+  --tile-third: #6fb5b0;
+  --tile-third-edge: #245f5b;
   --tile-pieces: #9aa3b5;
   --tile-pieces-edge: #48505f;
   --tile-heesch: #c9ad86;
@@ -183,6 +185,8 @@
     --tile-star-2-edge: #c3cff2;
     --tile-twin: #b8708c;
     --tile-twin-edge: #f2c0d2;
+    --tile-third: #4f9c94;
+    --tile-third-edge: #b2e0da;
     --tile-pieces: #7c859a;
     --tile-pieces-edge: #d3d9e6;
     --tile-heesch: #a68c67;
@@ -258,6 +262,8 @@
   --tile-star-2-edge: #c3cff2;
   --tile-twin: #b8708c;
   --tile-twin-edge: #f2c0d2;
+  --tile-third: #4f9c94;
+  --tile-third-edge: #b2e0da;
   --tile-pieces: #7c859a;
   --tile-pieces-edge: #d3d9e6;
   --tile-heesch: #a68c67;
@@ -760,6 +766,11 @@ button.primary {
   stroke: var(--tile-twin-edge);
 }
 
+.tile.third {
+  fill: var(--tile-third);
+  stroke: var(--tile-third-edge);
+}
+
 .tile.paint-0 {
   fill: var(--paint-0);
   stroke: var(--paint-0-edge);
@@ -927,6 +938,10 @@ button.primary {
 
 .tile-edge.twin {
   stroke: var(--tile-twin-edge);
+}
+
+.tile-edge.third {
+  stroke: var(--tile-third-edge);
 }
 
 .tile-edge.paint-0 {

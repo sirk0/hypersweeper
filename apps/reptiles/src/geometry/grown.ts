@@ -9,6 +9,7 @@
 
 import type { Cyc, Ring } from "./cyclotomic";
 import { centredWindow } from "./hat";
+import { SEVENFOLD, TWELVEFOLD, multigridPatch } from "./multigrid";
 import { mysticPatch } from "./mystic";
 import { p1Grown } from "./penroseP1";
 import { robinsonPatch } from "./robinson";
@@ -36,6 +37,8 @@ export interface GrownTiling {
    * middle (Penrose's pentagons, whose middle is a ring of pentagons, a star
    * the nearest five tiles away). */
   centreOn?: number;
+  /** Plain only: no rule or colouring is read off its patch. */
+  plain?: true;
   /** The level the catalog lists it after. */
   after: string;
   /** The whole patch grown `depth` times. */
@@ -72,6 +75,26 @@ export const GROWN: readonly GrownTiling[] = [
     keep: 33,
     after: "spectre",
     patch: mysticPatch,
+  },
+  {
+    key: "sevenfold",
+    name: "Sevenfold rhombi",
+    label: "Three rhombi in seven directions, as Penrose's two are in five",
+    depth: 2,
+    keep: 37,
+    plain: true,
+    after: "girih",
+    patch: (depth) => multigridPatch(SEVENFOLD, 2 ** depth),
+  },
+  {
+    key: "twelvefold",
+    name: "Twelvefold rhombi",
+    label: "Squares, wide rhombi and thin ones, in twelve directions",
+    depth: 2,
+    keep: 40,
+    plain: true,
+    after: "sevenfold",
+    patch: (depth) => multigridPatch(TWELVEFOLD, 2 ** depth),
   },
 ];
 

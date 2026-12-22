@@ -38,7 +38,7 @@ import { CONVEX_TILINGS, convexWindow } from "./geometry/convex";
 import { lavesWindow } from "./geometry/laves";
 import { piecePatch, piecePatchFrames } from "./geometry/pieces";
 import { repTilePatch } from "./geometry/repTile";
-import { spiralPatch } from "./geometry/spiral";
+import { WEDGE_SPIRAL, spiralPatch } from "./geometry/spiral";
 import { aperiodicPatch } from "./geometry/aperiodic";
 import { SOCOLAR_TAYLOR_PATCH, socolarTaylorPatch, stCell } from "./geometry/socolarTaylor";
 import { hatFrames, hatPatch, type HatTile } from "./geometry/hat";
@@ -121,7 +121,7 @@ export interface Level {
   /** Per kind, its tiles' CSS classes: `sides-<n>`, coloured by side count —
    * or `pieces`, for a tile of several — and `twin` too on a kind coloured as
    * one before it (the two quadrilaterals of a 2-isohedral level), so the two
-   * look apart. */
+   * look apart — and `third` on any after that (the third of three rhombi). */
   colours: string[];
   /** Tiles may be mirrored as well as turned. */
   mirror: boolean;
@@ -501,10 +501,10 @@ function makeLevel(
           : `sides-${sides(s)}`;
   const colours = tiles.map((t, i) => {
     if (paints) return `${colour(t)} paint paint-${kinds[i]!.paint}`;
-    const twin = tiles.slice(0, i).some((u) => colour(u) === colour(t));
+    const before = tiles.slice(0, i).filter((u) => colour(u) === colour(t)).length;
     // a second kind of star is a colour of its own, not the rose twin
-    if (twin && colour(t) === "star") return "star star-2";
-    return `${colour(t)}${twin ? " twin" : ""}`;
+    if (before && colour(t) === "star") return "star star-2";
+    return `${colour(t)}${before ? " twin" : ""}${before > 1 ? " third" : ""}`;
   });
   const region = outline(ring, cells.flat());
   let regionCurves: Bulge[][] | undefined;
@@ -1178,6 +1178,16 @@ function spiralLevel(mode: string, rings: number, keep: number): Level {
   return {
     ...makeLevel(mode, label, ring, whole(cells), "spiral", [], label),
     spiral: { rings, keep },
+  };
+}
+
+/** The wedge spiral's level (`geometry/wedge.ts`): the whole of its patch. */
+function wedgeLevel(): Level {
+  const { key, name, rings } = WEDGE_SPIRAL;
+  const { ring, cells } = spiralPatch(key, rings, null);
+  return {
+    ...makeLevel(key, name, ring, whole(cells), "spiral", [], name),
+    spiral: { rings, keep: cells.length },
   };
 }
 
@@ -1975,7 +1985,7 @@ export function jigsawOf(coloured: Level, size?: number): Level | null {
   const tiles = tilesAt(sz);
   const cells = coloured.cells.map(cut(sz));
   // one colour: each kind coloured by its shape, as on the plain board — a
-  // second shape of as many sides as one before it `twin`
+  // second shape of as many sides as one before it `twin`, a third `third`
   const shapes: { shape: Shape; cls: string }[] = [];
   const colours = tiles.map((t, i) => {
     const cls = coloured.colours[i]!.split(" ")[0]!;
@@ -1987,9 +1997,10 @@ export function jigsawOf(coloured: Level, size?: number): Level | null {
         turnsOntoPieces(shape, mirrored.pieces).length > 0,
     );
     if (at < 0) at = shapes.push({ shape: bare, cls }) - 1;
-    if (!shapes.slice(0, at).some((s) => s.cls === cls)) return cls;
+    const before = shapes.slice(0, at).filter((s) => s.cls === cls).length;
+    if (!before) return cls;
     // a second kind of star is a colour of its own, as on the plain board
-    return cls === "star" ? "star star-2" : `${cls} twin`;
+    return cls === "star" ? "star star-2" : `${cls} twin${before > 1 ? " third" : ""}`;
   });
   const decor = coloured.decor!;
   const label = `jigsaw, ${decor.label}`;
@@ -2369,14 +2380,15 @@ function kiteDartRulesLevel(plain: Level): Level {
 // -- matching rules and colourings read off an aperiodic patch -----------------
 
 /** The levels marked from their own patch (src/patchMarks.ts): every
- * aperiodic one and every spiral — a spiral is no more periodic than they
+ * aperiodic one but the sevenfold and twelvefold rhombi (`plain`), and every
+ * spiral but the wedges, which are plain for now — a spiral is no more periodic than they
  * are, its centre a point unlike any other — and every rep-tile, read off its
  * board, the whole of its patch (but the polyform ones, whose boards are a
  * solver's cover, laid by no rule). */
 export const PATCH_MARKED: string[] = [
   ...APERIODIC.map(([key]) => key),
   ...HAT_FAMILY.map(([key]) => key),
-  ...GROWN.map(({ key }) => key),
+  ...GROWN.filter((g) => !g.plain).map(({ key }) => key),
   "socolartaylor",
   ...SPIRALS.map(([mode]) => mode),
   ...REPTILES.map(([mode]) => mode),
@@ -2782,6 +2794,7 @@ const SECTIONS: { keys: string[]; byEase?: boolean }[] = [
       ...POLYFORM_LEVELS.map(({ key }) => maker(key, () => polyformLevel(key))),
       // The spirals: one tile, wound round a centre.
       ...SPIRALS.map(([mode, rings, keep]) => maker(mode, () => spiralLevel(mode, rings, keep))),
+      maker(WEDGE_SPIRAL.key, wedgeLevel),
       // The aperiodic tilings: a window onto a tiling that repeats nowhere.
       // (Penrose's two and Ammann–Beenker's, then — ten-fold as Penrose's
       // are — the self-similar girih pattern, then the Spectre's two)

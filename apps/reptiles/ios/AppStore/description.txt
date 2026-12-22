@@ -5,7 +5,7 @@ Rep-tiles is a puzzle on every other kind of floor. Cover the shape exactly with
 It starts gently with triangles and hexagons, and goes all the way to tilings that never repeat: Penrose's rhombi and his kites and darts, Ammann–Beenker, the Spectre, and the hat, the first single tile that only tiles the plane aperiodically.
 
 MORE THAN 3,400 LEVELS
-• 177 tilings in seventeen families: regular, uniform and 2-uniform; star polygons at fixed and adjustable angles; Laves, 2-isohedral, convex pentagons and hexagons, and girih; isogonal and brick bonds; rep-tiles, packings, spirals, aperiodic, and shapes that tile nothing at all (Heesch)
+• 180 tilings in seventeen families: regular, uniform and 2-uniform; star polygons at fixed and adjustable angles; Laves, 2-isohedral, convex pentagons and hexagons, and girih; isogonal and brick bonds; rep-tiles, packings, spirals, aperiodic, and shapes that tile nothing at all (Heesch)
 • Every tiling cut into several boards, each a level of its own
 • Matching rules and colourings: tiles with lines or coloured marks on their edges that must meet their partners, turning an easy board into a real puzzle
 • Jigsaws: the same colourings cut as knobs and sockets along every edge
