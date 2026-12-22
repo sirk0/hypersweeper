@@ -9,7 +9,16 @@ import re
 from pathlib import Path
 
 import pytest
-from reptile import SHAPES, blocks, normal, orientations, scaled, solve
+from reptile import (
+    SHAPES,
+    blocks,
+    diagonals,
+    normal,
+    orientations,
+    scaled,
+    solve,
+    unbalanced,
+)
 
 RESULTS = Path(__file__).resolve().parent / "results"
 
@@ -41,6 +50,26 @@ def test_blocks():
     assert [(max(r for r, _ in c) + 1, max(cc for _, cc in c) + 1) for c, _ in found] == [(3, 4)]
     ok, chosen, _, _ = solve(stair, 11, "cadical153", None, extra=found)
     assert ok and len(chosen) == 121
+
+
+def test_f_by_counting():
+    """The F is not rep-k² for any k = 2 (mod 4), the open cases 18 and 22
+    among them, and the count says nothing about any other k or shape."""
+    f = SHAPES["F"]
+    for k in range(1, 41):
+        assert unbalanced(f, k) is (k % 4 == 2)
+        a, b, c, d = diagonals(scaled(f, k))
+        assert (a - c, b - d) == ((0, 4) if k % 4 == 2 else (0, 0))
+    assert not any(unbalanced(SHAPES[s], k) for s in ("stair", "J") for k in range(2, 26))
+    # the F is three pairs of cells two apart in a row or column: why it balances
+    pairs = [((0, 0), (0, 2)), ((1, 0), (1, 2)), ((1, 1), (1, 3))]
+    assert sorted(x for p in pairs for x in p) == sorted(f)
+
+
+@pytest.mark.parametrize("k", [2, 6, 10])
+def test_f_counting_agrees_with_search(k):
+    ok, _, _, _ = solve(SHAPES["F"], k, "cadical153", None)
+    assert ok is False
 
 
 @pytest.mark.parametrize("path", sorted(RESULTS.glob("reptile-*.txt")), ids=lambda p: p.stem)

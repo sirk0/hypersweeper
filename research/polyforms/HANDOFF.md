@@ -53,10 +53,11 @@ Validated against OEIS, fixed and free, by `enumerate.mts`:
 counts to n = 6 on all 28 grids, and each grid's number of translation orbits.
 A 2-isohedral grid's n = 1 count is 2: its two tiles.
 
-Unexplained:
-- `squaretrihexdual` and `squaretrihex2dual` give identical counts at every n.
-  The two may be the same tiling up to an affine map, or merely agree this
-  far. Not checked.
+`squaretrihexdual` and `squaretrihex2dual` are different tilings whose counts
+agree only for small n. Their free counts match to n = 6 and their fixed counts
+to n = 5. At n = 6 there are 680 fixed forms on the first and 681 on the
+second, and at n = 7 there are 550 and 552 free ones. (An earlier version of
+this file called the counts identical at every n.)
 
 ## Run
 
@@ -101,6 +102,5 @@ index names the same shape however the file was made.
   starting with the 2-isohedral grids. Push the counts to n = 8 or 9 on a
   laptop first. Every fixed form of a size is held in memory at once, so
   memory may be the limit there.
-- Settle the `squaretrihexdual` / `squaretrihex2dual` coincidence.
 - Faster enumeration if larger n is wanted: Redelmeier's algorithm on the
   abstract grid, instead of canonicalising every grown set.

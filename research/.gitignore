@@ -3,4 +3,5 @@ __pycache__/
 logs/
 # regenerated per run (README, "Results")
 polyforms/results/forms-*.json
+colouring/results/adjacency-*.json
 heesch/results/heesch-*-*.json
