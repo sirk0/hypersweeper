@@ -6,7 +6,7 @@
 // from.
 //
 // - **A periodic level** (the uniform, 2-uniform, Laves, 2-isohedral, bond,
-//   pentagonal, isogonal, star and periodic girih windows, and the rep-tiles that are cut from a
+//   pentagonal, hexagonal, isogonal, star and periodic girih windows, and the rep-tiles that are cut from a
 //   lattice) is carried on from its own tiles — or, where its window is too
 //   small to hold a whole period, from a wider window of the same tiling round
 //   it (`periodicContext`, already in the window's coordinates).
@@ -30,6 +30,7 @@ import {
   type TilingExtension,
 } from "./geometry/extension";
 import type { Cyc, Ring } from "./geometry/cyclotomic";
+import { convexWindow } from "./geometry/convex";
 import { hatPatch } from "./geometry/hat";
 import { girihWindow } from "./geometry/girih";
 import { grownWindow } from "./geometry/grown";
@@ -46,7 +47,7 @@ function polygons(ring: Ring, cells: readonly (readonly { verts: Cyc[] }[])[]): 
 }
 
 /** The same, for a patch whose cells are bare vertex lists. */
-function plain(ring: Ring, cells: readonly (readonly Cyc[])[]): Vertex[][] {
+function outlines(ring: Ring, cells: readonly (readonly Cyc[])[]): Vertex[][] {
   return cells.map((c) => c.map((v): Vertex => ring.toXY(v)));
 }
 
@@ -101,49 +102,49 @@ function grown(level: Level): Iterable<Vertex[][]> | null {
     const round = level.regionCurves !== undefined;
     return sizes((k) => {
       const { ring, cells } = aperiodicPatch(mode, depth + k, null, round, variant);
-      return plain(ring, cells);
+      return outlines(ring, cells);
     });
   }
   if (hat) {
     return sizes((k) => {
       const { ring, cells } = hatPatch(hat.tile, hat.depth + k, Number.MAX_SAFE_INTEGER);
-      return plain(ring, cells);
+      return outlines(ring, cells);
     });
   }
   if (girih) {
     return sizes((k) => {
       const { ring, cells } = girihWindow(girih.depth + k, null);
-      return plain(ring, cells);
+      return outlines(ring, cells);
     });
   }
   if (grown) {
     return sizes((k) => {
       const { ring, cells } = grownWindow(level.base, grown.depth + k, null);
-      return plain(ring, cells);
+      return outlines(ring, cells);
     });
   }
   if (spiral) {
     return sizes((k) => {
       const { ring, cells } = spiralPatch(level.base, spiral.rings * 2 ** (k + 1), null);
-      return plain(ring, cells);
+      return outlines(ring, cells);
     });
   }
   if (inflations !== undefined) {
     return sizes((k) => {
       const { ring, cells } = repTilePatch(level.base, inflations + k + 1);
-      return plain(ring, cells);
+      return outlines(ring, cells);
     });
   }
   if (pieceTile) {
     return sizes((k) => {
       const { ring, cells } = piecePatch(level.base, pieceTile.inflations + k + 1);
-      return cells.flatMap((cell) => plain(ring, cell));
+      return cells.flatMap((cell) => outlines(ring, cell));
     });
   }
   if (socolarTaylor) {
     return sizes((k) => {
       const { ring, cells } = socolarTaylorPatch(socolarTaylor.rings + k + 1);
-      return cells.flatMap((cell) => plain(ring, cell));
+      return cells.flatMap((cell) => outlines(ring, cell));
     });
   }
   return null;
@@ -161,6 +162,12 @@ export function levelExtension(level: Level, want = wantedReach(level)): TilingE
   const plain = (level.decor && levelByKey(level.decor.of)) || level;
   // a Heesch shape tiles nothing: its board is all there is
   if (plain.heesch) return null;
+  // measured off a wider window, in the board's own coordinates: a board can
+  // be too small to show its period
+  if (plain.convex) {
+    const { ring, cells: wide } = convexWindow(plain.base, 3);
+    return periodicExtension(cells, mid, outlines(ring, wide));
+  }
   const patches = grown(plain);
   const repTile = plain.inflations !== undefined || plain.pieceTile !== undefined;
   if (patches && !repTile) return grownExtension(cells, mid, patches, want);

@@ -3263,6 +3263,22 @@
     "seen": 85,
     "hidden": 273
   },
+  "pentagon3": {
+    "score": 2.111,
+    "presses": 17,
+    "flips": 0,
+    "fits": 383,
+    "seen": 194,
+    "hidden": 84
+  },
+  "pentagon7": {
+    "score": 2.096,
+    "presses": 15,
+    "flips": 3,
+    "fits": 532,
+    "seen": 248,
+    "hidden": 182
+  },
   "pentagon10": {
     "score": 1.455,
     "presses": 9,
@@ -3406,6 +3422,38 @@
     "fits": 273,
     "seen": 126,
     "hidden": 59
+  },
+  "pentagonrhombi": {
+    "score": 1.238,
+    "presses": 3,
+    "flips": 0,
+    "fits": 184,
+    "seen": 18,
+    "hidden": 87
+  },
+  "hexagon1": {
+    "score": 1.252,
+    "presses": 4,
+    "flips": 0,
+    "fits": 473,
+    "seen": 183,
+    "hidden": 146
+  },
+  "hexagon2": {
+    "score": 2.108,
+    "presses": 10,
+    "flips": 4,
+    "fits": 726,
+    "seen": 543,
+    "hidden": 65
+  },
+  "hexagon3": {
+    "score": 0.638,
+    "presses": 4,
+    "flips": 0,
+    "fits": 192,
+    "seen": 50,
+    "hidden": 3
   },
   "girihdecagons": {
     "score": 1.188,

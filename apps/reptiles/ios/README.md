@@ -116,7 +116,7 @@ field, to paste as is:
 Every claim in them is the code's. `apps/reptiles/tests/unit/storeListing.test.ts`
 checks each file against its limit, that "more than N levels" stays below the
 levels the game has (every board of every tiling, plain and marked) but within
-a tenth of it, that "N tilings" is what it has and "sixteen families" as many
+a tenth of it, that "N tilings" is what it has and "seventeen families" as many
 as Tilings lists — so the listing neither promises more than the game nor
 sells it short.
 
