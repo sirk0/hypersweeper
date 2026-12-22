@@ -1,4 +1,4 @@
-// The desktop's sidebar: the catalog's fourteen families (`GROUPS` in
+// The desktop's sidebar: the catalog's sixteen families (`GROUPS` in
 // levels.ts) put together into five groups, so the sidebar is as short as
 // Hypersweeper's and every group's page is a grid worth a wide screen. Each
 // family is in exactly one group (`tests/unit/groups.test.ts`), and a group's
@@ -52,8 +52,8 @@ export const MENU_GROUPS: readonly MenuGroup[] = [
   {
     key: "nonperiodic",
     name: "Non-periodic",
-    hint: "Rep-tiles, spirals, tilings that repeat nowhere, and shapes that tile nothing",
-    families: ["reptile", "spiral", "aperiodic", "heesch"],
+    hint: "Rep-tiles, packings, spirals, tilings that repeat nowhere, and shapes that tile nothing",
+    families: ["reptile", "packing", "spiral", "aperiodic", "heesch"],
     icon: "spectre",
   },
 ];

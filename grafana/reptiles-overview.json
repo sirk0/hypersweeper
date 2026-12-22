@@ -1705,7 +1705,7 @@
         "name": "family",
         "label": "Family",
         "description": "The plain tiling's family.",
-        "query": "all,regular,uniform,2-uniform,star-angle,star,laves,2-isohedral,pentagonal,girih,isogonal,rectangle,reptile,spiral,aperiodic,heesch",
+        "query": "all,regular,uniform,2-uniform,star-angle,star,laves,2-isohedral,pentagonal,girih,isogonal,rectangle,reptile,packing,spiral,aperiodic,heesch",
         "current": {
           "selected": true,
           "text": "all",
@@ -1776,6 +1776,11 @@
             "selected": false,
             "text": "reptile",
             "value": "reptile"
+          },
+          {
+            "selected": false,
+            "text": "packing",
+            "value": "packing"
           },
           {
             "selected": false,

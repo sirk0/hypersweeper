@@ -10,7 +10,7 @@ describe("a rep-tile's card", () => {
   const reptiles = LEVELS.filter((l) => l.group === "reptile" && !l.decor);
 
   it("lays its tile on its board's outline, every corner of either on the other's", () => {
-    expect(reptiles.length).toBe(17);
+    expect(reptiles.length).toBe(25);
     for (const level of reptiles) {
       const fit = boardFit(level)!;
       expect(fit.miss, level.key).toBeLessThan(1e-6);

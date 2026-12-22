@@ -37,10 +37,17 @@ describe("a tiling's card picture", () => {
     const rest = plain.filter(
       (l) =>
         l.group === "reptile" &&
+        !l.polyform &&
         !["fish", "fish60", "kissingsquares", "kissingtriangles", "kissingchain"].includes(l.key),
     );
     expect(rest.length).toBe(12);
     for (const level of rest) expect(cardLayout(level).how, level.key).toBe("kernel");
+    // the polyform ones too, but where no one point sees every corner (the
+    // horseshoe): those are fitted
+    const fitted = plain.filter(
+      (l) => l.polyform && l.group === "reptile" && cardLayout(l).how !== "kernel",
+    );
+    expect(fitted.map((l) => l.key)).toEqual(["horseshoe", "comb", "hook"]);
   });
 
   it("joins several tiles edge to edge", () => {

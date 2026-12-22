@@ -60,6 +60,7 @@ import { ccw, outline } from "./geometry/outline";
 import { cutAlike } from "./geometry/cutAlike";
 import colouringsData from "./colourings.json";
 import { HEESCH, heeschPatch } from "./heesch";
+import { POLYFORM_LEVELS, polyformBoard } from "./polyformLevels";
 import levelIndexData from "./levelIndex.json";
 import markedBoardsData from "./markedBoards.json";
 import {
@@ -186,6 +187,10 @@ export interface Level {
    * (a minesweeper cell is one polygon), defined here in `PIECE_TILES` and
    * keyed as the level is — how many times it was grown. */
   pieceTile?: { inflations: number };
+  /** For a polyform level — a polyomino, polyiamond or polyhex filling a big
+   * copy of itself, or a plain outline (src/polyformLevels.ts) — the grid it
+   * is a polyform of. */
+  polyform?: { grid: "square" | "triangle" | "hexagon" };
   /** For a spiral level, the arguments Hypersweeper's builder for it
    * (`phyllotaxisBoard`, `klaassenBoard`, `pentaSpiral5Board`…, keyed as the
    * level is) makes it with: how far the spiral is grown, and how many of its
@@ -833,6 +838,12 @@ export const GROUPS = [
     hint: "One tile, filled with smaller copies of itself",
   },
   {
+    key: "packing",
+    // (Hypersweeper has no such family, so no label of its for it)
+    name: "Packings",
+    hint: "One awkward shape, filling a rectangle or a triangle exactly",
+  },
+  {
     key: "spiral",
     name: familyLabel("spiral"),
     hint: "One tile, wound round a centre in spiral arms",
@@ -1112,6 +1123,14 @@ function pieceTileLevel(key: string, name: string, inflations: number): Level {
     ...makeLevel(key, name, ring, cells, "reptile", [], name),
     pieceTile: { inflations },
   };
+}
+
+/** A polyform level (src/polyformLevels.ts): a rep-tile Hypersweeper has no
+ * board for, or a shape packing a plain outline. */
+function polyformLevel(key: string): Level {
+  const { name, group, grid } = POLYFORM_LEVELS.find((s) => s.key === key)!;
+  const { ring, copies } = polyformBoard(key);
+  return { ...makeLevel(key, name, ring, whole(copies), group, [], name), polyform: { grid } };
 }
 
 /** The spirals, in Hypersweeper's order (`menu.spiral` in the shared data),
@@ -2334,7 +2353,8 @@ function kiteDartRulesLevel(plain: Level): Level {
 /** The levels marked from their own patch (src/patchMarks.ts): every
  * aperiodic one and every spiral — a spiral is no more periodic than they
  * are, its centre a point unlike any other — and every rep-tile, read off its
- * board, the whole of its patch. */
+ * board, the whole of its patch (but the polyform ones, whose boards are a
+ * solver's cover, laid by no rule). */
 export const PATCH_MARKED: string[] = [
   ...APERIODIC.map(([key]) => key),
   ...HAT_FAMILY.map(([key]) => key),
@@ -2734,6 +2754,9 @@ const SECTIONS: { keys: string[]; byEase?: boolean }[] = [
       ...PIECE_REPTILES.map(([key, name, inflations]) =>
         maker(key, () => pieceTileLevel(key, name, inflations)),
       ),
+      // …and the polyominoes and polyiamonds that are rep-tiles too, then the
+      // packings: a shape filling a rectangle or a triangle.
+      ...POLYFORM_LEVELS.map(({ key }) => maker(key, () => polyformLevel(key))),
       // The spirals: one tile, wound round a centre.
       ...SPIRALS.map(([mode, rings, keep]) => maker(mode, () => spiralLevel(mode, rings, keep))),
       // The aperiodic tilings: a window onto a tiling that repeats nowhere.

@@ -553,6 +553,37 @@
     "group": "reptile"
   },
   {
+    "key": "horseshoe",
+    "label": "Horseshoe hexomino",
+    "name": "Horseshoe hexomino",
+    "group": "reptile"
+  },
+  { "key": "hump", "label": "Hump hexomino", "name": "Hump hexomino", "group": "reptile" },
+  { "key": "comb", "label": "Comb octomino", "name": "Comb octomino", "group": "reptile" },
+  { "key": "hook", "label": "Hook octomino", "name": "Hook octomino", "group": "reptile" },
+  { "key": "sharpchair", "label": "Sharp chair", "name": "Sharp chair", "group": "reptile" },
+  { "key": "bluntchair", "label": "Blunt chair", "name": "Blunt chair", "group": "reptile" },
+  { "key": "cuttriangle", "label": "Cut triangle", "name": "Cut triangle", "group": "reptile" },
+  { "key": "rhombict", "label": "Rhombic T", "name": "Rhombic T", "group": "reptile" },
+  {
+    "key": "ypentomino",
+    "label": "Y-pentomino rectangle",
+    "name": "Y-pentomino rectangle",
+    "group": "packing"
+  },
+  {
+    "key": "hexominorect",
+    "label": "Hexomino rectangle",
+    "name": "Hexomino rectangle",
+    "group": "packing"
+  },
+  {
+    "key": "conway",
+    "label": "Conway's triangle",
+    "name": "Conway's triangle",
+    "group": "packing"
+  },
+  {
     "key": "phyllotaxis",
     "label": "Phyllotactic spiral",
     "name": "Phyllotactic spiral",

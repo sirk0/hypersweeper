@@ -911,7 +911,7 @@ test("Tilings' families are named as Hypersweeper names them (and the stars and 
     ["star", ["Adjustable angle", "Fixed angle"]],
     ["irregular", ["Laves", "2-isohedral", "Pentagonal", "Girih"]],
     ["offset", ["Isogonal", "Congruent rectangles"]],
-    ["nonperiodic", ["Rep-tiles", "Spirals", "Aperiodic", "Heesch"]],
+    ["nonperiodic", ["Rep-tiles", "Packings", "Spirals", "Aperiodic", "Heesch"]],
   ];
   for (const [group, names] of families) {
     await page.goto(`/?group=${group}`);
