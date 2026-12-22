@@ -1,4 +1,4 @@
-// The desktop's sidebar: the catalog's sixteen families (`GROUPS` in
+// The desktop's sidebar: the catalog's seventeen families (`GROUPS` in
 // levels.ts) put together into five groups, so the sidebar is as short as
 // Hypersweeper's and every group's page is a grid worth a wide screen. Each
 // family is in exactly one group (`tests/unit/groups.test.ts`), and a group's
@@ -38,8 +38,8 @@ export const MENU_GROUPS: readonly MenuGroup[] = [
   {
     key: "irregular",
     name: "Irregular tiles",
-    hint: "Shapes that are not all regular: the duals, the pentagons and the girih tiles",
-    families: ["laves", "2-isohedral", "pentagonal", "girih"],
+    hint: "Shapes that are not all regular: the duals, convex pentagons and hexagons, and the girih tiles",
+    families: ["laves", "2-isohedral", "pentagonal", "hexagonal", "girih"],
     icon: "cairo",
   },
   {

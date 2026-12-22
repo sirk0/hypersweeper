@@ -252,7 +252,8 @@ describe("puzzle", () => {
   // tests/unit/hat.test.ts is its oracle — nor have the star tilings:
   // tests/unit/stars.test.ts is theirs — nor the girih tilings:
   // tests/unit/girih.test.ts — nor the Heesch shapes: tests/unit/heesch.test.ts
-  // — nor the polyform levels: tests/unit/polyformLevels.test.ts)
+  // — nor the polyform levels: tests/unit/polyformLevels.test.ts —
+  // nor the convex tilings: tests/unit/convex.test.ts)
   const unturned = BOARD_LEVELS.filter(
     (l) =>
       !l.window?.turned &&
@@ -266,6 +267,7 @@ describe("puzzle", () => {
       !l.girihTiling &&
       !l.heesch &&
       !l.polyform &&
+      !l.convex &&
       !l.decor,
   ).map((l) => l.key);
   /** A board past a tiling's first, cut from Hypersweeper's template as
@@ -318,6 +320,7 @@ describe("puzzle", () => {
         "rectangle",
         "isogonal",
         "pentagonal",
+        "hexagonal",
         "reptile",
         "packing",
         "spiral",
@@ -777,7 +780,7 @@ describe("puzzle", () => {
     });
   });
 
-  const pentagonal = LEVELS.filter((l) => l.group === "pentagonal");
+  const pentagonal = LEVELS.filter((l) => l.group === "pentagonal" && !l.convex);
   it("has Hypersweeper's pentagonal tilings, in its order", () => {
     const theirs = ARCH_TILINGS.filter((t) => t.family === "pentagonal");
     expect(pentagonal.map((l) => l.key)).toEqual(theirs.map((t) => t.key));
@@ -893,6 +896,7 @@ describe("puzzle", () => {
       "heesch3hex",
       "heesch3nona",
       "heesch4fan",
+      "hexagon2",
       "hexominorect",
       "hexringsdual",
       "horseshoe",
@@ -901,6 +905,7 @@ describe("puzzle", () => {
       "octiamondhexagon",
       "pentagon13",
       "pentagon15",
+      "pentagon7",
       "ppentomino",
       "rhombicl",
       "rhombict",
@@ -1034,9 +1039,12 @@ describe("puzzle", () => {
     expect(new Set(named("2-uniform")).size).toBe(20); // the subscripts keep them apart
     // not vertex-transitive, so named as Hypersweeper labels them
     expect(named("pentagonal")).toEqual([
+      "Type 3 (1918)",
+      "Type 7 (1968)",
       "Type 10 (James, 1975)",
       "Type 13 (Rice, 1977)",
       "Type 15 (Mann et al., 2015)",
+      "Pentagons and rhombi",
     ]);
     // the 2-isohedral levels: V and their primal's name, its pair their configs
     expect(named("2-isohedral")).toHaveLength(20);

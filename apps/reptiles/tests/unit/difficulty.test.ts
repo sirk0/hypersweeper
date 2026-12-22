@@ -48,6 +48,7 @@ const PERIODIC = new Set([
   "laves",
   "2-isohedral",
   "pentagonal",
+  "hexagonal",
   "isogonal",
   "rectangle",
 ]);

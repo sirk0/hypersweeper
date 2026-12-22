@@ -423,6 +423,8 @@
     "name": "V[3⁶; 3².4.12]",
     "group": "2-isohedral"
   },
+  { "key": "pentagon3", "label": "Type 3 (1918)", "name": "Type 3 (1918)", "group": "pentagonal" },
+  { "key": "pentagon7", "label": "Type 7 (1968)", "name": "Type 7 (1968)", "group": "pentagonal" },
   {
     "key": "pentagon10",
     "label": "Type 10 (James, 1975)",
@@ -441,6 +443,15 @@
     "name": "Type 15 (Mann et al., 2015)",
     "group": "pentagonal"
   },
+  {
+    "key": "pentagonrhombi",
+    "label": "Pentagons and rhombi",
+    "name": "Pentagons and rhombi",
+    "group": "pentagonal"
+  },
+  { "key": "hexagon1", "label": "Hexagon type 1", "name": "Hexagon type 1", "group": "hexagonal" },
+  { "key": "hexagon2", "label": "Hexagon type 2", "name": "Hexagon type 2", "group": "hexagonal" },
+  { "key": "hexagon3", "label": "Hexagon type 3", "name": "Hexagon type 3", "group": "hexagonal" },
   {
     "key": "girihdecagons",
     "label": "Girih decagons side by side in a lattice, a bowtie in every gap",

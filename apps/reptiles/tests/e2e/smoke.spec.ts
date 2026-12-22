@@ -909,7 +909,7 @@ test("Tilings' families are named as Hypersweeper names them (and the stars and 
   const families: [string, string[]][] = [
     ["regular", ["Regular", "Uniform", "2-uniform"]],
     ["star", ["Adjustable angle", "Fixed angle"]],
-    ["irregular", ["Laves", "2-isohedral", "Pentagonal", "Girih"]],
+    ["irregular", ["Laves", "2-isohedral", "Pentagonal", "Convex hexagons", "Girih"]],
     ["offset", ["Isogonal", "Congruent rectangles"]],
     ["nonperiodic", ["Rep-tiles", "Packings", "Spirals", "Aperiodic", "Heesch"]],
   ];

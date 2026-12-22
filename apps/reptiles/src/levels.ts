@@ -34,6 +34,7 @@ import {
 import { jigsawPoints } from "./view/curve";
 import { cyclotomic, type Cyc, type Ring } from "./geometry/cyclotomic";
 import { templateWindow, type XY } from "./geometry/fromTemplate";
+import { CONVEX_TILINGS, convexWindow } from "./geometry/convex";
 import { lavesWindow } from "./geometry/laves";
 import { piecePatch, piecePatchFrames } from "./geometry/pieces";
 import { repTilePatch } from "./geometry/repTile";
@@ -191,6 +192,9 @@ export interface Level {
    * copy of itself, or a plain outline (src/polyformLevels.ts) — the grid it
    * is a polyform of. */
   polyform?: { grid: "square" | "triangle" | "hexagon" };
+  /** For a convex tiling Hypersweeper has no board for, defined here in
+   * `geometry/convex.ts` and keyed as the level is. */
+  convex?: true;
   /** For a spiral level, the arguments Hypersweeper's builder for it
    * (`phyllotaxisBoard`, `klaassenBoard`, `pentaSpiral5Board`…, keyed as the
    * level is) makes it with: how far the spiral is grown, and how many of its
@@ -814,7 +818,13 @@ export const GROUPS = [
   {
     key: "pentagonal",
     name: familyLabel("pentagonal"),
-    hint: "One convex pentagon throughout, found 1975 to 2015",
+    hint: "One convex pentagon throughout, found 1918 to 2015 — or regular ones, with rhombi",
+  },
+  {
+    key: "hexagonal",
+    // (Hypersweeper has no such family, so no label of its for it)
+    name: "Convex hexagons",
+    hint: "The three types of convex hexagon that tile — there are no others",
   },
   {
     key: "girih",
@@ -1123,6 +1133,14 @@ function pieceTileLevel(key: string, name: string, inflations: number): Level {
     ...makeLevel(key, name, ring, cells, "reptile", [], name),
     pieceTile: { inflations },
   };
+}
+
+/** A convex tiling's level (`geometry/convex.ts`), named by its type: like the
+ * other pentagonal ones it has no vertex configuration to go by. */
+function convexLevel(key: string): Level {
+  const { name, family } = CONVEX_TILINGS.find((t) => t.key === key)!;
+  const { ring, cells } = convexWindow(key);
+  return { ...makeLevel(key, name, ring, whole(cells), family, [], name), convex: true };
 }
 
 /** A polyform level (src/polyformLevels.ts): a rep-tile Hypersweeper has no
@@ -2692,6 +2710,8 @@ const MARKED_BY_HAND: [key: string, of: string, make: (plain: Level) => Level][]
   ]),
 ];
 
+const convexBoard = (key: string): string => maker(key, () => convexLevel(key));
+
 /** The first boards, a section at a time in the order the catalog lists
  * them, each a key `MAKERS` builds — and whether a section is put easiest
  * first (`byEase`), which takes the levels built: `buildFirstBoards` does
@@ -2737,8 +2757,11 @@ const SECTIONS: { keys: string[]; byEase?: boolean }[] = [
   {
     keys: [
       // The three pentagonal tilings: one convex pentagon, turned and
-      // mirrored.
+      // mirrored — after two older types, and before the regular one with
+      // rhombi — then the three types of convex hexagon.
+      ...["pentagon3", "pentagon7"].map(convexBoard),
       ...PENTAGONAL.map(([tiling, box]) => windowBoards(tiling, box)),
+      ...["pentagonrhombi", "hexagon1", "hexagon2", "hexagon3"].map(convexBoard),
       // The periodic girih tilings: Islamic strapwork's five tiles.
       ...GIRIH.map(([tiling, box]) => girihTilingBoards(tiling, box)),
       // The six isogonal tilings: regular polygons, every vertex alike, a
