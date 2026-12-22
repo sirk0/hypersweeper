@@ -39,6 +39,7 @@ function overlaps(of: Level, cells: readonly Vertex[][]): boolean {
 describe("the tiling round a finished level", () => {
   it.each([
     ["squares", "periodic, from its own tiles"],
+    ["hook", "a polyform rep-tile, whose blocks repeat"],
     ["elongated2", "periodic, its window too small for a period: off a wider one"],
     ["star36a60", "a star tiling, periodic"],
     ["star18183", "a star tiling of big tiles, periodic"],

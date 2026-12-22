@@ -251,7 +251,8 @@ describe("puzzle", () => {
   // Hypersweeper board to match, nor has the hat's family:
   // tests/unit/hat.test.ts is its oracle — nor have the star tilings:
   // tests/unit/stars.test.ts is theirs — nor the girih tilings:
-  // tests/unit/girih.test.ts — nor the Heesch shapes: tests/unit/heesch.test.ts)
+  // tests/unit/girih.test.ts — nor the Heesch shapes: tests/unit/heesch.test.ts
+  // — nor the polyform levels: tests/unit/polyformLevels.test.ts)
   const unturned = BOARD_LEVELS.filter(
     (l) =>
       !l.window?.turned &&
@@ -264,6 +265,7 @@ describe("puzzle", () => {
       !l.grown &&
       !l.girihTiling &&
       !l.heesch &&
+      !l.polyform &&
       !l.decor,
   ).map((l) => l.key);
   /** A board past a tiling's first, cut from Hypersweeper's template as
@@ -317,6 +319,7 @@ describe("puzzle", () => {
         "isogonal",
         "pentagonal",
         "reptile",
+        "packing",
         "spiral",
         "aperiodic",
         "star-angle",
@@ -487,7 +490,7 @@ describe("puzzle", () => {
 
   // The rep-tiles: every one of Hypersweeper's but the five-triangle (the
   // pinwheel, whose turns are no power of ζ), each a big copy of its one tile.
-  const reptiles = LEVELS.filter((l) => l.group === "reptile" && !l.pieceTile);
+  const reptiles = LEVELS.filter((l) => l.group === "reptile" && !l.pieceTile && !l.polyform);
   it("has Hypersweeper's rep-tiles, in its order", () => {
     const theirs = (catalog.menu.reptile as string[]).filter((m) => m !== "fivetriangle");
     expect(reptiles.map((l) => l.key)).toEqual(theirs);
@@ -865,7 +868,8 @@ describe("puzzle", () => {
     // come in mirror pairs, the pentagonal tilings but type 10, the
     // rep-tiles whose dissection reflects a child, and the Socolar–Taylor
     // tile, which tiles only with its mirror image — and the Heesch shapes
-    // whose coronas lay a copy mirrored (all but the fanned pentaform)
+    // whose coronas lay a copy mirrored (all but the fanned pentaform),
+    // and the polyform levels whose covers do
     expect(
       LEVELS.filter((l) => l.mirror && !l.decor)
         .map((l) => l.key)
@@ -888,13 +892,16 @@ describe("puzzle", () => {
       "heesch3hex",
       "heesch3nona",
       "heesch4fan",
+      "hexominorect",
       "hexringsdual",
+      "horseshoe",
       "kisrhombille",
       "kissingtriangles",
       "pentagon13",
       "pentagon15",
       "ppentomino",
       "rhombicl",
+      "rhombict",
       "righttrapezoid",
       "socolartaylor",
       "sphinx",
@@ -916,9 +923,10 @@ describe("puzzle", () => {
   });
 
   // (not a rep-tile, nor one marked: its board is the shape of its tile; nor
-  // a Heesch shape: its board is the shape of its coronas)
+  // a Heesch shape: its board is the shape of its coronas; nor a packing:
+  // its board is the least rectangle its shape fills)
   const windows = BOARD_LEVELS.filter(
-    (l) => !["reptile", "heesch"].includes(levelByKey(l.decor?.of ?? l.key)!.group),
+    (l) => !["reptile", "packing", "heesch"].includes(levelByKey(l.decor?.of ?? l.key)!.group),
   ).map((l) => l.key);
   it.each(part(windows))("%s is about as wide as it is tall", (key) => {
     const { ring, region } = levelByKey(key)!;

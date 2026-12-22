@@ -266,9 +266,9 @@ describe("the spirals' rules", () => {
 });
 
 describe("the rep-tiles' rules", () => {
-  const REP_TILES = LEVELS.filter((l) => l.group === "reptile").map((l) => l.key);
+  const REP_TILES = LEVELS.filter((l) => l.group === "reptile" && !l.polyform).map((l) => l.key);
 
-  it("reads every rep-tile off its own board", () => {
+  it("reads every rep-tile but the polyform ones off its own board", () => {
     expect(REP_TILES).toHaveLength(17);
     for (const key of REP_TILES) expect(PATCH_MARKED, key).toContain(key);
   });

@@ -3999,6 +3999,94 @@
     "seen": 52,
     "hidden": 0
   },
+  "horseshoe": {
+    "score": 1.577,
+    "presses": 9,
+    "flips": 6,
+    "fits": 658,
+    "seen": 247,
+    "hidden": 231
+  },
+  "hump": {
+    "score": 1.153,
+    "presses": 5,
+    "flips": 0,
+    "fits": 529,
+    "seen": 115,
+    "hidden": 212
+  },
+  "comb": {
+    "score": 1.041,
+    "presses": 5,
+    "flips": 0,
+    "fits": 202,
+    "seen": 68,
+    "hidden": 29
+  },
+  "hook": {
+    "score": 0.87,
+    "presses": 5,
+    "flips": 0,
+    "fits": 130,
+    "seen": 29,
+    "hidden": 17
+  },
+  "sharpchair": {
+    "score": 0.944,
+    "presses": 3,
+    "flips": 0,
+    "fits": 171,
+    "seen": 28,
+    "hidden": 65
+  },
+  "bluntchair": {
+    "score": 0.865,
+    "presses": 2,
+    "flips": 0,
+    "fits": 158,
+    "seen": 17,
+    "hidden": 63
+  },
+  "cuttriangle": {
+    "score": 1.501,
+    "presses": 5,
+    "flips": 0,
+    "fits": 47,
+    "seen": 9,
+    "hidden": 18
+  },
+  "rhombict": {
+    "score": 1.883,
+    "presses": 7,
+    "flips": 4,
+    "fits": 353,
+    "seen": 171,
+    "hidden": 95
+  },
+  "ypentomino": {
+    "score": 1.297,
+    "presses": 5,
+    "flips": 0,
+    "fits": 94,
+    "seen": 36,
+    "hidden": 16
+  },
+  "hexominorect": {
+    "score": 1.831,
+    "presses": 8,
+    "flips": 3,
+    "fits": 453,
+    "seen": 211,
+    "hidden": 168
+  },
+  "conway": {
+    "score": 1.253,
+    "presses": 3,
+    "flips": 0,
+    "fits": 341,
+    "seen": 119,
+    "hidden": 91
+  },
   "phyllotaxis": {
     "score": 0.99,
     "presses": 4,

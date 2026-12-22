@@ -708,11 +708,11 @@ title. Home is **Quick start**: Easy, Medium and Hard as three cards side by
 side, each the picture of a tiling of that difficulty (`SHOWCASE` in
 `home.ts`: its outline and tiles, as its Tilings card draws it — never the
 board tiled), its counts and its hint; below 1100px, one under another. The
-catalog's fifteen families are put together in **five groups**
+catalog's sixteen families are put together in **five groups**
 (`MENU_GROUPS`): Regular polygons (regular, uniform, 2-uniform), Star polygons
 (adjustable angle, fixed angle), Irregular tiles (Laves, 2-isohedral,
 pentagonal, girih), Offset corners (isogonal, bonds) and Non-periodic
-(rep-tiles, spirals, aperiodic, Heesch) — each family in exactly one
+(rep-tiles, packings, spirals, aperiodic, Heesch) — each family in exactly one
 (`tests/unit/groups.test.ts`). An old group's link (`?group=self-similar`,
 `?group=aperiodic`) opens the group it is in now. A group's page (`?group=<key>`; `?tilings`
 opens the first) is its families' sections, their cards in grids that wrap,
@@ -797,9 +797,9 @@ every board and writes to `src/markedBoards.json` those where it makes the
 very same tray as on its first board (`sameTray`: each tile the other's
 turned, marks and all, on whichever side it rests — a window can show a
 colouring's tiles in more ways or fewer: 107 of 1632 do): 1525 boards
-past the first, 2630 levels in all — and the jigsaws, on the boards their
+past the first, 2641 levels in all — and the jigsaws, on the boards their
 colourings are, 809 more, and the vertex rules, on every board, 33 more:
-3472. Run it after `npm run boards`,
+3483. Run it after `npm run boards`,
 `colourings` or `levels`, then `npm run difficulty`;
 `tests/unit/difficulty.test.ts` builds every listed one and holds it to that,
 and `tests/unit/boards.test.ts` to its numbering.
@@ -841,7 +841,7 @@ tilings beside them, which Hypersweeper has not), then spirals and
 aperiodic ones, and the uniform tilings again with every point held to their
 vertex configuration (`Level.rule`, the `.vertex` levels above).
 
-**Status: 154 tilings in fifteen sections, then 220 matching rules (lines on the eleven uniform tilings, nineteen of the twenty 2-uniform ones, twenty-eight of the thirty star tilings, the eight Laves tilings, the twenty 2-isohedral ones, four of the five bonds, the three pentagonal tilings and the six isogonal ones, Penrose's arrows on his rhombi and his kites and darts, and a rule read off its patch on each of the eight other aperiodic levels that ask one, four of the five spirals and sixteen of the seventeen rep-tiles) and 270 colourings of the uniform, 2-uniform, star, Laves and 2-isohedral tilings, four of the bonds, the three pentagonal tilings and the six isogonal ones, Ammann–Beenker, Klaassen's spiral and six rep-tiles in three more, then 210 of those colourings again as jigsaws, and a vertex rule on seven of the eight uniform tilings, every marking on every board of its tiling that it makes the same tray on, 3472 levels in all (see Boards above), deployed at <https://tiling-games.pages.dev/rep-tiles/>** — named as
+**Status: 165 tilings in sixteen sections, then 220 matching rules (lines on the eleven uniform tilings, nineteen of the twenty 2-uniform ones, twenty-eight of the thirty star tilings, the eight Laves tilings, the twenty 2-isohedral ones, four of the five bonds, the three pentagonal tilings and the six isogonal ones, Penrose's arrows on his rhombi and his kites and darts, and a rule read off its patch on each of the eight other aperiodic levels that ask one, four of the five spirals and sixteen of the seventeen rep-tiles laid by a rule) and 270 colourings of the uniform, 2-uniform, star, Laves and 2-isohedral tilings, four of the bonds, the three pentagonal tilings and the six isogonal ones, Ammann–Beenker, Klaassen's spiral and six rep-tiles in three more, then 210 of those colourings again as jigsaws, and a vertex rule on seven of the eight uniform tilings, every marking on every board of its tiling that it makes the same tray on, 3483 levels in all (see Boards above), deployed at <https://tiling-games.pages.dev/rep-tiles/>** — named as
 Hypersweeper names its families (`menu.familyLabels` in `data/catalog.json`):
 *Regular* (4⁴, 3⁶, 6³), *Uniform* (the other eight uniform tilings, 3.6.3.6 to
 4.6.12), *2-uniform* (all twenty, named as Hypersweeper's catalog writes them,
@@ -889,7 +889,17 @@ turn by no power of ζ — then five whose tile is **several pieces** moved as
 one, which Hypersweeper has no board for: the right-angled fish and the 60°
 fish, a tail meeting a body at one point, 8 and 9 tiles; the kissing squares
 and kissing triangles, two corner to corner, 16; and the kissing square chain,
-four in a zigzag, 16), *Spirals* (five of Hypersweeper's six — the
+four in a zigzag, 16; and eight **polyforms**, which Hypersweeper has no board
+for either: the horseshoe and hump hexominoes, 36 tiles, the comb and hook
+octominoes, 16, the sharp and blunt chairs — three rhombi round a 60° or a 120°
+corner — 25, the cut triangle, 9, and the rhombic T, 16; each at the least
+size its copies fill, its cover a solver's, laid by no rule, so they have no
+markings), *Packings* (a family of its own, in the Non-periodic group:
+Hypersweeper has none — one shape filling a plain outline: the Y-pentomino a
+5 × 10 rectangle and a hexomino a 9 × 12, each the least rectangle it fills,
+and three hexagons in a triangle filling Conway's triangle, nine hexagons a
+side, which no smaller triangle past two a side can be; one board each, no
+markings), *Spirals* (five of Hypersweeper's six — the
 phyllotactic hexagons, Klaassen's heptagon, Klaassen's pentagons at five-,
 six- and seven-fold — one tile each, wound round a centre, 24 to 30 of them
 kept as Hypersweeper trims its board, a whole number of arms where that is
@@ -1477,6 +1487,16 @@ tray tile's middle are on screen).
   none (`Level.heesch`). `tests/unit/heesch.test.ts` is its oracle: each copy
   the shape, no two overlapping, each ring closing round the last one and
   every copy in it touching the ring inside it and no earlier ring.
+- `src/polyformLevels.ts` — **the polyform levels** (`POLYFORM_LEVELS`): eight
+  rep-tiles and the packings, each copy its cells on the square, triangle or
+  hexagon grid as `research/reptiles/export-levels.py` solves them and writes
+  them to `src/polyformLevels.json`, made exact polygons and each copy one tile
+  (`polyformBoard`). `polyformLevel` in `levels.ts` makes the level
+  (`Level.polyform`), its family the spec's `group`. To add one, add a row to
+  the script, re-run it, then `npm run levels` and
+  `ONLY=missing npm run difficulty`. `tests/unit/polyformLevels.test.ts` is its
+  oracle: each copy the shape, no two overlapping, a rep-tile's board its tile
+  grown, a packing's its rectangle or triangle.
 - `src/polyforms/` — **polyforms on a tiling**, for `research/` and the
   Heesch levels: `grid.ts` builds a window of any tiling `lavesWindow` or
   `templateWindow` can, or the square, triangle or hexagon tiling, as an exact
@@ -1796,7 +1816,9 @@ the shared data the `@tiling/data` one (`data/`) and the sound `@tiling/sound`
   no gap — and for the hat's family, cut in `src/geometry/hat.ts` from
   the shared patch (`hatMetatiles`) with windows of its own, and checked the
   same way — and for the Heesch shapes, which tile nothing, read from
-  `src/heesch.json` and checked by `tests/unit/heesch.test.ts`. Build its cells exactly — for a
+  `src/heesch.json` and checked by `tests/unit/heesch.test.ts` — and for the
+  polyform rep-tiles and packings, read from `src/polyformLevels.json` and
+  checked by `tests/unit/polyformLevels.test.ts`. Build its cells exactly — for a
   periodic tiling, `uniformLevel` with the template key and a box size found by
   scanning (square, one outline, a couple of dozen tiles) — and the tests check
   it tile for tile against the Hypersweeper board (`archimedeanBoard` for a

@@ -78,6 +78,19 @@ That is 12 processes. On a 10-core laptop, start with the blocks runs
 (likelier to find a "yes") and stair 19, F 18. `caffeinate` is macOS; on Linux
 use `nohup` under `systemd-inhibit`, or a machine that does not sleep.
 
+## Game levels — `export-levels.py`
+
+It solves eleven Rep-tiles boards and writes
+`apps/reptiles/src/polyformLevels.json`, in a few seconds:
+- eight rep-tiles (four polyominoes, J at k = 6 among them, and four
+  polyiamonds), each at its least k;
+- three packings: the Y-pentomino in 5 × 10 and a hexomino in 9 × 12, each
+  the least rectangle it fills, and triangles of three hexagons in a triangle
+  nine a side (Conway and Lagarias, "Tiling with polyominoes and combinatorial
+  group theory", 1990).
+
+Every smaller k, rectangle or triangle is shown to have no cover on the way.
+
 ## Next
 
 1. **Read the 2024 version** of the paper, to see what is still open.
@@ -96,5 +109,5 @@ use `nohup` under `systemd-inhibit`, or a machine that does not sleep.
    - Write up the tiling with its file, which `test_reptile.py` checks
      independently.
    - It is too big for a game level: 361+ tiles against 16–32 in Rep-tiles'
-     rep-tile levels. A small known rep-tiling (J at k = 6, F at k = 8) could
+     rep-tile levels. A small known rep-tiling (F at k = 8) could
      be a level instead.

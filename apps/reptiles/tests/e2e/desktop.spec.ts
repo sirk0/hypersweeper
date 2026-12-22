@@ -137,6 +137,7 @@ test("a group's page: its families in grids, a jump to each", async ({ page }) =
   await expect(page.locator("#catalog-title")).toHaveText("Non-periodic");
   await expect(page.locator("#catalog-list .family h2")).toHaveText([
     "Rep-tiles",
+    "Packings",
     "Spirals",
     "Aperiodic",
     "Heesch",
