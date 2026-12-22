@@ -584,6 +584,37 @@
     "group": "packing"
   },
   {
+    "key": "sphinxtriangle",
+    "label": "Sphinx triangle",
+    "name": "Sphinx triangle",
+    "group": "packing"
+  },
+  {
+    "key": "chevronhexagon",
+    "label": "Chevron hexagon",
+    "name": "Chevron hexagon",
+    "group": "packing"
+  },
+  {
+    "key": "octiamondhexagon",
+    "label": "Octiamond hexagon",
+    "name": "Octiamond hexagon",
+    "group": "packing"
+  },
+  {
+    "key": "tetrahextriangle",
+    "label": "Tetrahex triangle",
+    "name": "Tetrahex triangle",
+    "group": "packing"
+  },
+  { "key": "aztecdiamond", "label": "Aztec diamond", "name": "Aztec diamond", "group": "packing" },
+  {
+    "key": "lozengehexagon",
+    "label": "Lozenge hexagon",
+    "name": "Lozenge hexagon",
+    "group": "packing"
+  },
+  {
     "key": "phyllotaxis",
     "label": "Phyllotactic spiral",
     "name": "Phyllotactic spiral",

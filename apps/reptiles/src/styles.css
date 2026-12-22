@@ -69,6 +69,8 @@
   --tile-9-edge: #275f6b;
   --tile-10: #6aa5c2;
   --tile-10-edge: #2b5b72;
+  --tile-16: #a38dc8;
+  --tile-16-edge: #58478a;
   --tile-18: #9d8fcf;
   --tile-18-edge: #51468a;
   --tile-star: #cd7fb5;
@@ -171,6 +173,8 @@
     --tile-9-edge: #b3dde5;
     --tile-10: #5890ab;
     --tile-10-edge: #b5d9ea;
+    --tile-16: #8e78b2;
+    --tile-16-edge: #d7caec;
     --tile-18: #8577b6;
     --tile-18-edge: #d4ccf0;
     --tile-star: #b4689c;
@@ -244,6 +248,8 @@
   --tile-9-edge: #b3dde5;
   --tile-10: #5890ab;
   --tile-10-edge: #b5d9ea;
+  --tile-16: #8e78b2;
+  --tile-16-edge: #d7caec;
   --tile-18: #8577b6;
   --tile-18-edge: #d4ccf0;
   --tile-star: #b4689c;
@@ -719,6 +725,11 @@ button.primary {
   stroke: var(--tile-13-edge);
 }
 
+.tile.sides-16 {
+  fill: var(--tile-16);
+  stroke: var(--tile-16-edge);
+}
+
 .tile.sides-18 {
   fill: var(--tile-18);
   stroke: var(--tile-18-edge);
@@ -888,6 +899,10 @@ button.primary {
 
 .tile-edge.sides-13 {
   stroke: var(--tile-13-edge);
+}
+
+.tile-edge.sides-16 {
+  stroke: var(--tile-16-edge);
 }
 
 .tile-edge.sides-18 {

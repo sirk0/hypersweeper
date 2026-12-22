@@ -4087,6 +4087,54 @@
     "seen": 119,
     "hidden": 91
   },
+  "sphinxtriangle": {
+    "score": 1.958,
+    "presses": 11,
+    "flips": 6,
+    "fits": 334,
+    "seen": 81,
+    "hidden": 173
+  },
+  "chevronhexagon": {
+    "score": 1.894,
+    "presses": 8,
+    "flips": 5,
+    "fits": 616,
+    "seen": 210,
+    "hidden": 327
+  },
+  "octiamondhexagon": {
+    "score": 1.978,
+    "presses": 8,
+    "flips": 1,
+    "fits": 167,
+    "seen": 33,
+    "hidden": 93
+  },
+  "tetrahextriangle": {
+    "score": 3.348,
+    "presses": 9,
+    "flips": 3,
+    "fits": 1250,
+    "seen": 439,
+    "hidden": 707
+  },
+  "aztecdiamond": {
+    "score": 0.636,
+    "presses": 1,
+    "flips": 0,
+    "fits": 111,
+    "seen": 5,
+    "hidden": 35
+  },
+  "lozengehexagon": {
+    "score": 0.787,
+    "presses": 2,
+    "flips": 0,
+    "fits": 101,
+    "seen": 5,
+    "hidden": 37
+  },
   "phyllotaxis": {
     "score": 0.99,
     "presses": 4,

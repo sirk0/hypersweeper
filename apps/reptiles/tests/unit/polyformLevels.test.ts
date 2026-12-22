@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sameFigure } from "../../src/geometry/congruent";
-import { polygon, signedArea } from "../../src/geometry/shape";
+import { polygon, realCorners, signedArea } from "../../src/geometry/shape";
 import { LEVELS, levelByKey } from "../../src/levels";
 import { cellKey } from "../../src/polyforms/grid";
 import { POLYFORM_LEVELS, polyformBoard } from "../../src/polyformLevels";
@@ -69,12 +69,40 @@ describe("the packings", () => {
     }
   });
 
-  it("fill a triangle of hexagons nine a side", () => {
-    const { copies } = POLYFORM_LEVELS.find((s) => s.key === "conway")!;
-    const cells = new Set(copies.flat().map(String));
-    const triangle = [...Array(9).keys()].flatMap((a) =>
-      [...Array(9 - a).keys()].map((b) => String([a, b])),
-    );
-    expect([...cells].sort()).toEqual(triangle.sort());
+  it("fill the triangles of hexagons nine and eight a side", () => {
+    for (const [key, side] of [
+      ["conway", 9],
+      ["tetrahextriangle", 8],
+    ] as const) {
+      const { copies } = POLYFORM_LEVELS.find((s) => s.key === key)!;
+      const triangle = [...Array(side).keys()].flatMap((a) =>
+        [...Array(side - a).keys()].map((b) => String([a, b])),
+      );
+      expect(copies.flat().map(String).sort(), key).toEqual(triangle.sort());
+    }
+  });
+
+  it("fill a triangle twelve a side, and hexagons five, four and three a side", () => {
+    // the outline's real corners, its box and its area: no other shape has them
+    for (const [key, side, corners] of [
+      ["sphinxtriangle", 12, 3],
+      ["chevronhexagon", 5, 6],
+      ["octiamondhexagon", 4, 6],
+      ["lozengehexagon", 3, 6],
+    ] as const) {
+      const { ring, region } = levelByKey(key)!;
+      expect(realCorners(ring, region[0]!).filter(Boolean), key).toHaveLength(corners);
+      const triangles = corners === 3 ? side ** 2 : 6 * side ** 2;
+      expect(size(key).area, key).toBeCloseTo((triangles * Math.sqrt(3)) / 4, 9);
+      expect(size(key).sides[1], key).toBeCloseTo(corners === 3 ? side : 2 * side, 9);
+    }
+  });
+
+  it("fill the Aztec diamond of order 4", () => {
+    const { copies } = POLYFORM_LEVELS.find((s) => s.key === "aztecdiamond")!;
+    const cells = copies.flat();
+    expect(cells).toHaveLength(2 * 4 * 5);
+    for (const [x, y] of cells)
+      expect(Math.abs(x! + 0.5) + Math.abs(y! + 0.5)).toBeLessThanOrEqual(4);
   });
 });

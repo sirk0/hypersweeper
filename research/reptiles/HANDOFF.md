@@ -118,16 +118,20 @@ use `nohup` under `systemd-inhibit`, or a machine that does not sleep.
 
 ## Game levels — `export-levels.py`
 
-It solves eleven Rep-tiles boards and writes
+It solves seventeen Rep-tiles boards and writes
 `apps/reptiles/src/polyformLevels.json`, in a few seconds:
 - eight rep-tiles (four polyominoes, J at k = 6 among them, and four
   polyiamonds), each at its least k;
-- three packings: the Y-pentomino in 5 × 10 and a hexomino in 9 × 12, each
+- nine packings: the Y-pentomino in 5 × 10 and a hexomino in 9 × 12, each
   the least rectangle it fills, and triangles of three hexagons in a triangle
   nine a side (Conway and Lagarias, "Tiling with polyominoes and combinatorial
-  group theory", 1990).
+  group theory", 1990); sphinxes in a triangle twelve a side, the least they
+  fill; and five more outlines, none claimed to be the least: two polyiamonds
+  in hexagons, a tetrahex in a triangle, dominoes in an Aztec diamond, lozenges
+  in a hexagon.
 
-Every smaller k, rectangle or triangle is shown to have no cover on the way.
+Where a board is the least, every smaller k, rectangle or triangle is shown to
+have no cover on the way.
 
 ## Next
 

@@ -6,10 +6,11 @@ apps/reptiles/src/polyformLevels.json, which the game lays out exactly
 
 Two families. A *rep-tile* is a polyomino or a polyiamond whose big copy, k
 times as long, k² copies of it tile, k the least there is. A *packing* is a
-shape filling a rectangle — the least it fills — or a triangle. Each is an
+shape filling a plain outline: the least rectangle or triangle it fills, or a
+hexagon or a stepped diamond. Each is an
 exact cover: a variable per placement, exactly one on every cell, solved by
-SAT (CaDiCaL, through python-sat). Every smaller k, rectangle or triangle is
-shown to have none before a board is written. A few seconds in all.
+SAT (CaDiCaL, through python-sat). Every smaller k, rectangle or triangle that
+a board claims to be the least of is shown to have none before it is written. A few seconds in all.
 
 A cell of the square grid is [x, y]; of the triangle grid [x, y, 0] for the
 triangle on (x, y), (x + 1, y), (x, y + 1) and [x, y, 1] for the one on
@@ -140,6 +141,18 @@ def rectangles(area: int) -> list[tuple[int, int]]:
     return [(w, area // w) for w in range(2, int(area**0.5) + 1) if area % w == 0]
 
 
+def triangle(side: int) -> list[Cell]:
+    return [(x, y, t) for x in range(side) for y in range(side) for t in (0, 1)
+            if x + y + t < side]
+
+
+def hexagon(side: int) -> list[Cell]:
+    """A hexagon of unit triangles, `side` along each edge."""
+    span = range(-side, side)
+    return [(x, y, t) for x in span for y in span for t in (0, 1)
+            if -side <= x + y + t < side]
+
+
 def main() -> None:
     out = []
 
@@ -179,6 +192,30 @@ def main() -> None:
         copies = cover("hexagon", [(0, 0), (1, 0), (0, 1)], region)
     assert side == 9
     add("conway", "Conway's triangle", "hexagon", "packing", copies)
+
+    # sphinxes fill no smaller equilateral triangle: only a side a multiple of 6
+    # has a whole number of them, and 6 has no cover
+    sphinx = [*tri((0, 0), (0, 1)), (0, 2, 0), (1, 0, 0)]
+    assert cover("triangle", sphinx, triangle(6)) is None
+    add("sphinxtriangle", "Sphinx triangle", "triangle", "packing",
+        cover("triangle", sphinx, triangle(12)))
+
+    chevron = [(0, 0, 1), (0, 1, 0), (0, 1, 1), (0, 2, 0), (0, 2, 1), (1, 0, 0)]
+    add("chevronhexagon", "Chevron hexagon", "triangle", "packing",
+        cover("triangle", chevron, hexagon(5)))
+    octiamond = [*tri((0, 0), (0, 1)), (1, 0, 0), (1, 1, 0), (1, 1, 1), (2, 1, 0)]
+    add("octiamondhexagon", "Octiamond hexagon", "triangle", "packing",
+        cover("triangle", octiamond, hexagon(4)))
+    add("tetrahextriangle", "Tetrahex triangle", "hexagon", "packing",
+        cover("hexagon", [(0, 0), (0, 1), (0, 2), (1, 0)],
+              [(a, b) for a in range(8) for b in range(8 - a)]))
+    # the Aztec diamond of order 4: the cells whose middle is within 4 steps
+    aztec = [(x, y) for x in range(-4, 4) for y in range(-4, 4)
+             if abs(2 * x + 1) + abs(2 * y + 1) <= 8]
+    add("aztecdiamond", "Aztec diamond", "square", "packing",
+        cover("square", [(0, 0), (1, 0)], aztec))
+    add("lozengehexagon", "Lozenge hexagon", "triangle", "packing",
+        cover("triangle", tri((0, 0)), hexagon(3)))
 
     rows = ",\n".join(json.dumps(s, separators=(",", ":"), ensure_ascii=False) for s in out)
     OUT.write_text(f"[\n{rows}\n]\n")
