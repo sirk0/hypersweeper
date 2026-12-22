@@ -1237,8 +1237,10 @@ function heeschLevel(key: string): Level {
   const { ring, copies } = heeschPatch(key);
   // the card and the header name the shape; the family's heading and the
   // tooltip say what it is
-  const name = spec.name[0]!.toUpperCase() + spec.name.slice(1);
   const rings = spec.heesch === 1 ? "one ring" : `${spec.heesch} rings`;
+  // (two shapes of one name, the heptahexes, are told apart by their rings)
+  const shared = HEESCH.some((s) => s !== spec && s.name === spec.name);
+  const name = spec.name[0]!.toUpperCase() + spec.name.slice(1) + (shared ? ` · ${rings}` : "");
   const label = `Heesch number ${spec.heesch}: a ${spec.name} with ${rings} of itself round it`;
   return {
     ...makeLevel(key, label, ring, whole(copies), "heesch", [], name),

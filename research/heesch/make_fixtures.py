@@ -18,6 +18,11 @@ CASES = [
     ("square", 7, [7, 8, 104]),
     ("hexagon", 7, [124, 331]),
     ("fannedhexdual", 6, None),
+    # freeplace.py's: quadrilaterals that tile only off the grid, and a level
+    ("kisrhombille", 5, [11]),
+    ("kisrhombille", 7, [50, 52]),
+    ("deltoidal", 7, [55]),
+    ("square", 9, [46]),
 ]
 
 if __name__ == "__main__":

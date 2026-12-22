@@ -45,8 +45,8 @@ some back off.
   second, none where the device asks for reduced motion (`smoke.spec.ts`, "a
   turn swings the tray tiles round…").
 - Where a board uses a tile both ways round (the kisrhombille's triangles,
-  five of the 2-isohedral levels' tiles, the hat and the turtle, four of
-  the Heesch shapes),
+  five of the 2-isohedral levels' tiles, the hat and the turtle, all but one
+  of the Heesch shapes),
   a flip control (or F) mirrors every tray tile and the one in hand across
   the upright line through its middle, as its icon draws it, however the
   tiles are turned — so a flip changes the turn too (`Puzzle.flipTurn`: held
@@ -797,9 +797,9 @@ every board and writes to `src/markedBoards.json` those where it makes the
 very same tray as on its first board (`sameTray`: each tile the other's
 turned, marks and all, on whichever side it rests — a window can show a
 colouring's tiles in more ways or fewer: 107 of 1632 do): 1525 boards
-past the first, 2617 levels in all — and the jigsaws, on the boards their
+past the first, 2630 levels in all — and the jigsaws, on the boards their
 colourings are, 809 more, and the vertex rules, on every board, 33 more:
-3459. Run it after `npm run boards`,
+3472. Run it after `npm run boards`,
 `colourings` or `levels`, then `npm run difficulty`;
 `tests/unit/difficulty.test.ts` builds every listed one and holds it to that,
 and `tests/unit/boards.test.ts` to its numbering.
@@ -841,7 +841,7 @@ tilings beside them, which Hypersweeper has not), then spirals and
 aperiodic ones, and the uniform tilings again with every point held to their
 vertex configuration (`Level.rule`, the `.vertex` levels above).
 
-**Status: 146 tilings in fifteen sections, then 220 matching rules (lines on the eleven uniform tilings, nineteen of the twenty 2-uniform ones, twenty-eight of the thirty star tilings, the eight Laves tilings, the twenty 2-isohedral ones, four of the five bonds, the three pentagonal tilings and the six isogonal ones, Penrose's arrows on his rhombi and his kites and darts, and a rule read off its patch on each of the eight other aperiodic levels that ask one, four of the five spirals and sixteen of the seventeen rep-tiles) and 270 colourings of the uniform, 2-uniform, star, Laves and 2-isohedral tilings, four of the bonds, the three pentagonal tilings and the six isogonal ones, Ammann–Beenker, Klaassen's spiral and six rep-tiles in three more, then 210 of those colourings again as jigsaws, and a vertex rule on seven of the eight uniform tilings, every marking on every board of its tiling that it makes the same tray on, 3464 levels in all (see Boards above), deployed at <https://tiling-games.pages.dev/rep-tiles/>** — named as
+**Status: 154 tilings in fifteen sections, then 220 matching rules (lines on the eleven uniform tilings, nineteen of the twenty 2-uniform ones, twenty-eight of the thirty star tilings, the eight Laves tilings, the twenty 2-isohedral ones, four of the five bonds, the three pentagonal tilings and the six isogonal ones, Penrose's arrows on his rhombi and his kites and darts, and a rule read off its patch on each of the eight other aperiodic levels that ask one, four of the five spirals and sixteen of the seventeen rep-tiles) and 270 colourings of the uniform, 2-uniform, star, Laves and 2-isohedral tilings, four of the bonds, the three pentagonal tilings and the six isogonal ones, Ammann–Beenker, Klaassen's spiral and six rep-tiles in three more, then 210 of those colourings again as jigsaws, and a vertex rule on seven of the eight uniform tilings, every marking on every board of its tiling that it makes the same tray on, 3472 levels in all (see Boards above), deployed at <https://tiling-games.pages.dev/rep-tiles/>** — named as
 Hypersweeper names its families (`menu.familyLabels` in `data/catalog.json`):
 *Regular* (4⁴, 3⁶, 6³), *Uniform* (the other eight uniform tilings, 3.6.3.6 to
 4.6.12), *2-uniform* (all twenty, named as Hypersweeper's catalog writes them,
@@ -939,12 +939,18 @@ straight edges, and *the Spectre* (`?level=spectre`), the same tile with its
 fourteen unit edges bulging out and in by turns — **round edges**: a tile lies
 along a round edge only where its own edge there is the same curve, whole
 (`Shape.curve`, below). Last, *Heesch* (a family
-of its own, in the Non-periodic group: Hypersweeper has none) — five shapes
-that tile nothing, each the board of itself and every ring of copies round
-it that can be laid, as many as its Heesch number: a fanned pentaform and a
-hexahex (two rings), a heptahex and a fanned octiform (three), and a fanned
-hexiform with four, 61 tiles — found and proved by `research/heesch/`
-(`?level=heesch4fan`, "Fanned hexiform", its Heesch number in its tooltip). One tile kind, never a
+of its own, in the Non-periodic group: Hypersweeper has none) — thirteen
+shapes that tile nothing, each the board of itself and every ring of copies
+round it that can be laid, as many as its Heesch number. Nine have two rings (a
+nonomino, a heptakite, a heptadrafter — seven 30-60-90 triangles — a
+heptarhomb, a hexahex, a heptahex, a pentaform of V[3⁶; 3².4.3.4], a
+fanned pentaform and a nonaform), three have three (a heptahex, a
+fanned octiform and a nonaform), and a fanned hexiform has four, 61
+tiles — found and proved by `research/heesch/`, to tile nothing wherever the
+copies lie, not only on their grid
+(`?level=heesch4fan`, "Fanned hexiform", its Heesch number in its tooltip).
+Shapes of one name are told apart by their rings: "Heptahex · 2 rings",
+"Heptahex · 3 rings". One tile kind, never a
 region it can fill but its own coronas' outline, so it is one board, with no
 tiling past its rim and no markings. Each
 window board is as near square as its tiling allows at two or three

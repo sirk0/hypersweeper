@@ -106,7 +106,32 @@ H_h ≥ 2 with its cells and coronas (`notable`), and the large-period tilers
   Polyforms whose every tiling needs many copies per period are studied in
   their own right (the *isohedral number*), so these may deserve a look.
 - **Caveat:** these are Heesch numbers *on the grid*, Kaplan's convention for
-  polyforms. Copies are placed only where they are unions of grid cells.
+  polyforms. Copies are placed only where they are unions of grid cells. The
+  same goes for "nontiler": some of them do tile off the grid (next section).
+
+## Off the grid — `freeplace.py`
+
+It proves that a shape tiles nothing *wherever its copies lie*. A gap of less
+than 180° between copies can only be filled by a copy with a corner there and
+an edge along the gap's first side, so there are finitely many ways to go on.
+The search fills gap after gap. A pair of copies that always dies out is
+banned from then on, and the shape is proved once one copy alone dies out. The
+file's docstring has the argument, and the guard on its floating point.
+
+- **Two grid non-tilers tile.** `kisrhombille` n = 5 #11 and n = 7 #52 are plain
+  quadrilaterals, and every quadrilateral tiles the plane. Check a shape here
+  before saying that it tiles nothing.
+- **Proved to tile nothing, anywhere:** all thirteen shapes in
+  `export-levels.py`, the Heesch-4 hexiform among them. The three polyhexes
+  need no search: every tiling by a polyhex is on the grid (the docstring says
+  why). Run on them anyway, it proves the hexahex and heptahex #203, and
+  hasn't finished on heptahex #255.
+- **Not settled:** `fannedhexdual` n = 5 #20 (H = 3 on its grid) outruns the
+  search with 20,000 steps a pair. "Not proved" does not mean that it tiles.
+- This settles tiling only. A shape's *Heesch number* off the grid may still be
+  higher than on it.
+- `test_freeplace.py` pins four of the levels, the two quadrilaterals and two
+  tilers that must never be "proved".
 
 ## Run
 
@@ -115,6 +140,7 @@ H_h ≥ 2 with its cells and coronas (`notable`), and the large-period tilers
 research/.venv/bin/python research/heesch/heesch.py fannedhexdual 6            # → results/heesch-fannedhexdual-6.json
 research/.venv/bin/python research/heesch/heesch.py fannedhexdual 6 --only 6   # one form
 JOBS=8 sh research/heesch/run-all.sh 3 4 5 6 7                                 # every Laves and 2-isohedral grid
+research/.venv/bin/python research/heesch/freeplace.py fannedhexdual 6 4        # does it tile off the grid?
 research/.venv/bin/python research/heesch/summarize.py                         # → results/heesch-summary.json
 research/.venv/bin/python research/heesch/draw.py fannedhexdual 6 <index>      # → results/corona-…svg
 ```
@@ -140,11 +166,10 @@ Times:
 
 ## Next
 
-1. **Check off-grid placements** for the Heesch-4 shape. These numbers count
-   only copies that are unions of grid cells, Kaplan's convention for
-   polyforms. The shape's Heesch number among all rigid motions can only be
-   the same or higher. A free-placement check is needed before calling it
-   anything beyond "on its grid".
+1. **Heesch numbers off the grid**, for the Heesch-4 shape first.
+   `freeplace.py` proves that it tiles nothing anywhere, but its Heesch number
+   among all rigid motions can still be higher than 4. Also settle
+   `fannedhexdual` n = 5 #20: proved, it is one more level with three rings.
 2. **Push the fanned hexagonal dual and the most promising grids to n = 11–14**
    on a laptop (`JOBS` = cores). The record hunt is H ≥ 7. Compare with
    Kaplan's tables for where high H appears on the classic grids: H_c = 3
@@ -153,18 +178,18 @@ Times:
 3. **Other grids:** the 2-uniform tilings themselves, the star tilings, the
    bonds. `buildGrid` takes any `templateWindow` key.
 4. **Game levels.**
-   - *Rep-tiles: done.* Five levels form the Heesch family, in the
-     Non-periodic group:
-     - two of Heesch number 2 (a fanned pentaform, a hexahex);
-     - two of Heesch number 3 (a heptahex, a fanned octiform);
-     - the H = 4 fanned hexiform with all four of its rings (61 tiles).
+   - *Rep-tiles: done.* Thirteen levels form the Heesch family, in the
+     Non-periodic group: nine of Heesch number 2, three of 3 and the H = 4
+     fanned hexiform with all four of its rings (61 tiles). `LEVELS` in
+     `export-levels.py` lists them.
 
      Each board is the shape and its coronas. The player fills it with
      copies of the shape.
      - `export-levels.py` re-solves the coronas and writes
-       `apps/reptiles/src/heesch.json` (two minutes). It needs the local
+       `apps/reptiles/src/heesch.json` (a few minutes). It needs the local
        `../polyforms/results/forms-*.json`.
-     - It first proves each number again: the next corona is UNSAT.
+     - It first proves that each shape tiles nothing anywhere
+       (`freeplace.py`), then its number again: the next corona is UNSAT.
      - It writes each ring's copies as (orbit, i, j) cells.
      - `apps/reptiles/src/heesch.ts` turns them into exact polygons.
      - `apps/reptiles/tests/unit/heesch.test.ts` checks every copy and ring.

@@ -631,9 +631,33 @@
     "group": "aperiodic"
   },
   {
+    "key": "heesch2omino",
+    "label": "Heesch number 2: a nonomino with 2 rings of itself round it",
+    "name": "Nonomino",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch2kite",
+    "label": "Heesch number 2: a heptakite with 2 rings of itself round it",
+    "name": "Heptakite",
+    "group": "heesch"
+  },
+  {
     "key": "heesch2fan",
     "label": "Heesch number 2: a fanned pentaform with 2 rings of itself round it",
     "name": "Fanned pentaform",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch2drafter",
+    "label": "Heesch number 2: a heptadrafter with 2 rings of itself round it",
+    "name": "Heptadrafter",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch2rhomb",
+    "label": "Heesch number 2: a heptarhomb with 2 rings of itself round it",
+    "name": "Heptarhomb",
     "group": "heesch"
   },
   {
@@ -643,15 +667,39 @@
     "group": "heesch"
   },
   {
-    "key": "heesch3hex",
-    "label": "Heesch number 3: a heptahex with 3 rings of itself round it",
-    "name": "Heptahex",
+    "key": "heesch2penta",
+    "label": "Heesch number 2: a pentaform with 2 rings of itself round it",
+    "name": "Pentaform",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch2nona",
+    "label": "Heesch number 2: a nonaform with 2 rings of itself round it",
+    "name": "Nonaform · 2 rings",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch2hept",
+    "label": "Heesch number 2: a heptahex with 2 rings of itself round it",
+    "name": "Heptahex · 2 rings",
     "group": "heesch"
   },
   {
     "key": "heesch3fan",
     "label": "Heesch number 3: a fanned octiform with 3 rings of itself round it",
     "name": "Fanned octiform",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch3nona",
+    "label": "Heesch number 3: a nonaform with 3 rings of itself round it",
+    "name": "Nonaform · 3 rings",
+    "group": "heesch"
+  },
+  {
+    "key": "heesch3hex",
+    "label": "Heesch number 3: a heptahex with 3 rings of itself round it",
+    "name": "Heptahex · 3 rings",
     "group": "heesch"
   },
   {
