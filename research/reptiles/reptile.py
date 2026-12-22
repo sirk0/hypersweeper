@@ -4,14 +4,15 @@ An exact cover, solved by SAT (CaDiCaL, through python-sat): one variable per
 placement of the polyomino (any of its eight orientations, any translation)
 inside the scaled region, and exactly one placement on every cell.
 
-    research/.venv/bin/python research/reptile.py <shape> <k> [<k>…]
+    research/.venv/bin/python research/reptiles/reptile.py <shape> <k> [<k>…]
         [--solver cadical153] [--timeout SECONDS]
 
 <shape> is a name below (Gardner's three hexominoes, as Shimizu et al. draw
 them in "Solving Rep-tile by Computers", arXiv 2110.05184) or cells written
 "r,c;r,c;…" (row, column). A solution is written to
 results/reptile-<shape>-<k>.txt as a grid of piece numbers, and checked
-before it is written.
+before it is written. Before any search, `unbalanced` tries a counting
+argument that settles the F for every k = 2, 6, 10, … at once.
 """
 
 from __future__ import annotations
@@ -57,6 +58,29 @@ def orientations(cells: list[Cell]) -> list[tuple[Cell, ...]]:
 
 def scaled(cells: list[Cell], k: int) -> set[Cell]:
     return {(k * r + a, k * c + b) for r, c in cells for a in range(k) for b in range(k)}
+
+
+def diagonals(cells) -> tuple[int, int, int, int]:
+    """How many cells lie on diagonals r + c = 0, 1, 2 and 3 (mod 4)."""
+    n = [0, 0, 0, 0]
+    for r, c in cells:
+        n[(r + c) % 4] += 1
+    return (n[0], n[1], n[2], n[3])
+
+
+def unbalanced(shape: list[Cell], k: int) -> bool:
+    """A proof that the shape is not rep-k², by counting; False is no answer.
+
+    Colour the diagonals 0, 1, 2, 3 in turn. If every orientation of the shape
+    covers as many cells of colour 0 as of 2, and as many of 1 as of 3, then so
+    does anything its copies tile, wherever they lie (a move only turns the
+    colours round). HANDOFF.md has the argument for the F, by hand."""
+
+    def even(cells) -> bool:
+        a, b, c, d = diagonals(cells)
+        return a == c and b == d
+
+    return all(even(o) for o in orientations(shape)) and not even(scaled(shape, k))
 
 
 def placements(shape: list[Cell], region: set[Cell]) -> list[tuple[Cell, ...]]:
@@ -173,6 +197,9 @@ def main() -> None:
     shape = SHAPES.get(args.shape) or [tuple(map(int, rc.split(","))) for rc in args.shape.split(";")]
     name = args.shape if args.shape in SHAPES else "custom"
     for k in args.k:
+        if unbalanced(shape, k):
+            print(f"{name} k={k} (rep-{k * k}): no, by counting diagonals {diagonals(scaled(shape, k))}", flush=True)
+            continue
         t = time.time()
         extra = blocks(shape, args.blocks) if args.blocks else ()
         if extra and k == args.k[0]:

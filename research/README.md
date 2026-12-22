@@ -7,10 +7,10 @@ what to try next. Start there.
 
 | Direction | Question | Status | Handoff |
 |---|---|---|---|
-| [`colouring/`](colouring/) | Why do the hat's and the Spectre's windows need four colours? | Done: a 14-hat patch that is not 3-colourable, checked independently | [HANDOFF](colouring/HANDOFF.md) |
+| [`colouring/`](colouring/) | Why do the hat's and the Spectre's windows need four colours? | Done: every hat tiling needs exactly four. The smallest patch that does has 11 hats | [HANDOFF](colouring/HANDOFF.md) |
 | [`polyforms/`](polyforms/) | How many polyforms are there on each Laves and 2-isohedral grid? | Counts to n = 6 on all 28 grids. OEIS matched where it has the sequence | [HANDOFF](polyforms/HANDOFF.md) |
-| [`heesch/`](heesch/) | Which polyforms on those grids tile, and what are the Heesch numbers of those that don't? | Swept to n = 7, to n = 10 on one grid. A hexiform with Heesch number 4. No candidate aperiodic tile | [HANDOFF](heesch/HANDOFF.md) |
-| [`reptiles/`](reptiles/) | Gardner's open rep-tile cases: is the staircase hexomino rep-k² for k = 19–22, and F for k = 18, 22? | Solver validated on every settled case tried. The open cases need runs of days | [HANDOFF](reptiles/HANDOFF.md) |
+| [`heesch/`](heesch/) | Which polyforms on those grids tile, and what are the Heesch numbers of those that don't? | Swept to n = 7, to n = 10 on one grid. A hexiform with Heesch number 4. No candidate aperiodic tile. At least 1,886 shapes that do not tile on their grid tile off it | [HANDOFF](heesch/HANDOFF.md) |
+| [`reptiles/`](reptiles/) | Gardner's open rep-tile cases: is the staircase hexomino rep-k² for k = 19–22, and F for k = 18, 22? | F: no, for every k ≡ 2 (mod 4), by a counting proof. Staircase: open, needs long runs | [HANDOFF](reptiles/HANDOFF.md) |
 
 ## Layout and rules
 
@@ -29,7 +29,11 @@ what to try next. Start there.
     test.
   - `heesch/freeplace.py` proves that a shape tiles nothing wherever its
     copies lie, not only on its grid. It needs no SAT solver.
-  - `reptiles/reptile.py` searches for rep-tiles by exact cover.
+  - `heesch/conway.py` finds shapes that do tile off their grid, and builds
+    the tiling to check it.
+  - `reptiles/reptile.py` searches for rep-tiles by exact cover, after a
+    counting test that can rule a case out at once.
+  - `colouring/smallest.py` finds the fewest tiles that need four colours.
   - Their tests use small cases only and run in CI's `research` job (about 15
     seconds). `make lint` covers them too.
 - **Coordinates are canonical.**

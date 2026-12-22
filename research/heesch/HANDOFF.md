@@ -70,8 +70,11 @@ hexagonal dual to n = 10: 150 runs over 31 tilings, regular grids included.
 H_h ≥ 2 with its cells and coronas (`notable`), and the large-period tilers
 (`largePeriod`).
 
-- **No shape is unresolved.** Every polyform here either tiles periodically or
-  provably does not tile.
+- **No shape is unresolved on its grid.** Every polyform here either tiles
+  periodically by unions of grid cells, or provably has no such tiling.
+  - That is not "does not tile". Of the 32,075 non-tilers to n = 7 on the 28
+    grids, at least 1,886 do tile the plane, off the grid ("Off the grid",
+    below).
 - **A hexiform with H_c = H_h = 4.** This is hexiform #4 at n = 6 on the fanned
   hexagonal dual (`fannedhexdual`), cells
   `[[0,0,0],[1,0,0],[2,0,0],[3,0,0],[4,0,0],[6,0,0]]`.
@@ -95,39 +98,82 @@ H_h ≥ 2 with its cells and coronas (`notable`), and the large-period tilers
 
   Nothing above 2 on the fanned hexagonal dual at n = 7 or 10.
 - **Large-period tilers.** A few shapes pass all six coronas and are then found
-  to tile. Each needs exactly 12 copies per period: the periodic test tries
-  every period in ascending order, and none with fewer copies tiles.
-  - `cairo` n = 7 #290 and #756;
-  - `deltoidal` n = 6 #28 (a hexakite);
-  - `kisrhombille` n = 7 #16 and #53;
-  - `rhombille` n = 7 #30;
-  - `tetrakis` n = 7 #21.
+  to tile. On the grid each needs exactly 12 copies per period: the periodic
+  test tries every period in ascending order, and none with fewer copies tiles.
+  The last column is how many kinds of position the copies have (orbits under
+  the tiling's own symmetries) in the most symmetric 12-copy tiling the solver
+  returned. It is an upper bound for the shape's *isohedral number*.
 
-  Polyforms whose every tiling needs many copies per period are studied in
-  their own right (the *isohedral number*), so these may deserve a look.
+  | Shape | Orbits | Off the grid |
+  |---|---|---|
+  | `cairo` n = 7 #290, #756 | 3 | not found |
+  | `deltoidal` n = 6 #28 (a hexakite) | 2 | not found |
+  | `kisrhombille` n = 7 #16 | 2 | not found |
+  | `kisrhombille` n = 7 #53 | 2 | tiles with 2 copies per period: a quadrilateral |
+  | `rhombille` n = 7 #30 | 2 | tiles with 2 copies per period |
+  | `tetrakis` n = 7 #21 | 6 | tiles with 2 copies per period |
+
+  So these are less remarkable than 12 copies per period suggests. Copies per
+  period is not the isohedral number: a tiling with every copy in the same kind
+  of position can have up to 12 per period. An earlier version of this file
+  ran the two together.
 - **Caveat:** these are Heesch numbers *on the grid*, Kaplan's convention for
   polyforms. Copies are placed only where they are unions of grid cells. The
-  same goes for "nontiler": some of them do tile off the grid (next section).
+  same goes for "nontiler": many of them do tile off the grid (next section).
 
-## Off the grid — `freeplace.py`
+## Off the grid — `conway.py` and `freeplace.py`
 
-It proves that a shape tiles nothing *wherever its copies lie*. A gap of less
-than 180° between copies can only be filled by a copy with a corner there and
+**`conway.py` finds grid non-tilers that tile.** It looks for a tiling by
+translations and half turns (Conway's criterion on the real outline, cut
+anywhere, also inside a side). Each one found is then built, and no two copies
+overlap and the density is 1. So a "yes" is a proof, up to the guarded floating
+point. "Not found" is no answer.
+
+- Of the 35,634 forms without a hole at n = 3–7 on the 28 grids, 3,846 tile this
+  way, and **1,886 of those are non-tilers on their grid**.
+  `results/offgrid-tilers.json` lists them.
+- A second program, written separately in C++ with a cruder search, found
+  3,836 forms. All of them are among these.
+- 1,756 have H_h = 0 on the grid, 124 have 1, and six have 2: `kisrhombille`
+  n = 5 #11 and n = 7 #52, `rhombille` n = 7 #44, `tetrakis` n = 7 #12, #20 and
+  #35. Their Heesch number is infinite.
+- The count is a lower bound: tilings with quarter turns, third turns or
+  glides, and tilings with copies in several kinds of position, are not looked
+  for.
+
+**`freeplace.py` proves the opposite:** that a shape tiles nothing *wherever its
+copies lie*. A gap of less than 180° between copies can only be filled by a copy with a corner there and
 an edge along the gap's first side, so there are finitely many ways to go on.
 The search fills gap after gap. A pair of copies that always dies out is
 banned from then on, and the shape is proved once one copy alone dies out. The
 file's docstring has the argument, and the guard on its floating point.
 
-- **Two grid non-tilers tile.** `kisrhombille` n = 5 #11 and n = 7 #52 are plain
-  quadrilaterals, and every quadrilateral tiles the plane. Check a shape here
-  before saying that it tiles nothing.
+- Check a shape with both before saying that it tiles nothing.
 - **Proved to tile nothing, anywhere:** all thirteen shapes in
   `export-levels.py`, the Heesch-4 hexiform among them. The three polyhexes
   need no search: every tiling by a polyhex is on the grid (the docstring says
   why). Run on them anyway, it proves the hexahex and heptahex #203, and
   hasn't finished on heptahex #255.
-- **Not settled:** `fannedhexdual` n = 5 #20 (H = 3 on its grid) outruns the
-  search with 20,000 steps a pair. "Not proved" does not mean that it tiles.
+- **Also proved to tile nothing, anywhere,** in seconds each: `cairo` n = 7 #32
+  and #239, `deltoidal` n = 7 #102 and #246, `dissectedtrunchex2dual` n = 7
+  #319, #409 and #436, `dissectedtrunchexdual` n = 5 #16 and n = 7 #388,
+  `floret` n = 5 #58, `rhombille` n = 7 #53, `trirhombitrihexdual` n = 5 #32.
+- **Not settled**, of the shapes with H_h ≥ 2 to n = 7 on the 28 grids:
+  `dissectedtrunchex2dual` n = 7 #317, `dissectedtrunchexdual` n = 7 #202 and
+  `studdedtridual` n = 5 #56 (each tried with 1,000 steps a pair), and one more:
+  `fannedhexdual` n = 5 #20 (H = 3 on its grid) outruns the search with 20,000
+  steps a pair. "Not proved" does not mean that it tiles.
+- **Every form to n = 5, on the 28 grids** (`settle.py`, `results/settled.json`):
+
+  | n | Tile on the grid | Tile, only off it | Tile nothing | Open |
+  |---|---|---|---|---|
+  | 3 | 55 | 75 | 65 | 19 |
+  | 4 | 163 | 139 | 338 | 16 |
+  | 5 | 177 | 233 | 1,519 | 56 |
+
+  At n = 3, more shapes tile only off their grid than on it. The open ones were
+  tried with 300 steps a pair; many may tile in a way `conway.py` does not look
+  for.
 - This settles tiling only. A shape's *Heesch number* off the grid may still be
   higher than on it.
 - `test_freeplace.py` pins four of the levels, the two quadrilaterals and two
@@ -141,6 +187,8 @@ research/.venv/bin/python research/heesch/heesch.py fannedhexdual 6            #
 research/.venv/bin/python research/heesch/heesch.py fannedhexdual 6 --only 6   # one form
 JOBS=8 sh research/heesch/run-all.sh 3 4 5 6 7                                 # every Laves and 2-isohedral grid
 research/.venv/bin/python research/heesch/freeplace.py fannedhexdual 6 4        # does it tile off the grid?
+research/.venv/bin/python research/heesch/conway.py --jobs 4                    # …and does it? → results/offgrid-tilers.json (2 min)
+research/.venv/bin/python research/heesch/settle.py 3 4 5 --jobs 4               # both, for every form → results/settled.json (5 min)
 research/.venv/bin/python research/heesch/summarize.py                         # → results/heesch-summary.json
 research/.venv/bin/python research/heesch/draw.py fannedhexdual 6 <index>      # → results/corona-…svg
 ```
@@ -170,14 +218,19 @@ Times:
    `freeplace.py` proves that it tiles nothing anywhere, but its Heesch number
    among all rigid motions can still be higher than 4. Also settle
    `fannedhexdual` n = 5 #20: proved, it is one more level with three rings.
-2. **Push the fanned hexagonal dual and the most promising grids to n = 11–14**
+2. **Settle the rest off the grid.** `results/settled.json` lists 91 open forms
+   to n = 5. Add the other kinds of tiling with one kind of position (quarter
+   and third turns, glides) to `conway.py`, then raise the budget. For n = 6 and
+   7, `settle.py` takes about a second a form: a few hours on four cores. What
+   nothing settles is the interesting list.
+3. **Push the fanned hexagonal dual and the most promising grids to n = 11–14**
    on a laptop (`JOBS` = cores). The record hunt is H ≥ 7. Compare with
    Kaplan's tables for where high H appears on the classic grids: H_c = 3
    first appears among polyominoes at n = 17, and H_c = 4 among polyhexes at
    n = 11.
-3. **Other grids:** the 2-uniform tilings themselves, the star tilings, the
+4. **Other grids:** the 2-uniform tilings themselves, the star tilings, the
    bonds. `buildGrid` takes any `templateWindow` key.
-4. **Game levels.**
+5. **Game levels.**
    - *Rep-tiles: done.* Thirteen levels form the Heesch family, in the
      Non-periodic group: nine of Heesch number 2, three of 3 and the H = 4
      fanned hexiform with all four of its rings (61 tiles). `LEVELS` in
