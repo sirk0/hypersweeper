@@ -382,7 +382,13 @@ export class PolygonBoard extends Group implements BoardMesh {
     const cells = new Mesh(geometry, cellMaterial);
     cells.name = "cells";
     this.curved = isCurved
-      ? new CurvedTiles(discTiles, style, this.motion.uniforms, this.discUniforms!)
+      ? new CurvedTiles(
+          discTiles,
+          new Set(this.geom.flatMap((g, i) => (g.unseen ? [i] : []))),
+          style,
+          this.motion.uniforms,
+          this.discUniforms!,
+        )
       : null;
     this.add(this.curved ?? cells);
 

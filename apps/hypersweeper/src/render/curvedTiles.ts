@@ -40,9 +40,22 @@ import {
 // signed distance to it is asinh of one dot product with the plane's unit
 // normal; those normals are the texture `tileTexture` fills.
 
-/** The boards drawn this way. A trial for now: one board, to be compared with
- * the chord-cut drawing the others still get. */
-export const CURVED_MODES: ReadonlySet<string> = new Set(["hyperbolic54"]);
+/** The boards drawn this way, on trial against the chord-cut drawing the others
+ * still get: the first one tried, then the heaviest. Those are the six the
+ * chords cost most vertices (five closed surfaces' patches and {9,3}),
+ * Macbeath's surface, and 3.16.16, whose sixteen edges a tile are the most a
+ * pixel is ever measured against. */
+export const CURVED_MODES: ReadonlySet<string> = new Set([
+  "hyperbolic54",
+  "triplet",
+  "bolza",
+  "dyck",
+  "bring",
+  "quartic",
+  "macbeath",
+  "hyperbolic93",
+  "hyperbolic31616",
+]);
 
 type V3 = readonly [number, number, number];
 
@@ -62,8 +75,12 @@ export interface CurvedTile {
   readonly flatInradius: number;
   /** The farthest corner in that frame. */
   readonly reach: number;
-  /** The shortest edge's hyperbolic length. */
-  readonly edge: number;
+  /** The radius of the circle that rounds its tightest corner, per unit of the
+   * share of the shortest edge the rounding may take. */
+  readonly bend: number;
+  /** How much farther the second nearest edge is than the nearest, at the
+   * middle of an edge, where that is least. */
+  readonly mitre: number;
 }
 
 const lift = ([x, y]: Cx): V3 => {
@@ -110,6 +127,23 @@ export function curvedTile(corners: readonly Cx[]): CurvedTile {
     const w = toFrame({ c: a, rot: [1, 0] }, b);
     return 2 * Math.atanh(Math.hypot(w[0], w[1]));
   };
+  const n = edges.length;
+  const edge = Math.min(...local.map((p, i) => gap(p, local[(i + 1) % n]!)));
+  // A circle tangent to both sides of a corner of angle A, a distance L along
+  // each, has radius L tan(A / 2); and -cos A is the normals' product.
+  const tangent = Math.min(
+    ...edges.map((a, i) => {
+      const b = edges[(i + 1) % n]!;
+      const c = a[0] * b[0] + a[1] * b[1] - a[2] * b[2];
+      return Math.sqrt((1 + c) / (1 - c));
+    }),
+  );
+  const mitre = Math.min(
+    ...local.flatMap((p, i) => {
+      const mid = hyperbolicCentre([p, local[(i + 1) % n]!]);
+      return [edges[(i + 1) % n]!, edges[(i + n - 1) % n]!].map((e) => edgeDistance(mid, e));
+    }),
+  );
   return {
     center,
     edges,
@@ -117,7 +151,8 @@ export function curvedTile(corners: readonly Cx[]): CurvedTile {
     radius: radii.reduce((s, r) => s + r, 0) / radii.length,
     flatInradius: Math.tanh(inradius / 2),
     reach: Math.max(...radii),
-    edge: Math.min(...local.map((p, i) => gap(p, local[(i + 1) % local.length]!))),
+    bend: edge * tangent,
+    mitre,
   };
 }
 
@@ -127,7 +162,7 @@ function toFrame(v: DiscView, z: Cx): Cx {
 }
 
 /** Texels before a tile's edges in its row of the tile texture. */
-const HEAD_TEXELS = 2;
+const HEAD_TEXELS = 3;
 
 function floatTexture(width: number, height: number): { tex: DataTexture; data: Float32Array } {
   const data = new Float32Array(width * height * 4);
@@ -150,10 +185,10 @@ const MITRE = 0.12;
  * glare in; chords had only a few facets, and mostly missed. */
 const SOFT_ROUGHNESS = 0.42;
 
-const HULL_SIDES = 12;
+const HULL_SIDES = 8;
 
 /** The hull every tile is drawn over: a regular polygon round the unit circle. */
-function hull(tiles: number): InstancedBufferGeometry {
+function hull(cells: readonly number[]): InstancedBufferGeometry {
   const geometry = new InstancedBufferGeometry();
   const r = 1 / Math.cos(Math.PI / HULL_SIDES);
   const at = (k: number): number[] => {
@@ -163,14 +198,8 @@ function hull(tiles: number): InstancedBufferGeometry {
   const points: number[] = [];
   for (let k = 1; k < HULL_SIDES - 1; k++) points.push(...at(0), ...at(k), ...at(k + 1));
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(points), 3));
-  geometry.setAttribute(
-    "aCell",
-    new InstancedBufferAttribute(
-      Float32Array.from({ length: tiles }, (_, i) => i),
-      1,
-    ),
-  );
-  geometry.instanceCount = tiles;
+  geometry.setAttribute("aCell", new InstancedBufferAttribute(Float32Array.from(cells), 1));
+  geometry.instanceCount = cells.length;
   return geometry;
 }
 
@@ -218,7 +247,8 @@ flat varying vec4 vPlace;
 flat varying vec4 vPose;
 flat varying vec4 vMeasure;
 flat varying vec3 vTone;
-flat varying int vCell;
+flat varying ivec2 vCell;
+flat varying vec2 vEase;
 ${DISC_HEAD}
 `;
 
@@ -233,6 +263,7 @@ const vertBody = (layer: Layer, shadow: CellStyle["shadow"]): string => /* glsl 
   float exempt = texelFetch(uCellGeo, ivec2((ci * 2 + 1) % ${MOTION_ROW}, (ci * 2 + 1) / ${MOTION_ROW}), 0).w;
   vec4 h0 = texelFetch(uTile, ivec2(0, ci), 0);
   vec4 h1 = texelFetch(uTile, ivec2(1, ci), 0);
+  vec4 h2 = texelFetch(uTile, ivec2(2, ci), 0);
   vec4 tone = texelFetch(uTileColor, mt, 0);
   float grown = mo.y * max(0.2, 1.0 + mo.x * uLiftScale);
   vec2 b = h0.xy;
@@ -252,7 +283,8 @@ const vertBody = (layer: Layer, shadow: CellStyle["shadow"]): string => /* glsl 
   vPose = vec4(cos(mo.w), sin(mo.w), grown, 1.0 - exempt);
   vMeasure = vec4(h0.w, h1.x / h1.y, h1.z, h0.z);
   vTone = tone.rgb;
-  vCell = ci;
+  vCell = ivec2(ci, int(h0.z + 0.5));
+  vEase = h2.xy;
   // the wrong pass for this tile: every corner on one point, nothing drawn
   transformed = vec3(uDisc.xy + (mine ? at + shift : wc) * uDisc.z, 0.0);
 }
@@ -267,7 +299,8 @@ flat varying vec4 vPlace;
 flat varying vec4 vPose;
 flat varying vec4 vMeasure;
 flat varying vec3 vTone;
-flat varying int vCell;
+flat varying ivec2 vCell;
+flat varying vec2 vEase;
 vec3 tileNormal = vec3(0.0, 0.0, 1.0);
 vec2 cMul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
 vec2 cDiv(vec2 a, vec2 b) { return vec2(a.x * b.x + a.y * b.y, a.y * b.x - a.x * b.y) / dot(b, b); }
@@ -278,7 +311,7 @@ ${profileGlsl("openAt", style.flat.open, style.flat.gap, style.openShade ?? styl
 /** How far in from the edges this pixel is, in tile inradii (x: 0 on the edge,
  * 1 at the centre), measured from the line \`base\` in with corners of radius
  * \`bend\` past it; the way in, as drawn (yz); and the width of a pixel (w). */
-vec4 tileField(float base, float bend) {
+vec4 tileField(float base, float bend, float hidden) {
   vec2 wc = vPlace.xy;
   vec2 turn = vPlace.zw;
   // the pixel in the tile's own frame, its motion undone
@@ -286,15 +319,16 @@ vec4 tileField(float base, float bend) {
   vec2 zeta = cDiv(vDisc - wc, vec2(1.0 - cw.x, -cw.y));
   vec2 z = cMul(vec2(turn.x, -turn.y), zeta);
   z = vec2(z.x * vPose.x + z.y * vPose.y, z.y * vPose.x - z.x * vPose.y) / vPose.z;
+  // under the tile's own face, which is drawn over this
+  if (dot(z, z) < hidden) return vec4(-1e9, 0.0, 0.0, 1.0);
   float rr = min(dot(z, z), 0.998);
   float inv = 1.0 / (1.0 - rr);
   float d1 = 1e9;
   float d2 = 1e9;
   vec2 g1 = vec2(0.0);
   vec2 g2 = vec2(0.0);
-  int n = int(vMeasure.w + 0.5);
-  for (int i = 0; i < n; i++) {
-    vec3 e = texelFetch(uTile, ivec2(${HEAD_TEXELS} + i, vCell), 0).xyz;
+  for (int i = 0; i < vCell.y; i++) {
+    vec3 e = texelFetch(uTile, ivec2(${HEAD_TEXELS} + i, vCell.x), 0).xyz;
     float s = (2.0 * dot(z, e.xy) - (1.0 + rr) * e.z) * inv;
     vec2 g = e.xy + z * (s - e.z);
     if (s < d1) { d2 = d1; g2 = g1; d1 = s; g1 = g; }
@@ -308,17 +342,22 @@ vec4 tileField(float base, float bend) {
   vec2 g = g1;
   float p1 = base + bend - f1;
   float p2 = base + bend - f2;
-  if (p2 > 0.0) {
-    float len = length(vec2(p1, p2));
-    f = base + bend - len;
-    g = normalize(g1 * p1 + g2 * p2);
+  // Past the circle's centre along both normals the outline is the circle:
+  // (a, b) are the pixel's coordinates from there, along the two of them.
+  float c = clamp(dot(g1, g2), -0.96, 0.96);
+  float b = max(p2 - c * p1, 0.0) / (1.0 - c * c);
+  float a = p1 - c * b;
+  if (p1 > 0.0 && b > 0.0) {
+    f = base + bend - sqrt(max(a * a + b * b + 2.0 * a * b * c, 0.0));
+    g = normalize(g1 * a + g2 * b);
   }
 ${
   style.round
     ? `  // Two shoulders meeting at a corner turn into each other, not at a crease.
+  if (p1 <= 0.0) { a = 0.0; b = 0.0; }
   g = normalize(
-    g1 * (max(p1, 0.0) + ${glf(MITRE)}) +
-    g2 * (max(p2, 0.0) + ${glf(MITRE)} * clamp(1.0 - (f2 - f1) / ${glf(MITRE * 1.5)}, 0.0, 1.0)));`
+    g1 * (a + ${glf(MITRE)}) +
+    g2 * (b + ${glf(MITRE)} * clamp(1.0 - (f2 - f1) / vEase.x, 0.0, 1.0)));`
     : ""
 }
   // the tile's frame turns as it is carried into the view
@@ -339,7 +378,7 @@ const tileFrag = (style: CellStyle, open: boolean): string => {
   const ease = style.round ? 0.1 : 0;
   return /* glsl */ `
 {
-  vec4 field = tileField(${glf(style.flat.gap)}, vMeasure.z);
+  vec4 field = tileField(${glf(style.flat.gap)}, vMeasure.z, 0.0);
   float t = field.x - ${glf(style.flat.gap)};
   float cover = clamp(t / field.w + 0.5, 0.0, 1.0);
   if (cover <= 0.0) discard;
@@ -359,7 +398,7 @@ const shadowFrag = (style: CellStyle): string => {
   const outer = style.flat.gap - spread;
   return /* glsl */ `
 {
-  vec4 field = tileField(${glf(outer)}, vMeasure.z + ${glf(spread)});
+  vec4 field = tileField(${glf(outer)}, vMeasure.z + ${glf(spread)}, vEase.y);
   float a = clamp((field.x - ${glf(outer)}) / ${glf(spread * 1.4)}, 0.0, 1.0);
   if (a <= 0.0) discard;
   diffuseColor = vec4(0.0, 0.0, 0.0, a * ${glf(opacity)});
@@ -374,9 +413,11 @@ export class CurvedTiles extends Group {
   private readonly toneData: Float32Array;
   private readonly down = { value: new Vector2(0, -1) };
 
-  /** `corners` are the tiles' real corners in disc coordinates (y up). */
+  /** `corners` are the tiles' real corners in disc coordinates (y up), and
+   * `unseen` those no view ever reaches (`Board.unseen`), which are not drawn. */
   constructor(
     corners: readonly (readonly Cx[])[],
+    unseen: ReadonlySet<number>,
     style: CellStyle,
     motion: MotionUniforms,
     disc: DiscUniforms,
@@ -388,9 +429,18 @@ export class CurvedTiles extends Group {
     const { tex, data } = floatTexture(HEAD_TEXELS + most, this.tiles.length);
     this.tiles.forEach((t, i) => {
       const at = i * (HEAD_TEXELS + most) * 4;
-      const bend = ((style.round ?? 0) * ARC_CORNER * t.edge) / t.inradius;
+      const bend = ((style.round ?? 0) * ARC_CORNER * t.bend) / t.inradius;
+      // Half way to where the next corner's easing would meet this one's.
+      const ease = Math.min(1.5 * MITRE, (0.5 * t.mitre) / t.inradius);
+      // The circle at the tile's centre its shadow, cast `offset` away, need
+      // not be drawn in: the face covers it.
+      const under = Math.max(
+        0,
+        0.95 * t.flatInradius * (1 - style.flat.gap) - t.radius * (style.shadow?.offset ?? 0),
+      );
       data.set([t.center[0], t.center[1], t.edges.length, t.inradius], at);
       data.set([t.radius, t.flatInradius, bend, t.reach], at + 4);
+      data.set([ease, under * under], at + 8);
       t.edges.forEach((n, k) => data.set(n, at + 4 * (HEAD_TEXELS + k)));
     });
     const tones = floatTexture(MOTION_ROW, Math.ceil(this.tiles.length / MOTION_ROW));
@@ -404,7 +454,7 @@ export class CurvedTiles extends Group {
       uTileColor: { value: this.tones },
       uDown: this.down,
     };
-    const geometry = hull(this.tiles.length);
+    const geometry = hull(this.tiles.map((_, i) => i).filter((i) => !unseen.has(i)));
     // Opened tiles, then the shadows that fall on them, then the closed tiles
     // that cast those: nothing needs the depth buffer.
     const layers: Layer[] = style.shadow ? ["open", "shadow", "closed"] : ["open", "closed"];

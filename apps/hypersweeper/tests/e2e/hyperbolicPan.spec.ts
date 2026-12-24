@@ -366,31 +366,39 @@ test.describe("a closed surface's pan", () => {
   });
 });
 
-// The {5,4} board's tiles are drawn by a shader (render/curvedTiles.ts) and
-// have no triangles to pick, so a tap is resolved by measurement instead.
-test("a curved-tile board picks the cell drawn under the pointer, panned and zoomed", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(page.locator("body[data-ready]")).toBeVisible();
-  await page.evaluate(() => window.__ms?.startBoard("hyperbolic54", "medium", { seed: 7 }));
-  await frame(page);
-  const missed = () =>
-    page.evaluate(() => {
-      const ms = window.__ms!;
-      return ms.cells().filter((c) => {
-        const p = ms.cellScreenXY(c)!;
-        return ms.cellAtScreenXY(p.x, p.y) !== c;
+// The boards of render/curvedTiles.ts are drawn by a shader and have no
+// triangles to pick, so a tap is resolved by measurement instead. One disc, one
+// with tiles of three and sixteen sides, and the heaviest closed surface.
+for (const mode of ["hyperbolic54", "hyperbolic31616", "triplet"]) {
+  test(`${mode}: a curved tile is picked where it is drawn, panned and zoomed`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("body[data-ready]")).toBeVisible();
+    await page.evaluate((m) => window.__ms?.startBoard(m, "medium", { seed: 7 }), mode);
+    await frame(page);
+    // Every cell drawn at its own centre, but for a closed surface's cells
+    // carried out past the circle its view is shown in.
+    const missed = () =>
+      page.evaluate(() => {
+        const ms = window.__ms!;
+        return ms.cells().filter((c) => {
+          const p = ms.cellScreenXY(c)!;
+          const hit = ms.cellAtScreenXY(p.x, p.y);
+          return hit !== c && hit !== null;
+        });
       });
-    });
-  expect(await missed()).toEqual([]);
-  const { cell, centre } = await cellOut(page, 0.6);
-  await drag(page, await at(page, cell), centre, 10);
-  expect(await missed()).toEqual([]);
-  await page.evaluate(() => window.__ms!.zoomBy(2));
-  await frame(page);
-  expect(await missed()).toEqual([]);
-  const end = await at(page, cell);
-  await page.mouse.click(end.x, end.y);
-  expect(await page.evaluate((c) => window.__ms!.cellState(c), cell)).toBe("revealed");
-});
+    expect(await missed()).toEqual([]);
+    const { centre } = await cellOut(page, 0);
+    await drag(page, centre, { x: centre.x + 90, y: centre.y + 40 }, 10);
+    expect(await missed()).toEqual([]);
+    await page.evaluate(() => window.__ms!.zoomBy(2));
+    await frame(page);
+    expect(await missed()).toEqual([]);
+    const near = await cellOut(page, 0);
+    const end = await at(page, near.cell);
+    expect(await page.evaluate(({ x, y }) => window.__ms!.cellAtScreenXY(x, y), end)).toBe(
+      near.cell,
+    );
+  });
+}

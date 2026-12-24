@@ -38,7 +38,8 @@ describe("curved tiles", () => {
     for (const { tile } of tiles) {
       for (const n of tile.edges) expect(edgeDistance([0, 0], n)).toBeCloseTo(first.inradius, 6);
       expect(tile.radius).toBeCloseTo(first.radius, 6);
-      expect(tile.edge).toBeCloseTo(first.edge, 6);
+      expect(tile.bend).toBeCloseTo(first.bend, 6);
+      expect(tile.mitre).toBeCloseTo(first.mitre, 6);
       expect(tile.reach).toBeCloseTo(first.reach, 6);
     }
   });

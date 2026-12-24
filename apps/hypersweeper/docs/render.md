@@ -492,17 +492,20 @@ the outer cells end up a pixel or two across. The Euclidean zoom does not reach
 them; hyperbolic panning, which moves the disc rather than the camera, does —
 see "Hyperbolic panning" under "Zoom".
 
-### Tiles with true curves (`src/render/curvedTiles.ts`, a trial on {5,4})
+### Tiles with true curves (`src/render/curvedTiles.ts`, a trial on nine boards)
 
-The boards in `CURVED_MODES` -- so far `hyperbolic54` alone -- do not cut their
+The boards in `CURVED_MODES` -- {5,4}, then the heaviest: the closed surfaces,
+{9,3} and 3.16.16 -- do not cut their
 tiles out of triangles. Chords show as kinks when an edge is magnified, and more
-of them multiply a hard board's vertices. `CurvedTiles` lays one 12-sided hull
+of them multiply a hard board's vertices. `CurvedTiles` lays one 8-sided hull
 over each tile (instanced), and the fragment shader measures each pixel's
 hyperbolic distance to the tile's edges, in the tile's own frame. The gap, the
 cut's profile, the rounded corners and the shadow are functions of that
 distance, so they are exact at any zoom and pan. `PolygonBoard` still owns
 everything else: states, numbers, flags, the pan and the motion.
 
+- **A corner is a circle tangent to its two edges**, whatever their angle, and as
+  wide as the tile's tightest corner allows.
 - **A tile is two texture rows**: its edges and measurements, written once, and
   one texel of colour and state, which is all a recolour uploads.
 - **Order replaces depth**: opened tiles, then shadows, then closed tiles, each
