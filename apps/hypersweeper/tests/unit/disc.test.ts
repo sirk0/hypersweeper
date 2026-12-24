@@ -280,8 +280,7 @@ describe("the hyperbolic boards' disc", () => {
       // whole to 0.89). A closed surface's patch reaches only as far as its
       // pan needs (`patchReach`), so its bound is the farthest its view can
       // ever show -- the view's radius past a view centre strayed to the
-      // central p-gon's corner: 0.84 on the genus-2 Bolza surface, whose
-      // patch is the smallest.
+      // central p-gon's corner: 0.84 on the genus-2 Bolza surface.
       const surface = CLOSED_SURFACES[mode];
       const least = disc.cover
         ? Math.tanh((disc.cover.view + viewShift(surface!.p, surface!.q)) / 2)

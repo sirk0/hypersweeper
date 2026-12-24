@@ -2111,13 +2111,20 @@ const PATCH_BOARDS: Record<string, PatchBoard> = {
   // grows through: the quartic its subdivided medium, Macbeath's surface its
   // 6.6.7 (the soccer ball's disc), the triplet the plain heptagons of its
   // easy, the Bolza and Dyck surfaces the octagons among hexagons of their
-  // GC(3,0) and GC(2,0), and Bring's surface its easy 4.4.4.5.
+  // GC(3,0) and GC(2,0), and Bring's surface its easy 4.4.4.5. The hexagons'
+  // double torus and the double Klein bottle are the same four hexagons glued
+  // two ways, so one shows its easy GC(4,0) and the other a coarser cut.
   bolza: { build: () => gcDisc(8, 3, 3, 24, 100), whole: true },
+  genus2hex: { build: () => gcDisc(6, 4, 4, 30, 100), whole: true },
   quartic: { build: () => gcDisc(7, 3, 3, 30, 100), whole: true },
   dyck: { build: () => gcDisc(8, 3, 2, 18, 100), whole: true },
+  schwarz: { build: () => gcDisc(6, 4, 3, 24, 100), whole: true },
   bring: { build: () => hyperbolicDisc("hyperbolic4445", 18, 100), whole: true },
+  genus5: { build: () => hyperbolicDisc("hyperbolic668", 18, 100), whole: true },
   macbeath: { build: () => hyperbolicDisc("hyperbolic667", 18, 100), whole: true },
   triplet: { build: () => hyperbolicDisc("hyperbolic73", 16, 100), whole: true },
+  doubleklein: { build: () => gcDisc(6, 4, 2, 18, 100), whole: true },
+  crosscap9: { build: () => hyperbolicDisc("hyperbolic83", 16, 100), whole: true },
 };
 
 /** The uniform hyperbolic boards, each one of Wythoff's operations on a {p,q}
@@ -2148,11 +2155,16 @@ const HYPERBOLIC_UNIFORM: Record<string, readonly [number, number, WythoffOp]> =
   hyperbolic669: [9, 3, "zip"],
   // the closed surface's row icon is its tiling's disc (see the icon above)
   bolza: [8, 3, "zip"],
+  genus2hex: [6, 4, "expand"],
   quartic: [7, 3, "zip"],
   dyck: [8, 3, "zip"],
+  schwarz: [6, 4, "expand"],
   bring: [5, 4, "expand"],
+  genus5: [8, 3, "zip"],
   macbeath: [7, 3, "zip"],
   triplet: [7, 3, "zip"],
+  doubleklein: [6, 4, "expand"],
+  crosscap9: [8, 3, "zip"],
 };
 
 /** The closed surfaces (boards/hurwitz.ts), whose icon lights every face of
@@ -2256,11 +2268,16 @@ const HYPERBOLIC_ICON_SHELLS: Record<string, number> = {
   hyperbolic51010: 4,
   hyperbolic669: 3,
   bolza: 4,
+  genus2hex: 4,
   quartic: 4,
   dyck: 4,
+  schwarz: 4,
   bring: 5,
+  genus5: 4,
   macbeath: 4,
   triplet: 4,
+  doubleklein: 4,
+  crosscap9: 4,
 };
 
 /** Where a mode's repeat domain is filed under another name. */

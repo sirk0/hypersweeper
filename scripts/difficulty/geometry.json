@@ -18188,5 +18188,210 @@
         "patch": 7921
       }
     }
+  },
+  "crosscap9": {
+    "builder": "hurwitz_board",
+    "args": {
+      "easy": {
+        "args": [
+          "crosscap9",
+          "zip",
+          0,
+          16,
+          300.0
+        ],
+        "cells": 77,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "medium": {
+        "args": [
+          "crosscap9",
+          "gc3",
+          0,
+          59,
+          300.0
+        ],
+        "cells": 245,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "hard": {
+        "args": [
+          "crosscap9",
+          "gc4",
+          0,
+          118,
+          300.0
+        ],
+        "cells": 441,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      }
+    }
+  },
+  "doubleklein": {
+    "builder": "hurwitz_board",
+    "args": {
+      "easy": {
+        "args": [
+          "doubleklein",
+          "gc4",
+          0,
+          17,
+          300.0
+        ],
+        "cells": 94,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "medium": {
+        "args": [
+          "doubleklein",
+          "gc7",
+          0,
+          58,
+          300.0
+        ],
+        "cells": 292,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "hard": {
+        "args": [
+          "doubleklein",
+          "gc9",
+          0,
+          113,
+          300.0
+        ],
+        "cells": 484,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      }
+    }
+  },
+  "genus2hex": {
+    "builder": "hurwitz_board",
+    "args": {
+      "easy": {
+        "args": [
+          "genus2hex",
+          "gc4",
+          0,
+          17,
+          300.0
+        ],
+        "cells": 94,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "medium": {
+        "args": [
+          "genus2hex",
+          "gc7",
+          0,
+          58,
+          300.0
+        ],
+        "cells": 292,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "hard": {
+        "args": [
+          "genus2hex",
+          "gc9",
+          0,
+          113,
+          300.0
+        ],
+        "cells": 484,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      }
+    }
+  },
+  "genus5": {
+    "builder": "hurwitz_board",
+    "args": {
+      "easy": {
+        "args": [
+          "genus5",
+          "zip",
+          0,
+          17,
+          300.0
+        ],
+        "cells": 88,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "medium": {
+        "args": [
+          "genus5",
+          "gc3",
+          0,
+          67,
+          300.0
+        ],
+        "cells": 280,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "hard": {
+        "args": [
+          "genus5",
+          "gc4",
+          0,
+          135,
+          300.0
+        ],
+        "cells": 504,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      }
+    }
+  },
+  "schwarz": {
+    "builder": "hurwitz_board",
+    "args": {
+      "medium": {
+        "args": [
+          "schwarz",
+          "gc5",
+          0,
+          59,
+          300.0
+        ],
+        "cells": 296,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "easy": {
+        "args": [
+          "schwarz",
+          "gc3",
+          0,
+          19,
+          300.0
+        ],
+        "cells": 104,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "hard": {
+        "args": [
+          "schwarz",
+          "gc6",
+          0,
+          103,
+          300.0
+        ],
+        "cells": 428,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      }
+    }
   }
 }

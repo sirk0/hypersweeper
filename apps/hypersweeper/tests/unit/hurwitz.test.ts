@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { boundaryComponents, eulerCharacteristic, type Board } from "@tiling/geometry/core";
 import {
+  antipode,
   cellCount,
   CLOSED_SURFACES,
   COVER_COPIES,
@@ -15,6 +16,7 @@ import {
   gcDisc,
   type HurwitzOp,
   petrieLength,
+  surfaceEuler,
   toddCoxeter,
 } from "@tiling/geometry/hurwitz";
 import { centralPolygon } from "@tiling/geometry/hyperbolic";
@@ -27,26 +29,45 @@ import { buildBoard } from "../../src/modes/presets";
 // says what the adjacency says, and that the pan's steps leave the picture as
 // it was.
 
-// The order of the group, and the {p,q} map's faces, vertices and edges.
+// The order of the group, and the {p,q} map's faces, vertices and edges -- on a
+// one-sided surface, its two-sided cover's, twice its own.
 const SURFACES: Record<string, readonly [number, number, number, number]> = {
   bolza: [48, 6, 16, 24],
+  genus2hex: [24, 4, 6, 12],
   quartic: [168, 24, 56, 84],
   dyck: [96, 12, 32, 48],
+  schwarz: [48, 8, 12, 24],
   bring: [120, 24, 30, 60],
+  genus5: [192, 24, 64, 96],
   macbeath: [504, 72, 168, 252],
   triplet: [1092, 156, 364, 546],
+  doubleklein: [48, 8, 12, 24],
+  crosscap9: [336, 42, 112, 168],
 };
 
 // The tiling each surface's board tests run on: the 6.6.7 of the Hurwitz
 // surfaces, the easy board of the others. Mirrors `_TILING` in test_boards.py.
 const TILING: Record<string, HurwitzOp> = {
   bolza: "gc3",
+  genus2hex: "gc4",
   quartic: "zip",
   dyck: "expand",
+  schwarz: "gc3",
   bring: "expand",
+  genus5: "zip",
   macbeath: "zip",
   triplet: "zip",
+  doubleklein: "gc4",
+  crosscap9: "zip",
 };
+
+/** How many times over `SURFACES` counts the surface: its two-sided cover's
+ * faces are twice a one-sided surface's. */
+const sheets = (surface: string): number => (CLOSED_SURFACES[surface]!.oneSided ? 2 : 1);
+
+/** Surfaces whose {p,q} faces border each other more than once, so a face of
+ * the plain tiling has fewer neighbours than corners times q - 2. */
+const CROWDED = ["bolza", "genus2hex", "schwarz", "doubleklein"];
 
 /** How many cells meet at every corner of `surface` in tiling `op`. */
 function valence(surface: string, op: HurwitzOp): number {
@@ -84,6 +105,40 @@ function apply(c: Cx, rot: Cx, z: Cx): Cx {
   const d = den[0] * den[0] + den[1] * den[1];
   const q: Cx = [(num[0] * den[0] + num[1] * den[1]) / d, (num[1] * den[0] - num[0] * den[1]) / d];
   return [rot[0] * q[0] - rot[1] * q[1], rot[0] * q[1] + rot[1] * q[0]];
+}
+
+/** Whether the cells can all be read the same way round: every edge then runs
+ * once each way. */
+function orientable(cells: ReadonlyMap<string, readonly string[]>): boolean {
+  const sides = new Map<string, [string, number][]>();
+  for (const [cell, loop] of cells) {
+    loop.forEach((a, i) => {
+      const b = loop[(i + 1) % loop.length]!;
+      const edge = a < b ? `${a}~${b}` : `${b}~${a}`;
+      const list = sides.get(edge) ?? [];
+      list.push([cell, a < b ? 1 : -1]);
+      sides.set(edge, list);
+    });
+  }
+  const next = new Map<string, [string, number][]>();
+  for (const [[f, u], [g, v]] of sides.values() as Iterable<[[string, number], [string, number]]>) {
+    next.set(f, [...(next.get(f) ?? []), [g, -u * v]]);
+    next.set(g, [...(next.get(g) ?? []), [f, -u * v]]);
+  }
+  const first = cells.keys().next().value!;
+  const turn = new Map([[first, 1]]);
+  const stack = [first];
+  while (stack.length) {
+    const f = stack.pop()!;
+    for (const [g, s] of next.get(f)!) {
+      const want = turn.get(f)! * s;
+      if (!turn.has(g)) {
+        turn.set(g, want);
+        stack.push(g);
+      } else if (turn.get(g) !== want) return false;
+    }
+  }
+  return true;
 }
 
 describe("the closed surfaces", () => {
@@ -149,16 +204,22 @@ describe("the closed surfaces", () => {
       const { p, genus } = CLOSED_SURFACES[surface]!;
       const map = hurwitzMap(surface);
       expect(map.length).toBe(faces);
-      const directed = new Set<string>();
+      const directed = new Map<string, number>();
       for (const face of map) {
-        expect(new Set(face).size).toBe(p);
-        for (let i = 0; i < p; i++) directed.add(`${face[i]}>${face[(i + 1) % p]}`);
+        expect(face.length).toBe(p);
+        for (let i = 0; i < p; i++) {
+          const e = `${face[i]}>${face[(i + 1) % p]}`;
+          directed.set(e, (directed.get(e) ?? 0) + 1);
+        }
       }
-      expect(directed.size).toBe(2 * edges);
-      for (const e of directed) {
+      // as many edges one way as the other; two edges join the same two
+      // corners only on the hexagons' double torus
+      for (const [e, count] of directed) {
         const [a, b] = e.split(">");
-        expect(directed.has(`${b}>${a}`)).toBe(true);
+        expect(directed.get(`${b}>${a}`)).toBe(count);
+        expect(count, surface).toBe(surface === "genus2hex" ? 2 : 1);
       }
+      expect([...directed.values()].reduce((a, b) => a + b)).toBe(2 * edges);
       expect(new Set(map.flat()).size).toBe(vertices);
       expect(vertices - edges + faces).toBe(2 - 2 * genus);
     }
@@ -168,13 +229,33 @@ describe("the closed surfaces", () => {
     expect(["quartic", "macbeath", "triplet"].map(petrieLength)).toEqual([8, 18, 14]);
     // and the others are the surfaces their presentations name
     expect(["bolza", "dyck", "bring"].map(petrieLength)).toEqual([12, 6, 6]);
+    expect(
+      ["genus2hex", "schwarz", "genus5", "doubleklein", "crosscap9"].map(petrieLength),
+    ).toEqual([12, 6, 12, 6, 8]);
+  });
+
+  it("halve a two-sided surface by an antipodal map into a one-sided one", () => {
+    for (const surface of ["doubleklein", "crosscap9"]) {
+      const t = antipode(surface);
+      expect(t.every((e, d) => e !== d && t[e] === d)).toBe(true);
+      expect(surfaceEuler(surface)).toBe(1 - CLOSED_SURFACES[surface]!.genus);
+      expect(orientable(hurwitzCells(surface, TILING[surface]!))).toBe(false);
+    }
+    // the same four hexagons, glued two ways
+    expect(orientable(hurwitzCells("genus2hex", "gc4"))).toBe(true);
+    expect(cellCount("genus2hex", "gc4")).toBe(cellCount("doubleklein", "gc4"));
+    // the P surface has the double Klein bottle's cover; the Bolza surface has
+    // no antipodal map to halve it by
+    expect(() => antipode("schwarz")).not.toThrow();
+    expect(() => antipode("bolza")).toThrow();
   });
 
   it("are named in the info window by their mode, not their genus", () => {
     // Klein's quartic and Dyck's surface are both genus 3
     expect(hurwitzSurfaceLabel("quartic")).toBe("Klein quartic, genus 3");
     expect(hurwitzSurfaceLabel("dyck")).toBe("Dyck's surface, genus 3");
-    expect(hurwitzSurfaceLabel("bolza")).toBe("Bolza surface, genus 2");
+    expect(hurwitzSurfaceLabel("bolza")).toBe("Double torus (Bolza surface), genus 2");
+    expect(hurwitzSurfaceLabel("doubleklein")).toBe("Double Klein bottle, 4 crosscaps");
     expect(hurwitzSurfaceLabel("hyperbolic73")).toBeNull();
   });
 
@@ -183,7 +264,7 @@ describe("the closed surfaces", () => {
       for (const difficulty of ["easy", "medium", "hard"]) {
         const board = buildBoard(mode, difficulty) as Board;
         expect(board.mode).toBe(mode);
-        expect(eulerCharacteristic(board)).toBe(2 - 2 * CLOSED_SURFACES[surface]!.genus);
+        expect(eulerCharacteristic(board)).toBe(surfaceEuler(surface));
         expect(boundaryComponents(board)).toBe(0);
       }
     }
@@ -194,11 +275,16 @@ describe("the closed surfaces", () => {
     // every one of them, and every cell keeps its full count
     const levels: Record<string, readonly [number, number, number]> = {
       bolza: [70, 286, 510],
+      genus2hex: [94, 292, 484],
       quartic: [80, 248, 444],
       dyck: [60, 252, 396],
+      schwarz: [104, 296, 428],
       bring: [114, 264, 474],
+      genus5: [88, 280, 504],
       macbeath: [72, 240, 324],
       triplet: [156, 520, 702],
+      doubleklein: [94, 292, 484],
+      crosscap9: [77, 245, 441],
     };
     for (const [surface, counts] of Object.entries(levels)) {
       const { p } = CLOSED_SURFACES[surface]!;
@@ -208,14 +294,16 @@ describe("the closed surfaces", () => {
         let faces = 0;
         for (const cell of board.adjacency.keys())
           if (board.quotient!.get(cell)!.length === p) faces++;
-        expect(faces, `${surface} ${difficulty}`).toBe(SURFACES[surface]![1]);
+        expect(faces, `${surface} ${difficulty}`).toBe(SURFACES[surface]![1] / sheets(surface));
       });
     }
   });
 
   it("count every surface's cells from its map, as the Python port does", () => {
     for (const surface of Object.keys(SURFACES)) {
-      const [, faces, vertices, edges] = SURFACES[surface]!;
+      const [faces, vertices, edges] = SURFACES[surface]!.slice(1).map(
+        (n) => n / sheets(surface),
+      ) as [number, number, number];
       expect(cellCount(surface, "none")).toBe(faces);
       expect(cellCount(surface, "zip")).toBe(faces + vertices);
       expect(cellCount(surface, "expand")).toBe(faces + vertices + edges);
@@ -267,7 +355,7 @@ describe("the closed surfaces", () => {
           board.quotient!.get(cell)!.length * (valence(surface, op) - 2),
         );
       }
-      if (surface === "bolza") continue; // six octagons, each bordering the other five
+      if (CROWDED.includes(surface)) continue;
       const { p, q } = CLOSED_SURFACES[surface]!;
       const plain = hurwitzBoard(surface, "none", 0);
       expect(new Set([...plain.adjacency.values()].map((n) => n.length))).toEqual(
@@ -324,6 +412,9 @@ describe("the closed surfaces", () => {
       ["macbeath", "none"],
       ["triplet", "gc2"],
       ["bring", "gc3"],
+      ["genus2hex", "gc7"],
+      ["doubleklein", "gc7"],
+      ["crosscap9", "gc3"],
     ] as [string, HurwitzOp][]) {
       const board = hurwitzBoard(surface, op, 0);
       const steps = board.disc!.cover!.steps;
@@ -386,6 +477,11 @@ describe("the closed surfaces", () => {
       ["macbeath", "gc2"],
       ["triplet", "none"],
       ["triplet", "gc2"],
+      ["genus2hex", "gc9"],
+      ["schwarz", "gc6"],
+      ["genus5", "gc4"],
+      ["doubleklein", "gc4"],
+      ["crosscap9", "gc4"],
     ];
     for (const [surface, op] of boards) {
       const corners = centralPolygon(CLOSED_SURFACES[surface]!.p, CLOSED_SURFACES[surface]!.q);

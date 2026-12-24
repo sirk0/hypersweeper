@@ -342,6 +342,14 @@ describe("board symmetries", () => {
       ["quartic", "hard", 14],
       ["macbeath", "hard", 14],
       ["triplet", "easy", 14],
+      ["genus2hex", "easy", 12], // D6
+      ["genus2hex", "hard", 12],
+      ["schwarz", "easy", 12], // D6
+      ["genus5", "easy", 16], // D8
+      // the one-sided ones keep them too: the antipodal map commutes with both
+      ["doubleklein", "easy", 12], // D6
+      ["doubleklein", "medium", 12],
+      ["crosscap9", "easy", 16], // D8
     ];
     for (const [mode, difficulty, order] of orders) {
       const board = buildBoard(mode, difficulty);

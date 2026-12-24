@@ -50,8 +50,8 @@ COARSE_GEOMETRY = {"sphinx", "chair", "ltetromino", "ppentomino", "trapezoid",
 # Goldberg--Coxeter subdivisions -- 12(g - 1), 40(g - 1), then 54(g - 1),
 # 124(g - 1) and 222(g - 1) cells. The genus-14 Hurwitz surface's smallest is
 # 156, against an easy target of 81, and its rungs go 156, 520, 702; no row of
-# it can land in the band. (Klein's quartic and the Bolza surface do at all
-# three, Macbeath's surface at easy and medium, Dyck's at medium and Bring's at
+# it can land in the band. (Klein's quartic, the Bolza surface and most
+# others do at all three, Macbeath's surface at easy and medium, Dyck's at medium and Bring's at
 # medium and hard -- their other rows are in EXEMPT_ROWS.)
 GENUS_BOUND = {"triplet"}
 EXEMPT = COARSE_GEOMETRY | GENUS_BOUND
@@ -79,6 +79,10 @@ EXEMPT_ROWS = {
     # and the square subdivisions start at 114 too. 114 leads into its
     # subdivided medium and hard, 264 and 474, both in the band.
     ("bring", "easy"),
+    # The P surface (genus 3, 8 hexagons of {6,4}) subdivides as 12n^2 - 4:
+    # 44, 104, 188, 296, 428. Its Wythoff tilings are 20 and 44, so easy is
+    # GC(3,0), 28% over 81, with 44 the only other choice.
+    ("schwarz", "easy"),
     # Kisrhombille packs 24 cells into a domain two tiles wide, so the
     # smallest strip of it with enough tiles around to *close* as one --
     # rather than crumple into a twisted lozenge, which three domains around
