@@ -45,6 +45,7 @@ const FADE_TO = 0.6;
 /** Texels per row. Wide enough that a hard Klein bottle fits in a few rows,
  * narrow enough for any WebGL2 texture limit. */
 const ROW = 256;
+export { ROW as MOTION_ROW };
 
 export type MotionRole = "tile" | "glyph";
 
@@ -329,7 +330,7 @@ const vertBody = (role: MotionRole): string => /* glsl */ `
  * reads upright wherever the cell is. `uDisc` is the disc's centre and radius
  * in mesh units; `uDiscC` and `uDiscRot` the view; `uDiscClip` the radius past
  * which a cell is hidden. */
-const DISC_HEAD = /* glsl */ `
+export const DISC_HEAD = /* glsl */ `
 uniform vec3 uDisc;
 uniform vec2 uDiscC;
 uniform vec2 uDiscRot;
@@ -378,7 +379,7 @@ varying float vExempt;
 `;
 
 /** The loss fade, after the vertex colour is applied. */
-const FRAG_COLOR = /* glsl */ `
+export const FRAG_COLOR = /* glsl */ `
 {
   float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * 0.92, uDesat * vExempt);

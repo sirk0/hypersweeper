@@ -922,6 +922,12 @@ export class BoardRenderer {
   pick(ndc: Vector2): CellId | null {
     const board = this.board;
     if (!board) return null;
+    if (board.cellAt) {
+      board.updateWorldMatrix(true, false);
+      const p = board.worldToLocal(BOARD_POINT.set(ndc.x, ndc.y, 0).unproject(this.camera));
+      const cell = board.cellAt([p.x, p.y]);
+      if (cell !== undefined) return cell;
+    }
     // A panned disc is drawn by its vertex shader, so the ray is aimed at the
     // point of the board as built that the view draws there. The camera looks
     // straight down at a flat board, so that is the whole correction.

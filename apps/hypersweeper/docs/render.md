@@ -492,6 +492,28 @@ the outer cells end up a pixel or two across. The Euclidean zoom does not reach
 them; hyperbolic panning, which moves the disc rather than the camera, does —
 see "Hyperbolic panning" under "Zoom".
 
+### Tiles with true curves (`src/render/curvedTiles.ts`, a trial on {5,4})
+
+The boards in `CURVED_MODES` -- so far `hyperbolic54` alone -- do not cut their
+tiles out of triangles. Chords show as kinks when an edge is magnified, and more
+of them multiply a hard board's vertices. `CurvedTiles` lays one 12-sided hull
+over each tile (instanced), and the fragment shader measures each pixel's
+hyperbolic distance to the tile's edges, in the tile's own frame. The gap, the
+cut's profile, the rounded corners and the shadow are functions of that
+distance, so they are exact at any zoom and pan. `PolygonBoard` still owns
+everything else: states, numbers, flags, the pan and the motion.
+
+- **A tile is two texture rows**: its edges and measurements, written once, and
+  one texel of colour and state, which is all a recolour uploads.
+- **Order replaces depth**: opened tiles, then shadows, then closed tiles, each
+  blended over the last.
+- **Picking is `BoardMesh.cellAt`**, since there are no triangles to cast at.
+  The gap between tiles is nobody's, as on every flat board.
+- It costs more per pixel than triangles do and far less per vertex.
+
+`tests/unit/curvedTiles.test.ts` pins the measurements against the board's own
+arc points, and `tests/e2e/hyperbolicPan.spec.ts` the picking.
+
 ### The Soft cut (`round`, `shadow`, `grout`)
 
 Soft is the default cut, and the three style fields it introduced are what

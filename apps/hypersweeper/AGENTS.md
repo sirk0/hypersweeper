@@ -147,6 +147,8 @@ design rather than the rule itself, `git log` on the file is the history.
   right-click, drag-rotate on 3D boards, pinch-zoom and drag-pan on every
   board — a hyperbolic one at every zoom), plus `blockBrowserZoom` — the
   guard that keeps the *browser* from zooming the page (see "Zoom" in [`docs/render.md`](docs/render.md)).
+- `src/render/curvedTiles.ts` — a trial on {5,4}: hyperbolic tiles measured per
+  pixel instead of cut from triangles, so their edges are true curves.
 - `src/render/zoom.ts` — the pure view-transform arithmetic (zoom bounds, the
   anchor that holds a point under the fingers, the pan clamp), unit tested
   without a WebGL context; `renderer.ts` owns the state and applies it to

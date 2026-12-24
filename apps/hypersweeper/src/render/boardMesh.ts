@@ -299,6 +299,10 @@ export interface BoardMesh extends Group {
    * which layer that was (a mesh with no grout may ignore it). */
   cellForFace(faceIndex: number, layer?: PickLayer): CellId | null;
   cellAnchor(cell: CellId): CellAnchor | null;
+  /** The cell drawn at a point of the board's plane (mesh units), where the
+   * mesh knows that better than a ray cast at its triangles would; undefined
+   * where it does not, and the ray is cast. */
+  cellAt?(p: readonly [number, number]): CellId | null | undefined;
   setVisual(cell: CellId, visual: CellVisual): void;
   /** `setVisual` for many cells at once, where a mesh can do it cheaper than
    * one at a time. */
