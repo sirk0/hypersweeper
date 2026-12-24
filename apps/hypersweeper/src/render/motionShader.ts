@@ -45,6 +45,7 @@ const FADE_TO = 0.6;
 /** Texels per row. Wide enough that a hard Klein bottle fits in a few rows,
  * narrow enough for any WebGL2 texture limit. */
 const ROW = 256;
+export { ROW as MOTION_ROW };
 
 export type MotionRole = "tile" | "glyph";
 
@@ -318,18 +319,12 @@ const vertBody = (role: MotionRole): string => /* glsl */ `
 }
 `;
 
-/** The hyperbolic pan (render/disc.ts), after the cell's own motion: every
- * tile vertex goes through the view's Möbius map, and its height is scaled by
- * how much the map magnifies the board at the cell's pivot — one factor per
- * cell, so a tile keeps its proportions and stays flat-topped as it grows or
- * shrinks on its way across the disc. A glyph is not mapped point by point:
- * the map turns the plane by a different angle everywhere, which tipped the
- * numbers over and sheared them. It is carried whole instead — to where the
- * map draws its cell's pivot, scaled by that same factor, never turned — so it
- * reads upright wherever the cell is. `uDisc` is the disc's centre and radius
- * in mesh units; `uDiscC` and `uDiscRot` the view; `uDiscClip` the radius past
- * which a cell is hidden. */
-const DISC_HEAD = /* glsl */ `
+/** The hyperbolic pan (render/disc.ts), as a vertex shader needs it: the view's
+ * Möbius map. The tiles are laid through it by render/curvedTiles.ts, and the
+ * glyphs by `DISC_GLYPH` below. `uDisc` is the disc's centre and radius in mesh
+ * units; `uDiscC` and `uDiscRot` the view; `uDiscClip` the radius past which a
+ * cell is hidden. */
+export const DISC_HEAD = /* glsl */ `
 uniform vec3 uDisc;
 uniform vec2 uDiscC;
 uniform vec2 uDiscRot;
@@ -342,18 +337,18 @@ vec2 discMap(vec2 z) {
 }
 `;
 
-const discBody = (role: MotionRole): string => /* glsl */ `
+/** A glyph under the pan, after the cell's own motion. It is not mapped point by
+ * point: the map turns the plane by a different angle everywhere, which tipped
+ * the numbers over and sheared them. It is carried whole instead, to where the
+ * map draws its cell's pivot, scaled by how much the map magnifies the board
+ * there and never turned, so it reads upright wherever the cell is. */
+const DISC_GLYPH = /* glsl */ `
 {
   vec2 pivot = texelFetch(uCellGeo, motionTexel(int(aCell + 0.5) * 2), 0).xy;
   vec2 pz = (pivot - uDisc.xy) / uDisc.z;
   vec2 pw = discMap(pz);
   float grow = (1.0 - dot(pw, pw)) / (1.0 - dot(pz, pz));
-  ${
-    role === "glyph"
-      ? "vec2 xy = uDisc.xy + pw * uDisc.z + (transformed.xy - pivot) * grow;"
-      : "vec2 xy = uDisc.xy + discMap((transformed.xy - uDisc.xy) / uDisc.z) * uDisc.z;"
-  }
-  transformed = vec3(xy, transformed.z * grow);
+  transformed = vec3(uDisc.xy + pw * uDisc.z + (transformed.xy - pivot) * grow, transformed.z * grow);
   // A closed surface's patch is shown out to a fixed circle of the view: a cell
   // drawn past it collapses onto its own pivot and vanishes, so the board's
   // edge does not move as the pan steps from tile to tile.
@@ -378,7 +373,7 @@ varying float vExempt;
 `;
 
 /** The loss fade, after the vertex colour is applied. */
-const FRAG_COLOR = /* glsl */ `
+export const FRAG_COLOR = /* glsl */ `
 {
   float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * 0.92, uDesat * vExempt);
@@ -411,7 +406,7 @@ export function patchMotion(
     prev(shader, renderer);
     Object.assign(shader.uniforms, uniforms, disc ?? {});
     const head = disc ? VERT_HEAD + DISC_HEAD : VERT_HEAD;
-    const body = disc ? vertBody(role) + discBody(role) : vertBody(role);
+    const body = disc ? vertBody(role) + DISC_GLYPH : vertBody(role);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\n${head}`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n${body}`);

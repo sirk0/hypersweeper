@@ -53,6 +53,7 @@ import {
   type CoverStep,
   type DiscView,
 } from "./disc";
+import { CurvedTiles, discCorners, hyperbolicCentre } from "./curvedTiles";
 import {
   cellStyle,
   cellStyleLoops,
@@ -191,6 +192,11 @@ export class PolygonBoard extends Group implements BoardMesh {
   private readonly coverClip: number | null;
   onCoverStep: ((steps: number[]) => void) | null = null;
   private readonly discUniforms: DiscUniforms | null;
+  /** The tiles of a board whose edges are drawn as true curves
+   * (render/curvedTiles.ts), in place of the merged geometry and the shadow
+   * mesh below. Everything else -- numbers, flags, pan, motion -- is shared.
+   * Null on every other board. */
+  private readonly curved: CurvedTiles | null;
 
   constructor(board: Board, style: CellStyle = cellStyle(null)) {
     super();
@@ -251,6 +257,9 @@ export class PolygonBoard extends Group implements BoardMesh {
         }
       : null;
 
+    const isCurved = this.disc !== null;
+    const discTiles: Cx[][] = [];
+
     const faceCell: number[] = [];
     let vertexCount = 0;
     // Shape colour coding: classed over the whole board at once, so a tiling
@@ -272,10 +281,17 @@ export class PolygonBoard extends Group implements BoardMesh {
       // and so are no T-vertex a geometric test could drop) is taken at its
       // word, as solidBoard.ts takes a wrap's.
       const shape = corners(poly, board.cornerMask?.get(cell)) as Vertex[];
-      const centroid: Vertex = [
+      let centroid: Vertex = [
         shape.reduce((s, p) => s + p[0], 0) / shape.length,
         shape.reduce((s, p) => s + p[1], 0) / shape.length,
       ];
+      if (isCurved) {
+        // The tile's centre in the plane it lives in, so that it is still the
+        // centre once the pan has carried the tile somewhere else.
+        const tile = discCorners(shape, this.disc!);
+        discTiles.push(tile);
+        centroid = this.fromDisc(hyperbolicCentre(tile));
+      }
       const radius =
         shape.reduce((s, p) => s + Math.hypot(p[0] - centroid[0], p[1] - centroid[1]), 0) /
         shape.length;
@@ -305,7 +321,7 @@ export class PolygonBoard extends Group implements BoardMesh {
           : poly;
       const n = drawn.length;
       // n fan triangles for the top face, 2n for each ring of walls under it
-      const count = unseen ? 0 : cellVertexCount(n, this.profile);
+      const count = unseen || isCurved ? 0 : cellVertexCount(n, this.profile);
       for (let t = 0; t < count / 3; t++) faceCell.push(ci);
       this.geom.push({
         start: vertexCount,
@@ -362,17 +378,26 @@ export class PolygonBoard extends Group implements BoardMesh {
           side: DoubleSide,
           ...translucent,
         });
-    patchMotion(cellMaterial, this.motion.uniforms, "tile", !style.unlit, this.discUniforms);
+    patchMotion(cellMaterial, this.motion.uniforms, "tile", !style.unlit);
     const cells = new Mesh(geometry, cellMaterial);
     cells.name = "cells";
-    this.add(cells);
+    this.curved = isCurved
+      ? new CurvedTiles(
+          discTiles,
+          new Set(this.geom.flatMap((g, i) => (g.unseen ? [i] : []))),
+          style,
+          this.motion.uniforms,
+          this.discUniforms!,
+        )
+      : null;
+    this.add(this.curved ?? cells);
 
     // The soft shadow under each closed tile, on a cut that casts one: a fan
     // of the tile's outline at full shadow strength, ringed by the same outline
     // pushed outward and faded to nothing. Drawn after the tiles and depth
     // tested, so a raised tile hides the shadow under itself and a sunken
     // neighbour catches it.
-    this.shadow = style.shadow ?? null;
+    this.shadow = this.curved ? null : (style.shadow ?? null);
     if (this.shadow) {
       const shadowVerts = this.geom.reduce((sum, g) => sum + shadowCount(g), 0);
       this.shadowPos = new BufferAttribute(new Float32Array(shadowVerts * 3), 3);
@@ -397,7 +422,7 @@ export class PolygonBoard extends Group implements BoardMesh {
         depthWrite: false,
         side: DoubleSide,
       });
-      patchMotion(shadowMaterial, this.motion.uniforms, "tile", false, this.discUniforms);
+      patchMotion(shadowMaterial, this.motion.uniforms, "tile", false);
       const shadowMesh = new Mesh(sg, shadowMaterial);
       shadowMesh.name = "shadows";
       shadowMesh.renderOrder = 0.5;
@@ -455,7 +480,7 @@ export class PolygonBoard extends Group implements BoardMesh {
     }
     // Cells are re-cut in place afterwards, so pad the (raised-state) bounds by
     // the full relief the style can take rather than recomputing per update.
-    geometry.computeBoundingSphere();
+    if (!this.curved) geometry.computeBoundingSphere();
     if (geometry.boundingSphere) {
       const maxRadius = this.geom.reduce((m, g) => Math.max(m, g.radius), 0);
       const lowest = Math.min(
@@ -488,6 +513,13 @@ export class PolygonBoard extends Group implements BoardMesh {
     return { center: [x, y, 0], normal: [0, 0, 1] };
   }
 
+  /** The cell drawn at `p` (mesh units), for a board whose tiles have no
+   * triangles to cast a ray at. Undefined on every other board. */
+  cellAt(p: Vertex): CellId | null | undefined {
+    if (!this.curved) return undefined;
+    return this.order[this.curved.tileAt(this.toDisc(this.discSource(p)))] ?? null;
+  }
+
   // -- hyperbolic panning (see render/disc.ts) --------------------------------
 
   get discPans(): boolean {
@@ -513,7 +545,7 @@ export class PolygonBoard extends Group implements BoardMesh {
   }
 
   /** The point of the board as built that is drawn at `p` (mesh units). */
-  discSource(p: Vertex): Vertex {
+  private discSource(p: Vertex): Vertex {
     if (!this.disc) return p;
     const w = this.toDisc(p);
     // Beyond a cover's clip the cells are hidden, so a tap there is a tap on
@@ -705,6 +737,10 @@ export class PolygonBoard extends Group implements BoardMesh {
     // Last, so everything above works in the 0..1 space it expects — `offsetHSL`
     // on an already-boosted colour reads a lightness past 1 and clamps to white.
     col.multiplyScalar(this.albedo);
+    if (this.curved) {
+      this.curved.setTone(i, col.r, col.g, col.b, isOpened(this.states[i]!));
+      return;
+    }
     const g = this.geom[i]!;
     // Opened cells go translucent on a style that asks for it; closed ones stay
     // solid, or the board would be a window rather than a field of tiles.
@@ -802,6 +838,7 @@ export class PolygonBoard extends Group implements BoardMesh {
   setQuarterTurn(on: boolean): void {
     if (on === this.quarterTurn) return;
     this.quarterTurn = on;
+    this.curved?.setQuarterTurn(on);
     this.rebuildGlyphs();
     for (let i = 0; i < this.order.length; i++) this.writeShadow(i);
   }

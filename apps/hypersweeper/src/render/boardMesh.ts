@@ -299,6 +299,10 @@ export interface BoardMesh extends Group {
    * which layer that was (a mesh with no grout may ignore it). */
   cellForFace(faceIndex: number, layer?: PickLayer): CellId | null;
   cellAnchor(cell: CellId): CellAnchor | null;
+  /** The cell drawn at a point of the board's plane (mesh units), where the
+   * mesh knows that better than a ray cast at its triangles would; undefined
+   * where it does not, and the ray is cast. */
+  cellAt?(p: readonly [number, number]): CellId | null | undefined;
   setVisual(cell: CellId, visual: CellVisual): void;
   /** `setVisual` for many cells at once, where a mesh can do it cheaper than
    * one at a time. */
@@ -325,10 +329,6 @@ export interface BoardMesh extends Group {
   dragDisc?(from: readonly [number, number], to: readonly [number, number]): boolean;
   /** Back to the board as it was built. */
   resetDisc?(): void;
-  /** The point of the board as built that is drawn at `p`. The geometry a
-   * pick ray is cast against is the board as built (the pan is the vertex
-   * shader's), so this is where the ray has to be aimed. */
-  discSource?(p: readonly [number, number]): readonly [number, number];
 
   // -- half-plane panning (see render/halfPlane.ts) ---------------------------
   // A board drawn in the upper half-plane (the binary tiling) is moved by the
