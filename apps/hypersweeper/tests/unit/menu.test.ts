@@ -179,7 +179,19 @@ const UNIFORM = [
   "hyperbolic51010",
   "hyperbolic669",
 ];
-const CLOSED = ["bolza", "quartic", "dyck", "bring", "macbeath", "triplet"];
+const CLOSED = [
+  "bolza",
+  "genus2hex",
+  "quartic",
+  "dyck",
+  "schwarz",
+  "bring",
+  "genus5",
+  "macbeath",
+  "triplet",
+  "doubleklein",
+  "crosscap9",
+];
 
 describe("geometry groups", () => {
   it("puts Hyperbolic after Flat manifolds, not inside Flat", () => {

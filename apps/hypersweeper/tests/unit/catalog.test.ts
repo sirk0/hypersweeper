@@ -274,11 +274,16 @@ describe("catalog families", () => {
       "hyperbolic669",
       "hyperbolicbinary",
       "bolza",
+      "genus2hex",
       "quartic",
       "dyck",
+      "schwarz",
       "bring",
+      "genus5",
       "macbeath",
       "triplet",
+      "doubleklein",
+      "crosscap9",
     ]);
   });
 });

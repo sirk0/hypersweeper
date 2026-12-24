@@ -2125,6 +2125,33 @@
         ]
       }
     },
+    "genus2hex": {
+      "builder": "hurwitz_board",
+      "mineArg": 3,
+      "args": {
+        "easy": [
+          "genus2hex",
+          "gc4",
+          0,
+          20,
+          300.0
+        ],
+        "medium": [
+          "genus2hex",
+          "gc7",
+          0,
+          67,
+          300.0
+        ],
+        "hard": [
+          "genus2hex",
+          "gc9",
+          0,
+          130,
+          300.0
+        ]
+      }
+    },
     "quartic": {
       "builder": "hurwitz_board",
       "mineArg": 3,
@@ -2179,6 +2206,33 @@
         ]
       }
     },
+    "schwarz": {
+      "builder": "hurwitz_board",
+      "mineArg": 3,
+      "args": {
+        "easy": [
+          "schwarz",
+          "gc3",
+          0,
+          19,
+          300.0
+        ],
+        "medium": [
+          "schwarz",
+          "gc5",
+          0,
+          66,
+          300.0
+        ],
+        "hard": [
+          "schwarz",
+          "gc6",
+          0,
+          117,
+          300.0
+        ]
+      }
+    },
     "bring": {
       "builder": "hurwitz_board",
       "mineArg": 3,
@@ -2202,6 +2256,33 @@
           "gc4",
           0,
           131,
+          300.0
+        ]
+      }
+    },
+    "genus5": {
+      "builder": "hurwitz_board",
+      "mineArg": 3,
+      "args": {
+        "easy": [
+          "genus5",
+          "zip",
+          0,
+          18,
+          300.0
+        ],
+        "medium": [
+          "genus5",
+          "gc3",
+          0,
+          64,
+          300.0
+        ],
+        "hard": [
+          "genus5",
+          "gc4",
+          0,
+          136,
           300.0
         ]
       }
@@ -2256,6 +2337,60 @@
           "gc2",
           0,
           191,
+          300.0
+        ]
+      }
+    },
+    "doubleklein": {
+      "builder": "hurwitz_board",
+      "mineArg": 3,
+      "args": {
+        "easy": [
+          "doubleklein",
+          "gc4",
+          0,
+          20,
+          300.0
+        ],
+        "medium": [
+          "doubleklein",
+          "gc7",
+          0,
+          68,
+          300.0
+        ],
+        "hard": [
+          "doubleklein",
+          "gc9",
+          0,
+          130,
+          300.0
+        ]
+      }
+    },
+    "crosscap9": {
+      "builder": "hurwitz_board",
+      "mineArg": 3,
+      "args": {
+        "easy": [
+          "crosscap9",
+          "zip",
+          0,
+          14,
+          300.0
+        ],
+        "medium": [
+          "crosscap9",
+          "gc3",
+          0,
+          58,
+          300.0
+        ],
+        "hard": [
+          "crosscap9",
+          "gc4",
+          0,
+          120,
           300.0
         ]
       }

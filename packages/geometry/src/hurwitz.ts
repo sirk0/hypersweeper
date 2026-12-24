@@ -1,8 +1,9 @@
 // Port of minesweeper/boards/hurwitz.py: the closed hyperbolic surfaces -- a
 // regular {p,q} tiling glued up into a surface with no edge at all (the {7,3}
 // Hurwitz surfaces: Klein's quartic, Macbeath's surface, one of the first
-// Hurwitz triplet; and the Bolza, Dyck and Bring surfaces), drawn as a patch
-// of the Poincaré disc that covers it. See that module's docstring for the
+// Hurwitz triplet; the Bolza, Dyck and Bring surfaces and others; and two
+// one-sided ones, each its double cover halved), drawn as a patch of the
+// Poincaré disc that covers it. See that module's docstring for the
 // construction; this file follows it step for step, and the conformance oracle
 // holds the two to the same boards.
 //
@@ -44,22 +45,30 @@ import {
 
 /** A closed surface: its tiling {p,q}, its genus, and its group -- the order
  * of the field of a PSL(2,q) (a number), or the relator a presentation adds to
- * x^2, y^q and (xy)^p (a word in x, y and Y = y^-1). Mirrors `Surface`. */
+ * x^2, y^q and (xy)^p (a word in x, y and Y = y^-1). With `oneSided` the genus
+ * and the group are those of its two-sided double cover, and the surface is
+ * that divided by its antipodal map. Mirrors `Surface`. */
 export interface ClosedSurface {
   p: number;
   q: number;
   genus: number;
   group: number | string;
+  oneSided?: boolean;
 }
 
-/** The surfaces, by name, in order of genus. Must match `CLOSED_SURFACES`. */
+/** The surfaces, by name, in order of genus, the one-sided last. Must match `CLOSED_SURFACES`. */
 export const CLOSED_SURFACES: Record<string, ClosedSurface> = {
   bolza: { p: 8, q: 3, genus: 2, group: "xyxyxY".repeat(2) },
+  genus2hex: { p: 6, q: 4, genus: 2, group: "xyy".repeat(2) },
   quartic: { p: 7, q: 3, genus: 3, group: 7 },
   dyck: { p: 8, q: 3, genus: 3, group: "xyxY".repeat(3) },
+  schwarz: { p: 6, q: 4, genus: 3, group: "xYxyy".repeat(2) },
   bring: { p: 5, q: 4, genus: 4, group: "xyxY".repeat(3) },
+  genus5: { p: 8, q: 3, genus: 5, group: "xYxYxYxyxy".repeat(2) },
   macbeath: { p: 7, q: 3, genus: 7, group: 8 },
   triplet: { p: 7, q: 3, genus: 14, group: 13 },
+  doubleklein: { p: 6, q: 4, genus: 3, group: "xYxyy".repeat(2), oneSided: true },
+  crosscap9: { p: 8, q: 3, genus: 8, group: "xYxy".repeat(4), oneSided: true },
 };
 
 /** The surface named `surface`, or an error. */
@@ -67,6 +76,13 @@ function surfaceOf(surface: string): ClosedSurface {
   const spec = CLOSED_SURFACES[surface];
   if (!spec) throw new Error(`unknown closed surface ${surface}`);
   return spec;
+}
+
+/** The surface's Euler characteristic, 2 - 2g, or half that on a one-sided
+ * surface (which has 2 - chi crosscaps). Mirrors `Surface.euler`. */
+export function surfaceEuler(surface: string): number {
+  const { genus, oneSided } = surfaceOf(surface);
+  return oneSided ? 1 - genus : 2 - 2 * genus;
 }
 
 /** How many copies of the surface the view holds: its area over the
@@ -79,8 +95,8 @@ export const COVER_COPIES = 0.75;
 
 /** How far round the centre of the view the pan always has board to show for
  * `surface`, in hyperbolic distance (`DiscCover.view`): the radius v whose disc
- * holds `COVER_COPIES` copies of the surface, cosh v = 1 + 2 COVER_COPIES
- * (g - 1) -- a disc's area is 2 pi (cosh v - 1), a genus-g surface's 4 pi (g - 1).
+ * holds `COVER_COPIES` copies of the surface, cosh v = 1 - COVER_COPIES chi --
+ * a disc's area is 2 pi (cosh v - 1), a surface's -2 pi chi.
  * The tiling does not enter, so every difficulty of a surface shows the same
  * view, its cells smaller the harder it is. The pan keeps the view's centre on
  * the central tile and the patch reaches `patchReach` from its centre, so every
@@ -89,7 +105,7 @@ export const COVER_COPIES = 0.75;
  * across the cover, and the board is framed to that circle. Mirrors
  * `cover_view`. */
 export function coverView(surface: string): number {
-  return Math.acosh(1 + 2 * COVER_COPIES * (surfaceOf(surface).genus - 1));
+  return Math.acosh(1 - COVER_COPIES * surfaceEuler(surface));
 }
 
 /** How far the view's centre can ever be from the patch's: the pan carries it
@@ -167,20 +183,28 @@ export function edgeSegments(a: C, b: C, most: number, shift = viewShift(7, 3)):
 
 /** What each surface is called, for the info window. */
 export const HURWITZ_LABELS: Record<string, string> = {
-  bolza: "Bolza surface",
+  bolza: "Double torus (Bolza surface)",
+  genus2hex: "Double torus of hexagons",
   quartic: "Klein quartic",
   dyck: "Dyck's surface",
+  schwarz: "Schwarz P surface",
   bring: "Bring's surface",
+  genus5: "The most symmetric surface",
   macbeath: "Macbeath surface",
   triplet: "First Hurwitz triplet",
+  doubleklein: "Double Klein bottle",
+  crosscap9: "One-sided surface",
 };
 
 /** The surface a closed hyperbolic board is drawn on, named and with its genus
- * -- by its mode, since two surfaces can share a genus (Klein's quartic and
+ * (or its crosscaps, on a one-sided surface) -- by its mode, since two surfaces can share a genus (Klein's quartic and
  * Dyck's surface are both genus 3). Null for a mode that is no surface here. */
 export function hurwitzSurfaceLabel(mode: string): string | null {
   const name = Object.keys(SURFACE_MODES).find((s) => SURFACE_MODES[s] === mode);
-  return name ? `${HURWITZ_LABELS[name]}, genus ${CLOSED_SURFACES[name]!.genus}` : null;
+  if (!name) return null;
+  const { genus, oneSided } = CLOSED_SURFACES[name]!;
+  const size = oneSided ? `${2 - surfaceEuler(name)} crosscaps` : `genus ${genus}`;
+  return `${HURWITZ_LABELS[name]}, ${size}`;
 }
 
 /** `"none"` is {p,q} itself, then its Wythoff tilings (`WYTHOFF_OPS` bar
@@ -200,6 +224,7 @@ export const HURWITZ_OPS = [
   "gc6",
   "gc7",
   "gc8",
+  "gc9",
 ] as const;
 export type HurwitzOp = (typeof HURWITZ_OPS)[number];
 
@@ -479,183 +504,280 @@ export function darts(surface: string): readonly [number[], number[]] {
   return out;
 }
 
-const mapCache = new Map<string, number[][]>();
+/** The surface's {p,q} map on its darts. Dart d leaves a corner along an edge
+ * with a face on its left: `x[d]` is the same edge the other way, `turn[d]` the
+ * next dart round the face, and `face`, `vertex` and `edge` number what d
+ * belongs to. So d names, as well, the corner its face has where it leaves, and
+ * the side its face has along it. Mirrors `DartMap`. */
+interface DartMap {
+  x: readonly number[];
+  y: readonly number[];
+  turn: readonly number[];
+  face: readonly number[];
+  vertex: readonly number[];
+  edge: readonly number[];
+}
 
-/** The surface's {p,q} map: each face as its p vertex ids in order, numbered
- * in the order of the first dart of their coset. Mirrors `hurwitz_map`. */
-export function hurwitzMap(surface: string): number[][] {
-  const hit = mapCache.get(surface);
+const dartMapCache = new Map<string, DartMap>();
+
+/** The map of `surface` -- of its two-sided cover, if it is one-sided. Faces,
+ * vertices and edges are numbered in the order of the first dart of their
+ * coset. Mirrors `_dart_map`. */
+function dartMap(surface: string): DartMap {
+  const hit = dartMapCache.get(surface);
   if (hit) return hit;
-  const [stepX, stepY] = darts(surface);
-  const { p, q } = surfaceOf(surface);
-  const turn = stepX.map((d) => stepY[d]!);
-  const cosets = (step: readonly number[], n: number): number[] => {
+  const [x, y] = darts(surface);
+  const turn = x.map((d) => y[d]!);
+  const cosets = (step: readonly number[]): number[] => {
     const out: number[] = Array<number>(step.length).fill(-1);
     let k = 0;
     for (let d = 0; d < step.length; d++) {
       if (out[d] !== -1) continue;
-      let h = d;
-      for (let i = 0; i < n; i++) {
-        out[h] = k;
-        h = step[h]!;
-      }
+      for (let h = d; out[h] === -1; h = step[h]!) out[h] = k;
       k++;
     }
     return out;
   };
-  const faceOf = cosets(turn, p);
-  const vertexOf = cosets(stepY, q);
+  const out = { x, y, turn, face: cosets(turn), vertex: cosets(y), edge: cosets(x) };
+  dartMapCache.set(surface, out);
+  return out;
+}
+
+/** The darts round d's face, from d. Mirrors `_face_darts`. */
+function faceDarts(m: DartMap, d: number): number[] {
+  const out = [d];
+  for (let h = m.turn[d]!; h !== d; h = m.turn[h]!) out.push(h);
+  return out;
+}
+
+/** The surface's {p,q} map (its two-sided cover's, if it is one-sided): each
+ * face as its p vertex ids in order. Mirrors `hurwitz_map`. */
+export function hurwitzMap(surface: string): number[][] {
+  const m = dartMap(surface);
   const faces: number[][] = [];
-  for (let d = 0; d < turn.length; d++) {
-    const f = faceOf[d]!;
-    if (faces[f]) continue;
-    const corners: number[] = [];
-    let h = d;
-    for (let i = 0; i < p; i++) {
-      corners.push(vertexOf[h]!);
-      h = turn[h]!;
-    }
-    faces[f] = corners;
-  }
-  mapCache.set(surface, faces);
+  m.face.forEach((f, d) => {
+    faces[f] ??= faceDarts(m, d).map((e) => m.vertex[e]!);
+  });
   return faces;
+}
+
+/** y^-1 on the darts. */
+function inverseOf(step: readonly number[]): number[] {
+  const out: number[] = Array<number>(step.length);
+  step.forEach((e, d) => (out[e] = d));
+  return out;
 }
 
 /** The length of the map's Petrie polygons, which tells the surfaces of the
  * first Hurwitz triplet apart. Mirrors `petrie_length`. */
 export function petrieLength(surface: string): number {
-  const left = new Map<string, number>();
-  const right = new Map<string, number>();
-  const faces = hurwitzMap(surface);
-  const p = faces[0]!.length;
-  for (const face of faces) {
-    for (let i = 0; i < p; i++) {
-      const u = face[(i + p - 1) % p]!;
-      const v = face[i]!;
-      const w = face[(i + 1) % p]!;
-      left.set(`${u}>${v}`, w);
-      right.set(`${w}>${v}`, u);
+  const m = dartMap(surface);
+  const back = inverseOf(m.y);
+  let d = 0;
+  let steps = 0;
+  do {
+    // on along the face to the left, then along the one to the right
+    d = back[m.x[m.turn[d]!]!]!;
+    steps += 2;
+  } while (d !== 0);
+  return steps;
+}
+
+// -- the symmetries -----------------------------------------------------------
+
+/** The symmetry of the map taking dart 0 to dart `image` -- the one that keeps
+ * left and right, or with `mirror` the one that swaps them -- as a dart for
+ * every dart; null if there is none. Mirrors `_carried`. */
+function carried(m: DartMap, image: number, mirror = false): number[] | null {
+  const spin = mirror ? inverseOf(m.y) : m.y;
+  const out: number[] = Array<number>(m.x.length).fill(-1);
+  out[0] = image;
+  const stack = [0];
+  while (stack.length) {
+    const d = stack.pop()!;
+    const to = out[d]!;
+    for (const [e, f] of [
+      [m.x[d]!, m.x[to]!],
+      [m.y[d]!, spin[to]!],
+    ] as const) {
+      if (out[e] === -1) {
+        out[e] = f;
+        stack.push(e);
+      } else if (out[e] !== f) return null;
     }
   }
-  const start = `${faces[0]![0]}>${faces[0]![1]}`;
-  let [a, b] = [faces[0]![0]!, faces[0]![1]!];
-  let steps = 0;
-  for (;;) {
-    const turn = steps % 2 === 0 ? left : right;
-    [a, b] = [b, turn.get(`${a}>${b}`)!];
-    steps++;
-    if (`${a}>${b}` === start && steps % 2 === 0) return steps;
+  return out;
+}
+
+const antipodeCache = new Map<string, number[]>();
+
+/** The antipodal map of a one-sided surface's two-sided cover, on its darts:
+ * the symmetry that swaps left and right, is its own inverse, commutes with
+ * every turn, and leaves no face, corner or edge where it was -- the first
+ * there is, in dart order. Mirrors `_antipode`. */
+export function antipode(surface: string): number[] {
+  const hit = antipodeCache.get(surface);
+  if (hit) return hit;
+  const m = dartMap(surface);
+  const turns = [carried(m, m.x[0]!)!, carried(m, m.y[0]!)!];
+  for (let image = 0; image < m.x.length; image++) {
+    const t = carried(m, image, true);
+    if (!t || t.some((e, d) => t[e] !== d)) continue;
+    if (turns.some((r) => t.some((e, d) => t[r[d]!] !== r[e]))) continue;
+    const fixes = t.some(
+      (e, d) =>
+        m.vertex[e] === m.vertex[d] || m.edge[e] === m.edge[d] || m.face[m.x[e]!] === m.face[d],
+    );
+    if (fixes) continue;
+    antipodeCache.set(surface, t);
+    return t;
   }
+  throw new Error(`${surface} has no antipodal map`);
+}
+
+/** A function carrying a name on the surface -- a cell's or a corner's, as
+ * `patch` makes them -- by a symmetry of the map, given as where it takes the
+ * side a face has along each dart and the corner it has at each. The `across`
+ * of `_fold`. */
+function mover(
+  m: DartMap,
+  side: readonly number[],
+  corner: readonly number[],
+): (name: string) => string {
+  const face: number[] = [];
+  const vertex: number[] = [];
+  const edge: number[] = [];
+  side.forEach((e, d) => {
+    face[m.face[d]!] = m.face[e]!;
+    vertex[m.vertex[d]!] = m.vertex[corner[d]!]!;
+    edge[m.edge[d]!] = m.edge[e]!;
+  });
+  const move = (name: string): string => {
+    const at = name.indexOf(",");
+    const kind = name.slice(0, at);
+    const rest = name.slice(at + 1);
+    switch (kind) {
+      case "F":
+        return `F,${face[Number(rest)]}`;
+      case "V":
+        return `V,${vertex[Number(rest)]}`;
+      case "E":
+        return `E,${edge[Number(rest)]}`;
+      case "S":
+        return `S,${side[Number(rest)]}`;
+      case "C":
+        return `C,${corner[Number(rest)]}`;
+      case "SC": {
+        const [s, c] = rest.split(",").map(Number);
+        return `SC,${side[s!]},${corner[c!]}`;
+      }
+      case "P":
+        return polygonName(rest.split("|").map(move));
+      default: {
+        const step = kind === "GS" ? side : corner;
+        return pointName(
+          kind,
+          rest.split(";").map((pair) => {
+            const [d, w] = pair.split(":").map(Number);
+            return [step[d!]!, w!];
+          }),
+        );
+      }
+    }
+  };
+  return move;
+}
+
+/** A subdivision's point, named by its weights over the darts its faces have
+ * there: `GS` for the two sides of an edge, `GC` for the corners at a vertex. */
+function pointName(kind: string, pairs: [number, number][]): string {
+  const held = pairs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return `${kind},${held.map(([d, w]) => `${d}:${w}`).join(";")}`;
+}
+
+/** A subdivision's small polygon, named by its points. */
+function polygonName(points: string[]): string {
+  return `P,${points.sort().join("|")}`;
+}
+
+/** A function sending a name on the two-sided cover to its name on the
+ * surface: itself, or on a one-sided surface the lesser of it and its
+ * antipode's. Mirrors `_fold`. */
+function folder(surface: string): (name: string) => string {
+  if (!surfaceOf(surface).oneSided) return (name) => name;
+  const m = dartMap(surface);
+  const t = antipode(surface);
+  // Left and right swapped, the face on d's left is the one on t(d)'s right:
+  // the side it has along d goes to x(t(d)), and its corner at d, which lies
+  // between y^-1(d) and d, to the one between t(d) and y(t(d)).
+  const across = mover(
+    m,
+    t.map((e) => m.x[e]!),
+    t.map((e) => m.y[e]!),
+  );
+  const names = new Map<string, string>();
+  return (name) => {
+    let out = names.get(name);
+    if (out === undefined) {
+      const other = across(name);
+      names.set(name, (out = other < name ? other : name));
+    }
+    return out;
+  };
 }
 
 // -- the cover ----------------------------------------------------------------
 
-/** The edges of a map of p-gons, each directed edge -> (face, corner). */
-function across(faces: readonly (readonly number[])[]): Map<string, readonly [number, number]> {
-  const out = new Map<string, readonly [number, number]>();
-  faces.forEach((face, f) => {
-    const p = face.length;
-    for (let i = 0; i < p; i++) out.set(`${face[i]}>${face[(i + 1) % p]}`, [f, i]);
-  });
-  return out;
-}
-
-/**
- * The walk that carries one map of p-gons onto another: `from`'s face 0
- * corner i goes to `to`'s face `face` corner `offset + i`, and every face
- * across an edge from one already carried goes to the one across that edge's
- * image. Returns the face map and the vertex map (whatever of `from` the walk
- * reaches). Shared by the covering map (`from` the disc) and the surface's
- * symmetries (`from` the surface itself).
- */
-function carry(
-  from: readonly (readonly number[])[],
-  to: readonly (readonly number[])[],
-  face: number,
-  offset: number,
-): { faceMap: Map<number, number>; vertexMap: Map<number, number> } {
-  const p = from[0]!.length;
-  const target = across(to);
-  const source = new Map<string, number>();
-  from.forEach((f, i) => {
-    for (let k = 0; k < p; k++) source.set(`${f[k]}>${f[(k + 1) % p]}`, i);
-  });
-  const vertexMap = new Map<number, number>();
-  from[0]!.forEach((v, i) => vertexMap.set(v, to[face]![(offset + i) % p]!));
-  const faceMap = new Map<number, number>([[0, face]]);
-  const stack = [0];
-  while (stack.length) {
-    const f = stack.pop()!;
-    const corners = from[f]!;
-    for (let i = 0; i < p; i++) {
-      const a = corners[i]!;
-      const b = corners[(i + 1) % p]!;
-      const g = source.get(`${b}>${a}`);
-      if (g === undefined || faceMap.has(g)) continue;
-      const [h, k] = target.get(`${vertexMap.get(b)}>${vertexMap.get(a)}`)!;
-      const start = from[g]!.indexOf(b);
-      for (let s = 0; s < p; s++) {
-        const v = from[g]![(start + s) % p]!;
-        const w = to[h]![(k + s) % p]!;
-        const was = vertexMap.get(v);
-        if (was !== undefined && was !== w) throw new Error("the disc does not cover the surface");
-        vertexMap.set(v, w);
-      }
-      faceMap.set(g, h);
-      stack.push(g);
-    }
-  }
-  return { faceMap, vertexMap };
-}
-
 interface Cover {
-  phiFace: number[];
+  /** Each disc face's darts on the surface, corner by corner. */
+  darts: number[][];
+  /** Each disc vertex's surface vertex. */
   phi: Map<number, number>;
 }
 
 const coverCache = new Map<string, Cover>();
 
-/** The covering map from the {p,q} disc out to `rings` rings onto the surface.
- * Mirrors `_cover`. */
+/** The covering map from the {p,q} disc out to `rings` rings onto the surface
+ * (onto its two-sided cover, if it is one-sided): the central p-gon onto face
+ * 0's darts, and every face across an edge from one already carried onto the
+ * face across that edge's dart. Mirrors `_cover`. */
 function cover(surface: string, rings: number): Cover {
   const cacheKey = `${surface},${rings}`;
   const hit = coverCache.get(cacheKey);
   if (hit) return hit;
   const { p, q } = surfaceOf(surface);
+  const m = dartMap(surface);
   const base = hyperbolicTiling(p, q, rings).faces;
-  const { faceMap, vertexMap } = carry(base, hurwitzMap(surface), 0, 0);
-  const out = { phiFace: base.map((_, f) => faceMap.get(f)!), phi: vertexMap };
+  const discSide = new Map<string, readonly [number, number]>();
+  base.forEach((face, f) => {
+    for (let i = 0; i < p; i++) discSide.set(`${face[i]}>${face[(i + 1) % p]}`, [f, i]);
+  });
+  const carriedFaces: number[][] = Array<number[]>(base.length);
+  carriedFaces[0] = faceDarts(m, 0);
+  const stack = [0];
+  while (stack.length) {
+    const f = stack.pop()!;
+    const face = base[f]!;
+    for (let i = 0; i < p; i++) {
+      const there = discSide.get(`${face[(i + 1) % p]}>${face[i]}`);
+      if (!there || carriedFaces[there[0]]) continue;
+      const [g, k] = there;
+      const round = faceDarts(m, m.x[carriedFaces[f]![i]!]!);
+      carriedFaces[g] = round.map((_, s) => round[(s - k + p) % p]!);
+      stack.push(g);
+    }
+  }
+  const phi = new Map<number, number>();
+  base.forEach((face, f) => {
+    face.forEach((v, i) => {
+      const w = m.vertex[carriedFaces[f]![i]!]!;
+      if ((phi.get(v) ?? w) !== w) throw new Error("the disc does not cover the surface");
+      phi.set(v, w);
+    });
+  });
+  const out = { darts: carriedFaces, phi };
   coverCache.set(cacheKey, out);
   return out;
-}
-
-/** A surface cell, named by what it stands on: `F,face`, `V,vertex` or
- * `E,u,v`. */
-function cellKey(
-  origin: WythoffOrigin,
-  phiFace: readonly number[],
-  phi: Map<number, number>,
-): string {
-  if (origin[0] === "F") return `F,${phiFace[origin[1]]}`;
-  if (origin[0] === "V") return `V,${phi.get(origin[1])}`;
-  const [u, v] = [phi.get(origin[1])!, phi.get(origin[2])!].sort((s, t) => s - t);
-  return `E,${u},${v}`;
-}
-
-/** A disc key carried down to its surface vertex. Mirrors `_patch`'s `key`. */
-function surfaceKey(
-  op: HurwitzOp,
-  k: string,
-  phiFace: readonly number[],
-  phi: Map<number, number>,
-): string {
-  if (op === "none") return String(phi.get(Number(k)));
-  const ids = k.split(",").map(Number);
-  const v = (i: number) => phi.get(ids[i]!)!;
-  if (op === "ambo") return [v(0), v(1)].sort((s, t) => s - t).join(",");
-  if (op === "zip") return [phiFace[ids[0]!], ...[v(1), v(2)].sort((s, t) => s - t)].join(",");
-  if (op === "expand") return `${phiFace[ids[0]!]},${v(1)}`;
-  return `${phiFace[ids[0]!]},${v(1)},${v(2)}`;
 }
 
 interface Patch {
@@ -886,81 +1008,105 @@ export function gcDisc(p: number, q: number, n: number, shells: number, scale: n
   throw new Error("too many shells");
 }
 
-/** A point's key carried down to the surface: what it lies inside through
- * the vertex map, each face through the face map, re-sorted. */
-function pointDown(
-  key: string,
-  faceOf: (f: number) => number,
-  vertexOf: (v: number) => number,
-): string {
-  const [support, held] = key.split("/");
-  return pointKey(
-    support ? support.split(",").map((v) => vertexOf(Number(v))) : [],
-    held!.split(";").map((pair) => {
-      const [f, w] = pair.split(":").map(Number);
-      return [faceOf(f!), w!] as [number, number];
-    }),
-  );
-}
-
 /** The disc out to `rings` rings in tiling `op`, and how it covers the
- * surface. Mirrors `_patch`. */
+ * surface. Names on the surface are made of darts; `_patch` lists them. Mirrors
+ * `_patch`. */
 function patch(surface: string, op: HurwitzOp, rings: number): Patch {
   const { p, q } = surfaceOf(surface);
-  const { phiFace, phi } = cover(surface, rings);
+  const { darts: carriedFaces, phi } = cover(surface, rings);
+  const m = dartMap(surface);
+  const fold = folder(surface);
+  const base = hyperbolicTiling(p, q, rings);
+  const faceName = (f: number) => `F,${m.face[carriedFaces[f]![0]!]}`;
+  if (op === "none") {
+    const where = new Map<string, C>();
+    for (const [v, z] of base.pos) where.set(String(v), z);
+    return {
+      loops: base.faces.map((face) => face.map(String)),
+      where,
+      centres: base.centres,
+      cells: base.faces.map((_, f) => fold(faceName(f))),
+      key: (k) => fold(`V,${phi.get(Number(k))}`),
+    };
+  }
+  const corner = (f: number, v: number) => carriedFaces[f]![base.faces[f]!.indexOf(v)]!;
+  const side = (f: number, u: number, v: number) => {
+    const i = base.faces[f]!.indexOf(u);
+    return carriedFaces[f]![base.faces[f]![(i + 1) % p] === v ? i : (i + p - 1) % p]!;
+  };
   const n = gcOrder(op);
   if (n !== null) {
     const g = gcLoops(p, q, n, rings);
-    const down = (k: string) =>
-      pointDown(
-        k,
-        (f) => phiFace[f]!,
-        (v) => phi.get(v)!,
-      );
+    const names = new Map<string, string>();
+    const down = (point: string): string => {
+      let name = names.get(point);
+      if (name !== undefined) return name;
+      const [support, held] = point.split("/");
+      const pairs = held!.split(";").map((pair) => pair.split(":").map(Number));
+      if (!support) name = faceName(pairs[0]![0]!);
+      else {
+        const [u, v] = support.split(",").map(Number);
+        name = pointName(
+          v === undefined ? "GC" : "GS",
+          pairs.map(([f, w]) => [v === undefined ? corner(f!, u!) : side(f!, u!, v), w!]),
+        );
+      }
+      names.set(point, name);
+      return name;
+    };
     return {
       loops: g.loops,
       where: g.where,
       centres: g.centres,
-      cells: g.origins.map((o) => `G,${down(o)}`),
-      key: (k) => k.split("|").map(down).sort().join("|"),
-    };
-  }
-  if (op === "none") {
-    const t = hyperbolicTiling(p, q, rings);
-    const where = new Map<string, C>();
-    for (const [v, z] of t.pos) where.set(String(v), z);
-    return {
-      loops: t.faces.map((face) => face.map(String)),
-      where,
-      centres: t.centres,
-      cells: t.faces.map((_, f) => `F,${phiFace[f]}`),
-      key: (k) => surfaceKey(op, k, phiFace, phi),
+      cells: g.origins.map((o) => fold(down(o))),
+      key: (k) => fold(polygonName(k.split("|").map(down))),
     };
   }
   const w = wythoffLoops(p, q, op as WythoffOp, rings);
+  const edges = new Map<string, number>();
+  base.faces.forEach((face, f) => {
+    face.forEach((u, i) => {
+      const v = face[(i + 1) % p]!;
+      edges.set(`${Math.min(u, v)},${Math.max(u, v)}`, m.edge[carriedFaces[f]![i]!]!);
+    });
+  });
+  const cell = (origin: WythoffOrigin): string => {
+    if (origin[0] === "F") return faceName(origin[1]);
+    if (origin[0] === "V") return `V,${phi.get(origin[1])}`;
+    return `E,${edges.get(`${origin[1]},${origin[2]}`)}`;
+  };
+  const key = (k: string): string => {
+    if (op === "ambo") return `E,${edges.get(k)}`;
+    const [f, u, v] = k.split(",").map(Number);
+    if (op === "zip") return `S,${side(f!, u!, v!)}`;
+    if (op === "expand") return `C,${corner(f!, u!)}`;
+    return `SC,${side(f!, v!, u!)},${corner(f!, u!)}`;
+  };
   return {
     loops: w.loops,
     where: w.where,
     centres: w.centres,
-    cells: w.origins.map((o) => cellKey(o, phiFace, phi)),
-    key: (k) => surfaceKey(op, k, phiFace, phi),
+    cells: w.origins.map((o) => fold(cell(o))),
+    key: (k) => fold(key(k)),
   };
 }
 
-/** Whether two loops are the same cycle, read from any start. */
+/** Whether two loops are the same cycle, read from any start and either way
+ * round: two copies of a one-sided surface's cell can be mirror images. */
 function sameLoop(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false;
   const i = b.indexOf(a[0]!);
   if (i < 0) return false;
-  return a.every((k, j) => k === b[(i + j) % b.length]);
+  const n = b.length;
+  return a.every((k, j) => k === b[(i + j) % n]) || a.every((k, j) => k === b[(i - j + n) % n]);
 }
 
 /** How many cells the surface has in tiling `op`: F, V and E are its map's,
  * so this is arithmetic, not a build. Mirrors `cell_count`. */
 export function cellCount(surface: string, op: HurwitzOp): number {
-  const { p, q, genus } = surfaceOf(surface);
+  const { p, q } = surfaceOf(surface);
   // chi = V - E + F with pF = 2E = qV
-  const faces = ((2 - 2 * genus) * 2 * q) / (2 * q - p * q + 2 * p);
+  const faces = (surfaceEuler(surface) * 2 * q) / (2 * q - p * q + 2 * p);
   const edges = (p * faces) / 2;
   const vertices = (p * faces) / q;
   const n = gcOrder(op);
@@ -1068,9 +1214,10 @@ function coverSteps(
 ): DiscCover {
   const { p, q } = surfaceOf(surface);
   const t = hyperbolicTiling(p, q, rings);
-  const { phiFace, phi } = cover(surface, rings);
+  const { darts: carriedFaces } = cover(surface, rings);
+  const m = dartMap(surface);
+  const fold = folder(surface);
   const centre = centralPolygon(p, q);
-  const surfaceFaces = hurwitzMap(surface);
   const surfaceCells = hurwitzCells(surface, op);
   const steps: DiscCover["steps"][number][] = [];
   const disc = new Map<string, number>();
@@ -1103,28 +1250,14 @@ function coverSteps(
     // w = rot * (0 - c), so rot = -w / c
     const d = c[0] * c[0] + c[1] * c[1];
     const rot: C = [-(w[0] * c[0] + w[1] * c[1]) / d, -(w[1] * c[0] - w[0] * c[1]) / d];
-    // The surface's symmetry that goes with it: face 0 corner i (the image of
-    // the central corner i) onto the image of the neighbour's corner j + i.
-    const image = phi.get(neighbour[j]!)!;
-    const h = phiFace[g]!;
-    const offset = surfaceFaces[h]!.indexOf(image);
-    const { faceMap, vertexMap } = carry(surfaceFaces, surfaceFaces, h, offset);
-    const moved = (key: string): string => {
-      if (key.startsWith("G,")) {
-        return `G,${pointDown(
-          key.slice(2),
-          (f) => faceMap.get(f)!,
-          (v) => vertexMap.get(v)!,
-        )}`;
-      }
-      const [kind, ...ids] = key.split(",");
-      if (kind === "F") return `F,${faceMap.get(Number(ids[0]))}`;
-      if (kind === "V") return `V,${vertexMap.get(Number(ids[0]))}`;
-      const [u, v] = ids.map((x) => vertexMap.get(Number(x))!).sort((s, r) => s - r);
-      return `E,${u},${v}`;
-    };
+    // The surface's symmetry that goes with it: dart 0, the central tile's at
+    // its corner 0, onto the neighbour's at its corner j. (On a one-sided
+    // surface, its cover's -- which the antipodal map commutes with.)
+    const step = carried(m, carriedFaces[g]![j]!)!;
+    const moved = mover(m, step, step);
     const cells = new Map<CellId, CellId>();
-    for (const key of surfaceCells.keys()) cells.set(nameOf.get(key)!, nameOf.get(moved(key))!);
+    for (const key of surfaceCells.keys())
+      cells.set(nameOf.get(key)!, nameOf.get(fold(moved(key)))!);
     steps.push({ c, rot, cells });
   }
   return { steps, view: coverView(surface) };

@@ -50,7 +50,7 @@ Import order is a strict DAG; a module only imports from the ones above it.
 | `fractal.py` | The self-similar boards, in two menu families: the rep-tiles (the sphinx, the chair, the L-tetromino, the P-pentomino, the trapezoid, the right trapezoid, the half trapezoid, the stretched chair, the rhombic L, the isosceles right triangle, the 30-60-90 triangle, the T-tetromino and the five-triangle) and the fractals (the Sierpinski carpet, the pentaflake and the Gosper island). One `_Substitution` record per tile — unit outline, the tiles filling the inflated copy, the inflation factor, lattice ops — and the shared inflation (`substitution_placements`) all twelve `*_board` builders run. The first nine are rep-tiles (their children fill the tile); the carpet's and the pentaflake's leave holes, which is what makes them fractals with holes rather than shapes; the Gosper island's fill it with no hole at all and put the fractal in the *outline* instead. Four lattices are integer; the pentaflake's is ℤ[ζ10], since five-fold symmetry needs rank 4. The Gosper island's inflation is the one that is not a pure scaling: multiplication by 2 + ζ, a spiral similarity of √7 at 19.106°. |
 | `aperiodic.py` | Penrose's rhombi (P3) and his kites and darts (P2), Ammann–Beenker (squares and 45° rhombi, eight-fold), the Spectre (Tile(1,1), the chiral monotile), the phyllotactic spiral, Klaassen's spiral monotile and his three pentagonal spirals (5-, 6- and 7-fold, one convex pentagon each), each with exact-arithmetic vertex ids — ℤ[ζ5] for both Penrose boards and the spiral, ℤ[ζ8] for Ammann–Beenker, ℤ[ζ12] for the Spectre. The Spectre's ring is *dense* in the plane, so unlike Penrose's discrete lattice there is no lattice to snap a float vertex back to: its placements are carried as exact `(rotation, mirror, translation)` triples and no floating point enters the substitution at all. The spiral is the odd one out — no substitution, just ten 36° wedges of the tile's own translation lattice, the odd ones offset a step; nonperiodic because its five-fold centre forbids any translation. The **brick rings** are nonperiodic the same way — by symmetry rather than by a substitution — and are the plainest board here: 2x1 bricks on the integer square lattice in concentric square rings about a 2x2 core, ring k being the boundary of the 2k x 2k square with horizontal bricks along its rows and vertical ones up its sides. Every run is even, so every tile is a whole brick and only an even-sided square is tileable at all. A brick's corner lands in the middle of a neighbour's long side, so `_brick_outline` splits each edge at the lattice points that are genuinely some tile's corner — the 2D twin of `solids._split_at_lattice_points`, and *conditional*, unlike the fractal outlines, which carry a vertex at every step. |
 | `hyperbolic.py` | The regular {p,q} tilings of the hyperbolic plane, drawn in the Poincaré disc: {8,3} octagons, {7,3} heptagons, {6,4} hexagons, {5,4} and {5,5} pentagons, {4,5} and {4,6} squares, {3,7} and {3,8} triangles. Built combinatorially ring by ring with integer vertex ids (the triangles as the duals of {7,3} and {8,3}), placed afterwards by disc isometries, edges drawn as geodesic arcs, trimmed by hyperbolic-distance shells. See "The hyperbolic boards" below. Their uniform tilings come off the same walk by Wythoff's construction (`ambo`, `zip`, `expand`, `bevel`, `truncate`; see "The uniform hyperbolic boards"). Also Böröczky's binary tiling, drawn in the upper half-plane as a rectangle (`binary_board`); see "The binary tiling" below. |
-| `hurwitz.py` | The closed hyperbolic surfaces: Klein's quartic, Macbeath's surface and one of the first Hurwitz triplet, the {7,3} tiling glued up with no rim. Each surface's map is read off its group, PSL(2,q), with integer ids; the {7,3} disc of `hyperbolic.py` covers it, by a covering map walked on ids alone; and the board draws a patch of that disc, every face showing the cell it covers (`Board.faces`), with the surface's own adjacency and topology (`Board.quotient`). See "The closed hyperbolic surfaces" below. |
+| `hurwitz.py` | The closed hyperbolic surfaces: Klein's quartic, the Bolza surface and nine more, a {p,q} tiling glued up with no rim, two of them one-sided. Each surface's map is read off its group, a PSL(2,q) or a presentation, with integer ids; the {p,q} disc of `hyperbolic.py` covers it, by a covering map walked on ids alone; and the board draws a patch of that disc, every face showing the cell it covers (`Board.faces`), with the surface's own adjacency and topology (`Board.quotient`). See "The closed hyperbolic surfaces" below. |
 | `solids.py` | Closed/convex and polycube 3D boards (the Goldberg polyhedra GP(f, 0) and GP(h, k), the geodesic icosahedron and its subdivision `_geodesic`, with its class III cousin `_geodesic_hk`, the spherical cube and its `_cubed_sphere` (which the projective plane's square board glues up), cube, the Platonic solids, frames, bipyramid), plus the shared `_wythoff_point` every uniform solid here and every Catalan solid next door is generated from. |
 | `catalan.py` | The thirteen Catalan solids, the duals of the Archimedean solids. One recipe for all of them: a Platonic base and one flag, the Wythoff generating point of its Schwarz triangle (`solids._wythoff_point` for the five non-chiral Conway operations, `_snub_point` for the chiral one), a Catalan vertex at `n / <w, n>` on each face axis — polar duality — and the base's flags grouped into faces by the operation. Faces are then subdivided (`solids._geodesic` for triangles, `_quad_grid` for quadrilaterals, a five-way fan first for pentagons), which is these boards' only size knob. `_tri_grid` is `_quad_grid`'s triangle twin, for the solids next door whose triangles meet squares. |
 | `archimedean.py` | Archimedean solids cut into boards — the cube group's cuboctahedron, truncated octahedron and snub cube, and the icosahedral rhombicosidodecahedron, truncated icosidodecahedron and snub dodecahedron — as the **polar duals of their Catalan solids**: `_archimedean_faces` turns `catalan._catalan_faces` inside out (each Catalan face's pole is a vertex, each Catalan vertex a face), so no Wythoff point is solved twice and every vertex id is a Catalan face key. Faces are cut by `catalan._tri_grid` and `_quad_grid`, which name a shared edge's points alike; the truncated octahedron's hexagons are first cut into three rhombi (`_split_hexagons`, by the pyritohedral `_th_spokes` rule), the icosahedral solids' big faces fanned into triangles (`_fan_faces`). See "The Archimedean solids" below. |
@@ -870,7 +870,7 @@ Twenty-two more are **uniform** rather than regular -- every corner alike, more
 than one tile -- and come off the same ring walk, on {7,3}, {8,3}, {5,4},
 {6,4}, {5,5} and {9,3}; see "The uniform hyperbolic boards" below. One more is drawn in the upper half-plane rather than the disc,
 as a rectangle: Böröczky's binary tiling (see "The binary tiling" below).
-And six -- `bolza`, `quartic`, `dyck`, `bring`, `macbeath`, `triplet` -- are
+And eleven -- `bolza`, `quartic`, `dyck` and the rest of `CLOSED_SURFACES` -- are
 drawn in the disc but are not discs at all: the hyperbolic plane glued up into closed surfaces,
 with no rim; see "The closed hyperbolic surfaces".
 
@@ -1161,19 +1161,43 @@ closed surface and the rim is gone**: every cell keeps its full count, as on a
 sphere. `hurwitz_board(surface, op, margin, mines, scale)` (`hurwitz.py`,
 `hurwitz.ts`) builds closed surfaces on which a regular {p,q} tiling closes up
 regularly -- the {7,3} tiling's surfaces of most symmetry, the **Hurwitz
-surfaces** (the module is named after them), and three more that are the most
-symmetric of their genus for {8,3} or {5,4} -- **one surface a mode**
+surfaces** (the module is named after them), others that {8,3}, {5,4} or {6,4}
+closes up on, and two **one-sided** ones, each a two-sided surface halved -- **one surface a mode**
 (`SURFACE_MODES`, from `CLOSED_SURFACES`), in the Hyperbolic page's own
-submenu, *Closed surfaces*, in order of genus:
+submenu, *Closed surfaces*, in order of genus, the one-sided last:
 
 | mode | surface | {p,q} | genus | group | easy | medium | hard |
 |---|---|---|---|---|---|---|---|
 | `bolza` | the Bolza surface | {8,3} | 2 | GL(2,3), 48 | GC(3,0), 70 cells, 16 mines | GC(6,0), 286, 68 | GC(8,0), 510, 134 |
+| `genus2hex` | a double torus of 4 hexagons | {6,4} | 2 | {6,4\|2}, 24 | GC(4,0), 94 cells, 20 mines | GC(7,0), 292, 67 | GC(9,0), 484, 130 |
 | `quartic` | Klein's quartic | {7,3} | 3 | PSL(2,7), 168 | 6.6.7, 80 cells, 18 mines | GC(3,0), 248, 61 | GC(4,0), 444, 118 |
 | `dyck` | Dyck's surface | {8,3} | 3 | {8,3}_6, 96 | GC(2,0), 60 cells, 10 mines | GC(4,0), 252, 60 | GC(5,0), 396, 107 |
+| `schwarz` | Schwarz's P surface over its translations | {6,4} | 3 | 48 | GC(3,0), 104 cells, 19 mines | GC(5,0), 296, 66 | GC(6,0), 428, 117 |
 | `bring` | Bring's surface | {5,4} | 4 | S5, 120 | 4.4.4.5, 114 cells, 20 mines | GC(3,0) of squares, 264, 59 | GC(4,0) of squares, 474, 131 |
+| `genus5` | the most symmetric genus 5 | {8,3} | 5 | 192 | 6.6.8, 88 cells, 18 mines | GC(3,0), 280, 64 | GC(4,0), 504, 136 |
 | `macbeath` | Macbeath's surface | {7,3} | 7 | PSL(2,8), 504 | {7,3}, 72 cells, 15 mines | 6.6.7, 240, 55 | GC(2,0), 324, 93 |
 | `triplet` | the first Hurwitz triplet, one of the three | {7,3} | 14 | PSL(2,13), 1092 | {7,3}, 156 cells, 33 mines | 6.6.7, 520, 122 | GC(2,0), 702, 191 |
+| `doubleklein` | the double Klein bottle, `schwarz` halved | {6,4} | 4 crosscaps | 48 / 2 | GC(4,0), 94 cells, 20 mines | GC(7,0), 292, 68 | GC(9,0), 484, 130 |
+| `crosscap9` | nine crosscaps, a genus-8 surface halved | {8,3} | 9 crosscaps | 336 / 2 | 6.6.8, 77 cells, 14 mines | GC(3,0), 245, 58 | GC(4,0), 441, 120 |
+
+The double torus is a plain 3D board too (`doubletorus`, squares on a drawn
+donut with two holes); `bolza` and `genus2hex` are the same topology with every
+tile of {p,q} alike.
+
+**A one-sided surface is a two-sided one halved** (`Surface.one_sided`,
+`oneSided`). The map of `doubleklein`'s row is its double cover's: the genus and
+group are that surface's, and `_antipode` / `antipode` finds the symmetry to
+divide by -- it swaps left and right, is its own inverse, commutes with every
+turn and moves every face, corner and edge, as the sphere's antipodal map does.
+Commuting is what keeps the surface as regular as its cover, and what lets a
+pan step (a turn of the cover) come down to the board. Everything is built on
+the cover, and each name is folded with its antipode's (`_fold` / `folder`):
+the lesser of the two. Two copies of a cell can then be mirror images, so
+`_same_loop` reads a loop either way round. chi is half the cover's
+(`Surface.euler`, `surfaceEuler`), and the count, the view and the info window's
+"4 crosscaps" (2 - chi) all go by it. `bolza` has no such map; `quartic` has
+none either. `doubleklein` and `genus2hex` are the same four hexagons glued two
+ways, the same cells of each kind, and only one can be read all one way round.
 
 A genus-g Hurwitz surface carries exactly 12(g - 1) heptagons (its 84(g - 1)
 turns, seven to a face), so every tiling of it is one size and no other:
@@ -1192,6 +1216,10 @@ band (GC(5,0) is 396, GC(6,0) 572) its hard row is 17.5% short, in
 cells, in the band, and played as a different game from the octagons among
 hexagons of medium and hard -- a Wythoff tiling of a surface comes in one size,
 so it cannot grow with the difficulty -- so all three rows are subdivisions;
+The {6,4} ones count 6n^2 - 2
+(`genus2hex`, `doubleklein`) and 12n^2 - 4 (`schwarz`, whose easy GC(3,0) at 104
+is 28% over with 44 next below, `EXEMPT_ROWS`), `genus5` 32n^2 - 8 and
+`crosscap9` 28n^2 - 7, whose 6.6.8 opens on the size band both times.
 Bring's surface's square
 subdivision is 30n^2 - 6, 264 and 474 for its medium and hard, and its easy
 4.4.4.5, 114 cells, is 41% over (`EXEMPT_ROWS`) -- {5,4} has nothing nearer 81
@@ -1206,7 +1234,7 @@ cut (easy the quartic, medium Macbeath's, hard the triplet), and it played as
 three different games: on the quartic every cell was on screen two or three
 times over, on the triplet most of the surface was off it. What decides that
 is how many copies of the surface the view holds -- the view's area over the
-surface's, (cosh v - 1) / (2(g - 1)) for a view of radius v -- and at one
+surface's, (cosh v - 1) / -chi for a view of radius v -- and at one
 fixed view it is set by the genus alone: 2.3, 0.76, 0.35. Macbeath's 0.76 is
 the one that plays: a flag at the view's edge has its twin in sight near the
 opposite edge, so the whole surface reads at a glance without a cell shown
@@ -1242,8 +1270,8 @@ twice over, and three of them meet at two corners, so the weights alone named
 two points one. Positions are only drawn -- a point at the
 weighted average of its corners' centres on the hyperboloid, a small triangle
 at the average of its points -- and order a cell's corners round it. The
-covering map carries a point down by its faces and what it lies inside by its
-vertices, and the check that two copies of a cell agree catches a name that
+covering map carries a point down to its weights over the **darts** its faces have there
+(below), and the check that two copies of a cell agree catches a name that
 stood for two points.
 
 **Levels that could be added** (not built): on the quartic, the plain {7,3}
@@ -1253,6 +1281,14 @@ subdivision; and GC(2,2) (332), which keeps them but is skewed too (class II,
 as 6.6.7 is). The same rungs are 16(g - 1) for GC(2,1) and so on, so on
 Macbeath's surface GC(2,1) would give 576 cells, in the hard band -- the one
 way to bring its hard row in, at the price of the mirrors.
+
+**Names on the surface are darts, never ends.** A dart is one end of an edge:
+it says which face is on its left, which corner it leaves and which edge it is
+on (`DartMap`), so it names a face's side and a face's corner outright. Cells
+and corners are named by them (`_patch` lists the kinds). They were once named
+by vertex pairs and face ids, which fails on the hexagons' double torus, where
+two edges run between the same two corners and two faces border each other three
+times.
 
 **The surface is read off its group, exactly.** The group of a regular {p,q}
 map is generated by an x of order 2 and a y of order q whose product xy has
@@ -1266,10 +1302,11 @@ pair met in element order, so both ports find the same map, with the same
 numbering. Every other surface is a **presentation**,
 <x, y | x^2, y^q, (xy)^p, w>, with w its own relator in `CLOSED_SURFACES`:
 (xyxY)^3 for Dyck's {8,3}_6 and Bring's {5,4}_6 (Y = y^-1, and xyxY is a
-Petrie polygon's two steps), and (xyxyxY)^2 for the Bolza surface, whose
+Petrie polygon's two steps), (xyy)^2 for `genus2hex` (going straight on at every
+corner closes in 2, Coxeter's {6,4|2}), and (xyxyxY)^2 for the Bolza surface, whose
 Petrie polygons are 12 long and whose group, GL(2,3), {8,3}_12 alone does not
 pin. `todd_coxeter` / `toddCoxeter` enumerates the cosets of the trivial
-subgroup (Haselgrove--Leech--Trotter; under 320 rows for all three) and
+subgroup (Haselgrove--Leech--Trotter; a few hundred rows) and
 renumbers them breadth-first from the identity, x before y -- a numbering of
 the group's, not the run's, so the two ports agree by construction.
 `TestHurwitz` checks the group orders, the generators' orders, chi = 2 - 2g, q
@@ -1278,17 +1315,18 @@ thing a generator search can change silently -- the three share PSL(2,13) and
 are not the same surface -- so the Petrie polygons pin it: 8 on the quartic (its
 classical {7,3}_8), 18 on Macbeath's surface, and 14 on the triplet's, whose
 other two members have 12 and 26. The others are pinned the same way: 12 on
-the Bolza surface, 6 on Dyck's and on Bring's.
+the Bolza surface, 6 on Dyck's and on Bring's, 12, 6 and 12 on `genus2hex`,
+`schwarz` and `genus5`, 6 and 8 on the covers of `doubleklein` and `crosscap9`.
 
 **The disc covers it, and the covering map is ids alone.** The ring walk's
 {7,3} disc is the surface's universal cover. Its central heptagon's corners go
-in order onto face 0's, and every disc face across an edge from one already
-mapped goes onto the one surface face across that edge's image -- a
+in order onto face 0's darts, and every disc face across an edge from one
+already mapped goes onto the surface face across that edge's dart -- a
 breadth-first walk on integer ids, which refuses a disc vertex reached two ways
 that land on different surface vertices. A Wythoff tiling of the disc is carried
 down through its flag keys (`wythoff_loops` keeps them, and what each face
-stands on, before `wythoff_faces` renumbers them), so a 6.6.7 vertex is
-(surface face, surface edge) -- the same key `zip` gives on the disc.
+stands on, before `wythoff_faces` renumbers them), so a 6.6.7 vertex is a
+heptagon's side -- the same flag `zip` names on the disc.
 
 **The board draws a patch of the cover, every cell at least once.** It keeps
 the disc's shells out to the first one by which every surface cell has appeared,
@@ -1331,8 +1369,8 @@ Four things worth knowing before touching it:
   circle, and the web board is framed to that circle widened by a tile radius
   (the clip keeps a tile by its centre, so one just inside it reaches that far
   out -- half a heptagon on the quartic). The radius is the one
-  whose disc holds `COVER_COPIES` (0.75) of the surface, cosh v = 1 + 1.5(g - 1):
-  1.57 on the Bolza surface, 2.06 on genus 3 (the quartic, 0.77 of the disc,
+  whose disc holds `COVER_COPIES` (0.75) of the surface, cosh v = 1 - 0.75 chi:
+  1.57 at chi = -2 (the double tori and the double Klein bottle), 2.06 on genus 3 (the quartic, 0.77 of the disc,
   and Dyck's), 2.39 on Bring's, 2.99 on Macbeath's (0.905), 3.71 on the
   triplet (0.95). The tiling does not enter, so a surface shows the same
   view at every difficulty and a harder board's cells are smaller, as a flat

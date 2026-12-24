@@ -83,7 +83,19 @@ test.describe("M1 app", () => {
     await page.locator('.difficulty-btn[data-key="medium"]').click();
     await page.locator('.menu-entry[data-group="hyperbolic"]').click();
     await page.locator('.menu-entry[data-submenu="hyperbolic-closed"]').click();
-    for (const mode of ["bolza", "quartic", "dyck", "bring", "macbeath", "triplet"]) {
+    for (const mode of [
+      "bolza",
+      "genus2hex",
+      "quartic",
+      "dyck",
+      "schwarz",
+      "bring",
+      "genus5",
+      "macbeath",
+      "triplet",
+      "doubleklein",
+      "crosscap9",
+    ]) {
       await expect(page.locator(`.menu-entry[data-mode="${mode}"]`)).toBeVisible();
     }
     await page.locator('.menu-entry[data-mode="quartic"]').click();
@@ -151,7 +163,7 @@ test.describe("M1 app", () => {
     expect(state?.is3d).toBe(false);
     // a member of the family, not a name pattern: the pool holds the closed
     // surfaces too (`bolza`, `dyck`, `macbeath`, ...), which the unseeded deal
-    // picks about one time in seven
+    // picks about one time in five
     expect(HYPERBOLIC).toContain(state?.mode);
     await expect(page).toHaveURL(new RegExp(`\\?mode=${state?.mode}&difficulty=easy&seed=\\d+$`));
   });

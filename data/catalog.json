@@ -273,12 +273,17 @@
     "hyperbolic51010": "Truncated {5,5} 5.10.10",
     "hyperbolic669": "Truncated {3,9} 6.6.9",
     "hyperbolicbinary": "Binary tiling",
-    "bolza": "Bolza surface",
+    "bolza": "Double torus (Bolza)",
+    "genus2hex": "Double torus (hexagons)",
     "quartic": "Klein quartic",
     "dyck": "Dyck's surface",
+    "schwarz": "Schwarz P surface",
     "bring": "Bring's surface",
+    "genus5": "Genus-5 surface",
     "macbeath": "Macbeath surface",
     "triplet": "Hurwitz triplet",
+    "doubleklein": "Double Klein bottle",
+    "crosscap9": "Nine crosscaps",
     "spheresquare": "Spherical cube",
     "spheretri": "Geodesic icosahedron"
   },
@@ -344,7 +349,7 @@
       "family": "rectangle"
     },
     "bolza": {
-      "label": "Bolza surface",
+      "label": "Double torus (Bolza)",
       "tiling": "",
       "surface": "flat",
       "family": "hyperbolic"
@@ -390,6 +395,12 @@
       "tiling": "",
       "surface": "flat",
       "family": "reptile"
+    },
+    "crosscap9": {
+      "label": "Nine crosscaps",
+      "tiling": "",
+      "surface": "flat",
+      "family": "hyperbolic"
     },
     "cube": {
       "label": "Cube",
@@ -817,6 +828,12 @@
       "surface": "flat",
       "family": "2-isohedral"
     },
+    "doubleklein": {
+      "label": "Double Klein bottle",
+      "tiling": "",
+      "surface": "flat",
+      "family": "hyperbolic"
+    },
     "doubletorus": {
       "label": "Squares · Double torus",
       "tiling": "square",
@@ -906,6 +923,18 @@
       "tiling": "floret",
       "surface": "flat",
       "family": "dual"
+    },
+    "genus2hex": {
+      "label": "Double torus (hexagons)",
+      "tiling": "",
+      "surface": "flat",
+      "family": "hyperbolic"
+    },
+    "genus5": {
+      "label": "Genus-5 surface",
+      "tiling": "",
+      "surface": "flat",
+      "family": "hyperbolic"
     },
     "gosper": {
       "label": "Gosper island",
@@ -1819,6 +1848,12 @@
       "surface": "flat",
       "family": "rectangle"
     },
+    "schwarz": {
+      "label": "Schwarz P surface",
+      "tiling": "",
+      "surface": "flat",
+      "family": "hyperbolic"
+    },
     "snubcube": {
       "label": "Snub cube",
       "tiling": "",
@@ -2607,11 +2642,16 @@
       "hyperbolic669",
       "hyperbolicbinary",
       "bolza",
+      "genus2hex",
       "quartic",
       "dyck",
+      "schwarz",
       "bring",
+      "genus5",
       "macbeath",
-      "triplet"
+      "triplet",
+      "doubleklein",
+      "crosscap9"
     ],
     "familyLabels": {
       "regular": "Regular",

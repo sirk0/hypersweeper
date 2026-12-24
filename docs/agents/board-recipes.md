@@ -1084,6 +1084,13 @@ is a surface rather than a trim, and a new one is a group, not a builder. Read
      Check the enumeration's order against |G| = 4(g - 1) / (1 - 2/p - 2/q)
      before going further -- a wrong relator gives a smaller quotient or never
      closes (`todd_coxeter` raises at `limit`).
+   - **A one-sided surface** is either of those with `one_sided=True`: give the
+     genus and group of its two-sided double cover. `_antipode` finds the map to
+     halve it by, and raises if there is none (the Bolza surface). Ones checked
+     and not built, by relator: five crosscaps, {6,4} with (xYxy)^2, genus 4;
+     six crosscaps, {10,3} with (xYxYxYxy)^2, genus 5. Two-sided ones the same:
+     Coxeter's {6,4|3}, (xyy)^3, genus 6, and the Fermat quintic, {10,3} with
+     (xYxy)^3, genus 6.
 
    Either way, say which surface it is by a computed invariant -- the Petrie
    length (`petrie_length` / `petrieLength`) -- and pin it in both test
@@ -1093,7 +1100,7 @@ is a surface rather than a trim, and a new one is a group, not a builder. Read
    submenu (the `hurwitz_board` builder files it), in order of genus in
    `menu.hyperbolic`. The genus fixes every tiling's size (`cell_count` /
    `cellCount`) -- the plain {p,q}, the Wythoff tilings, GC(n,0) beyond (up to
-   `gc8`; a subdivision needs q of 3 or 4) -- so pick the three rungs nearest
+   `gc9`; a subdivision needs q of 3 or 4) -- so pick the three rungs nearest
    the size band, smallest to largest; a row the band cannot reach goes in
    `EXEMPT_ROWS` (or the mode in `GENUS_BOUND`) in `tests/test_presets.py`,
    with the rungs that miss it. The view is sized from the genus
@@ -1116,7 +1123,8 @@ is a surface rather than a trim, and a new one is a group, not a builder. Read
    mirror survives, so a chiral surface would show there as p rather than 2p.
    A small surface can break things a big one never does: two faces sharing
    two edges (the Bolza surface) is why the subdivision names a point by what
-   it lies inside as well as by its weights.
+   it lies inside as well as by its weights, and two edges sharing both ends
+   (the hexagons' double torus) why names on the surface are darts.
 
 **A board in the upper half-plane** -- today only Böröczky's binary tiling,
 `binary_board` -- is not a {p,q} and shares none of the disc machinery. It

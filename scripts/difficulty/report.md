@@ -12,7 +12,7 @@ Every board's mine count, chosen so its win probability under the reference solv
 
 ## Coverage
 
-- 1083 rows, 1034 on target (within 4 points of the classic win rate -- about what 350 games per measurement can resolve, and far below what a player would notice)
+- 1098 rows, 1049 on target (within 4 points of the classic win rate -- about what 350 games per measurement can resolve, and far below what a player would notice)
 - 49 could not be brought on target:
   - `cube3d`/hard: 33.3% vs 50.9% — the search could not resolve it -- its thinnest measurement finished 0 game(s), so the rate here is noise rather than a crossing the search walked to. Re-measure at a bigger `--budget`
   - `cylhexrows`/medium: 81.7% vs 87.1% — no integer mine count lands within tolerance; this is the closest
@@ -63,7 +63,7 @@ Every board's mine count, chosen so its win probability under the reference solv
   - `tritrunctrihex`/easy: 83.1% vs 96.5% — the tiling forces coin flips in the endgame, so even with the fewest mines that stop the opening click clearing the board outright (4, 6%) it plays harder than this difficulty's target; fewer mines would only make it a board the first click can win
   - `trunchex`/easy: 83.7% vs 96.5% — the tiling forces coin flips in the endgame, so even with the fewest mines that stop the opening click clearing the board outright (4, 5%) it plays harder than this difficulty's target; fewer mines would only make it a board the first click can win
   - `trunctrihex`/easy: 91.4% vs 96.5% — the tiling forces coin flips in the endgame, so even with the fewest mines that stop the opening click clearing the board outright (7, 10%) it plays harder than this difficulty's target; fewer mines would only make it a board the first click can win
-- 263 rows had games the solver abandoned (its frontier DP hit its node budget); their rates are measured over the games that finished:
+- 273 rows had games the solver abandoned (its frontier DP hit its node budget); their rates are measured over the games that finished:
   - `cube3d`/hard: 466 abandoned
   - `torustrunchex`/hard: 168 abandoned
   - `torusrotatedhex`/hard: 144 abandoned
@@ -75,7 +75,7 @@ Every board's mine count, chosen so its win probability under the reference solv
   - `doubletorustri`/hard: 41 abandoned
   - `torussnubhex`/hard: 39 abandoned
 
-Densities run from 1.2% to 30.0% (median 15.6%) — the spread the old flat 14/16/19 per cent could not express.
+Densities run from 1.2% to 30.0% (median 15.8%) — the spread the old flat 14/16/19 per cent could not express.
 
 The only floor under the search is the **opening**: the fewest mines at which the first click alone stops finishing the board (`calibrate.opening_floor`). As a density that runs 0.8% to 15.0% across the zoo — which is why it is measured per board rather than set as a percentage.
 
@@ -94,6 +94,7 @@ The only floor under the search is the **opening**: the fewest mines at which th
 | `cairo` | 6.5 | 80c 11m (14%) 98% | 256c 29m (11%) 85% | 484c 86m (18%) 49% |
 | `carpet` | 5.7 | 64c 7m (11%) 95% | 512c 42m (8%) 88% | 512c 71m (14%) 51% |
 | `chair` | 6.3 | 64c 6m (9%) 95% | 256c 36m (14%) 83% | 256c 49m (19%) 51% |
+| `crosscap9` | 6.2 | 77c 14m (18%) 97% | 245c 58m (24%) 87% | 441c 120m (27%) 50% |
 | `cube` | 8.0 | 96c 18m (19%) 99% | 294c 66m (22%) 89% | 486c 130m (27%) 47% |
 | `cube3d` | 14.6 | 64c 11m (17%) 98% | 216c 43m (20%) 90% | 512c 116m (23%) 33% ⚠ |
 | `cubebasketweave` | 6.9 | 108c 21m (19%) 93% | 300c 57m (19%) 85% | 432c 98m (23%) 51% |
@@ -165,6 +166,7 @@ The only floor under the search is the **opening**: the fewest mines at which th
 | `dodecarhombitrihexdual` | 11.5 | 82c 6m (7%) 93% | 236c 29m (12%) 88% | 546c 75m (14%) 53% |
 | `dodecasquare` | 6.2 | 73c 4m (5%) 96% | 253c 15m (6%) 85% | 541c 40m (7%) 52% |
 | `dodecasquaredual` | 15.8 | 84c 11m (13%) 4% ⚠ | 220c 35m (16%) 0% ⚠ | 544c 109m (20%) 0% ⚠ |
+| `doubleklein` | 8.0 | 94c 20m (21%) 95% | 292c 68m (23%) 87% | 484c 130m (27%) 54% |
 | `doubletorus` | 8.2 | 104c 21m (20%) 98% | 252c 56m (22%) 90% | 486c 127m (26%) 50% |
 | `doubletorushex` | 6.1 | 196c 36m (18%) 93% | 264c 47m (18%) 88% | 474c 115m (24%) 47% |
 | `doubletorustri` | 12.4 | 256c 60m (23%) 93% | 256c 63m (25%) 85% | 488c 126m (26%) 49% |
@@ -180,6 +182,8 @@ The only floor under the search is the **opening**: the fewest mines at which th
 | `fannedhexdual` | 8.5 | 85c 7m (8%) 98% | 266c 16m (6%) 85% | 500c 50m (10%) 53% |
 | `fivetriangle` | 8.8 | 125c 6m (5%) 96% | 125c 11m (9%) 89% | 125c 23m (18%) 54% |
 | `floret` | 6.5 | 76c 8m (11%) 96% | 260c 33m (13%) 89% | 474c 80m (17%) 51% |
+| `genus2hex` | 8.0 | 94c 20m (21%) 94% | 292c 67m (23%) 87% | 484c 130m (27%) 53% |
+| `genus5` | 6.1 | 88c 18m (20%) 97% | 280c 64m (23%) 90% | 504c 136m (27%) 48% |
 | `gosper` | 5.5 | 49c 7m (14%) 99% | 343c 54m (16%) 86% | 343c 71m (21%) 49% |
 | `gp21` | 6.0 | 72c 13m (18%) 99% | 282c 64m (23%) 89% | 492c 125m (25%) 53% |
 | `halftrapezoid` | 7.6 | 64c 6m (9%) 96% | 256c 25m (10%) 85% | 256c 41m (16%) 54% |
@@ -332,6 +336,7 @@ The only floor under the search is the **opening**: the fewest mines at which th
 | `rotatedhex` | 5.6 | 90c 4m (4%) 94% | 250c 9m (4%) 90% | 504c 36m (7%) 55% |
 | `rotatedtri` | 5.7 | 80c 11m (14%) 97% | 246c 43m (17%) 85% | 537c 112m (21%) 52% |
 | `runningbond` | 5.6 | 84c 12m (14%) 94% | 264c 44m (17%) 89% | 480c 99m (21%) 53% |
+| `schwarz` | 8.1 | 104c 19m (18%) 97% | 296c 66m (22%) 88% | 428c 117m (27%) 49% |
 | `snubcube` | 11.1 | 152c 31m (20%) 99% | 342c 85m (25%) 89% | 608c 170m (28%) 52% |
 | `snubdodecsplit` | 11.9 | 92c 18m (20%) 98% | 140c 40m (29%) 85% | 560c 163m (29%) 52% |
 | `snubelongated` | 9.0 | 88c 13m (15%) 95% | 280c 41m (15%) 85% | 468c 91m (19%) 55% |

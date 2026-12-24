@@ -1032,7 +1032,9 @@ _HYPERBOLIC_ICON_SHELLS = {"hyperbolic93": 4, "hyperbolic83": 4, "hyperbolic73":
                            "hyperbolic688": 5, "hyperbolic41212": 5, "hyperbolic4646": 5,
                            "hyperbolic4446": 4, "hyperbolic4812": 4, "hyperbolic51010": 4,
                            "bolza": 4, "quartic": 4, "dyck": 4, "bring": 5,
-                           "macbeath": 4, "triplet": 4}
+                           "macbeath": 4, "triplet": 4, "genus2hex": 4,
+                           "schwarz": 4, "genus5": 4, "doubleklein": 4,
+                           "crosscap9": 4}
 # The uniform ones are Wythoff's operations on a {p,q}, as (p, q, op); every
 # other hyperbolic mode is ``hyperbolic{p}{q}``. The closed surface draws the
 # same disc as its tiling's, with every face of the surface's tiling lit (a
@@ -1063,11 +1065,16 @@ _HYPERBOLIC_UNIFORM = {
     "hyperbolic51010": (5, 5, "zip"),
     "hyperbolic669": (9, 3, "zip"),
     "bolza": (8, 3, "zip"),
+    "genus2hex": (6, 4, "expand"),
     "quartic": (7, 3, "zip"),
     "dyck": (8, 3, "zip"),
+    "schwarz": (6, 4, "expand"),
     "bring": (5, 4, "expand"),
+    "genus5": (8, 3, "zip"),
     "macbeath": (7, 3, "zip"),
     "triplet": (7, 3, "zip"),
+    "doubleklein": (6, 4, "expand"),
+    "crosscap9": (8, 3, "zip"),
 }
 # The closed surfaces (boards/hurwitz.py), whose icon lights every face of the
 # surface's own tiling, by its side count.

@@ -199,8 +199,11 @@ from minesweeper.boards.hurwitz import (
     COVER_COPIES,
     HURWITZ_OPS,
     SURFACE_MODES,
+    _antipode,
+    _dart_map,
     _darts,
     _patch_for,
+    _same_loop,
     cell_count,
     cover_view,
     gc_loops,
@@ -3432,26 +3435,70 @@ def test_a_substitutions_scale_is_its_factor(mode):
 
 
 # The closed surfaces: the order of the group, and the {p,q} map's faces,
-# vertices and edges -- |G|/p, |G|/q and |G|/2.
+# vertices and edges -- |G|/p, |G|/q and |G|/2; on a one-sided surface, its
+# two-sided cover's, twice its own (`_surface_counts`).
 _HURWITZ = {
     "bolza": (48, 6, 16, 24),
+    "genus2hex": (24, 4, 6, 12),
     "quartic": (168, 24, 56, 84),
     "dyck": (96, 12, 32, 48),
+    "schwarz": (48, 8, 12, 24),
     "bring": (120, 24, 30, 60),
+    "genus5": (192, 24, 64, 96),
     "macbeath": (504, 72, 168, 252),
     "triplet": (1092, 156, 364, 546),
+    "doubleklein": (48, 8, 12, 24),
+    "crosscap9": (336, 42, 112, 168),
 }
 # The ones whose group is a PSL(2,q), found by a generator search.
 _PSL = sorted(s for s in _HURWITZ if isinstance(CLOSED_SURFACES[s].group, int))
 # The tiling each surface's board tests are run on: the 6.6.7 of the Hurwitz
 # surfaces, and the easy board of the others.
 _TILING = {"bolza": "gc3", "quartic": "zip", "dyck": "expand", "bring": "expand",
-           "macbeath": "zip", "triplet": "zip"}
+           "macbeath": "zip", "triplet": "zip", "genus2hex": "gc4",
+           "schwarz": "gc3", "genus5": "zip", "doubleklein": "gc4",
+           "crosscap9": "zip"}
+_ONE_SIDED = sorted(s for s in _HURWITZ if CLOSED_SURFACES[s].one_sided)
+# Surfaces so small that a face of {p,q} itself borders another more than once
+# and so has fewer than p (q - 2) neighbours. On the two of four hexagons all
+# four faces see each other, two edges can run between the same two corners,
+# and {p,q} is no board.
+_FOUR_HEXAGONS = {"genus2hex", "doubleklein"}
+_CROWDED = {"bolza", "schwarz"} | _FOUR_HEXAGONS
+
+
+def _surface_counts(surface: str) -> tuple[int, int, int]:
+    """The faces, vertices and edges of the surface's own {p,q} map."""
+    sheets = 2 if CLOSED_SURFACES[surface].one_sided else 1
+    return tuple(n // sheets for n in _HURWITZ[surface][1:])
+
+
+def _orientable(quotient: dict) -> bool:
+    """Whether the cells can all be read the same way round."""
+    sides = defaultdict(list)
+    for cell, loop in quotient.items():
+        for a, b in zip(loop, loop[1:] + loop[:1]):
+            sides[frozenset((a, b))].append((cell, 1 if a < b else -1))
+    beside = defaultdict(list)
+    for (f, u), (g, v) in sides.values():
+        beside[f].append((g, -u * v))
+        beside[g].append((f, -u * v))
+    first = next(iter(quotient))
+    turn, stack = {first: 1}, [first]
+    while stack:
+        f = stack.pop()
+        for g, s in beside[f]:
+            if g not in turn:
+                turn[g] = turn[f] * s
+                stack.append(g)
+            elif turn[g] != turn[f] * s:
+                return False
+    return True
 
 
 def _valence(surface: str, op: str) -> int:
     """How many cells meet at every corner of ``surface`` in tiling ``op``."""
-    p, q, _, _ = CLOSED_SURFACES[surface]
+    p, q, *_ = CLOSED_SURFACES[surface]
     if op == "none" or op.startswith("gc"):
         return q
     return len(_wythoff_config(p, q, op))
@@ -3460,8 +3507,8 @@ def _valence(surface: str, op: str) -> int:
 class TestHurwitz:
     """The closed hyperbolic surfaces (boards/hurwitz.py): Klein's quartic,
     Macbeath's surface and one of the first Hurwitz triplet, built from their
-    PSL(2,q), and the Bolza, Dyck and Bring surfaces, built from a
-    presentation -- all drawn as a patch of the Poincare disc that covers
+    PSL(2,q), and the others, built from a presentation, two of them divided
+    by an antipodal map into one-sided surfaces -- all drawn as a patch of the Poincare disc that covers
     them."""
 
     def test_every_surface_is_tested(self):
@@ -3487,7 +3534,7 @@ class TestHurwitz:
     def test_the_darts_are_the_group(self, surface):
         # x an involution, y of order q and xy of order p, acting on |G| darts
         # with no fixed point (a regular action) and reaching all of them
-        p, q, _, _ = CLOSED_SURFACES[surface]
+        p, q, *_ = CLOSED_SURFACES[surface]
         step_x, step_y = _darts(surface)
         darts = range(len(step_x))
         assert len(step_x) == _HURWITZ[surface][0]
@@ -3522,24 +3569,25 @@ class TestHurwitz:
 
     @pytest.mark.parametrize("surface", sorted(_HURWITZ))
     def test_the_map_is_the_surface(self, surface):
-        p, q, genus, _ = CLOSED_SURFACES[surface]
+        p, q, genus, *_ = CLOSED_SURFACES[surface]
         _, faces_n, vertices_n, edges_n = _HURWITZ[surface]
         faces = hurwitz_map(surface)
         assert len(faces) == faces_n
-        assert all(len(set(face)) == p for face in faces)
+        assert all(len(face) == p for face in faces)
         directed = Counter((face[i], face[(i + 1) % p]) for face in faces for i in range(p))
-        # every edge once each way (orientable, and no edge doubled)...
-        assert set(directed.values()) == {1}
-        assert all((b, a) in directed for a, b in directed)
-        assert len(directed) == 2 * edges_n
+        # every edge once each way (orientable; and no two edges between the
+        # same corners, but on the hexagons' double torus, where all are)...
+        assert set(directed.values()) == {2 if surface == "genus2hex" else 1}
+        assert all(directed[(b, a)] == n for (a, b), n in directed.items())
+        assert sum(directed.values()) == 2 * edges_n
         # ...q faces at every vertex, and chi = 2 - 2g
         at = Counter(v for face in faces for v in face)
         assert len(at) == vertices_n and set(at.values()) == {q}
         assert vertices_n - edges_n + faces_n == 2 - 2 * genus
         # no face borders itself (the Bolza surface's faces do border each
         # other twice -- six octagons, eight sides each)
-        side = {(face[i], face[(i + 1) % p]): f for f, face in enumerate(faces) for i in range(p)}
-        assert all(side[(b, a)] != f for (a, b), f in side.items())
+        m = _dart_map(surface)
+        assert all(m.face[d] != m.face[e] for d, e in enumerate(m.x))
 
     def test_the_petrie_polygons_say_which_surface(self):
         # The quartic is {7,3}_8 and Macbeath's surface {7,3}_18; the first
@@ -3550,11 +3598,35 @@ class TestHurwitz:
         # the Bolza surface's are 12 long.
         assert [petrie_length(s) for s in ("quartic", "macbeath", "triplet")] == [8, 18, 14]
         assert [petrie_length(s) for s in ("bolza", "dyck", "bring")] == [12, 6, 6]
+        assert [petrie_length(s) for s in ("genus2hex", "schwarz", "genus5", "doubleklein",
+                                           "crosscap9")] == [12, 6, 12, 6, 8]
+
+    @pytest.mark.parametrize("surface", _ONE_SIDED)
+    def test_a_one_sided_surface_is_its_cover_halved(self, surface):
+        # the antipodal map is its own inverse and moves every dart, and what
+        # is left cannot be read all one way round
+        t = _antipode(surface)
+        assert all(t[d] != d and t[t[d]] == d for d in range(len(t)))
+        assert CLOSED_SURFACES[surface].euler == 1 - CLOSED_SURFACES[surface].genus
+        assert not _orientable(hurwitz_board(surface, _TILING[surface], 0, 1).quotient)
+
+    def test_four_hexagons_glue_up_two_ways(self):
+        # the double torus and the double Klein bottle: as many cells of each
+        # kind, and one can be read all one way round
+        torus = hurwitz_board("genus2hex", "gc4", 0, 1)
+        klein = hurwitz_board("doubleklein", "gc4", 0, 1)
+        assert _orientable(torus.quotient) and not _orientable(klein.quotient)
+        assert _euler_characteristic(torus) == _euler_characteristic(klein) == -2
+        assert len(torus.adjacency) == len(klein.adjacency) == 94
+
+    def test_the_bolza_surface_has_no_antipodal_map(self):
+        with pytest.raises(ValueError):
+            _antipode("bolza")
 
     @pytest.mark.parametrize("surface", sorted(_HURWITZ))
     @pytest.mark.parametrize("op", ["none", "zip", "tiling"])
     def test_the_board_is_closed_with_the_surface_genus(self, surface, op):
-        _, faces_n, vertices_n, edges_n = _HURWITZ[surface]
+        faces_n, vertices_n, edges_n = _surface_counts(surface)
         op = _TILING[surface] if op == "tiling" else op
         board = hurwitz_board(surface, op, 0, 1)
         assert board.mode == SURFACE_MODES[surface]
@@ -3565,8 +3637,9 @@ class TestHurwitz:
         # corner too (the middle of each dual square)
         q = CLOSED_SURFACES[surface].q
         assert cell_count(surface, "gc2") == faces_n + edges_n + (vertices_n if q == 4 else 0)
-        genus = CLOSED_SURFACES[surface].genus
-        assert _euler_characteristic(board) == 2 - 2 * genus
+        if op == "none" and surface in _FOUR_HEXAGONS:
+            return  # two edges between the same corners count as one there
+        assert _euler_characteristic(board) == CLOSED_SURFACES[surface].euler
         assert _boundary_components(board) == 0
 
     @pytest.mark.parametrize("surface", sorted(_HURWITZ))
@@ -3580,11 +3653,12 @@ class TestHurwitz:
         for cell, neighbours in board.adjacency.items():
             assert len(neighbours) == len(board.quotient[cell]) * (_valence(surface, op) - 2)
 
-    @pytest.mark.parametrize("surface", sorted(set(_HURWITZ) - {"bolza"}))
+    @pytest.mark.parametrize("surface", sorted(set(_HURWITZ) - _CROWDED))
     def test_every_face_of_the_plain_tiling_keeps_its_count(self, surface):
-        # {p,q} itself: p (q - 2) neighbours a face. Not on the Bolza surface,
-        # whose six octagons border the other five each, some of them twice.
-        p, q, _, _ = CLOSED_SURFACES[surface]
+        # {p,q} itself: p (q - 2) neighbours a face. Not on the
+        # crowded ones, whose faces border each other more than once (the Bolza
+        # surface's six octagons the other five each, some of them twice).
+        p, q, *_ = CLOSED_SURFACES[surface]
         board = hurwitz_board(surface, "none", 0, 1)
         assert {len(n) for n in board.adjacency.values()} == {p * (q - 2)}
 
@@ -3617,8 +3691,7 @@ class TestHurwitz:
         for f in (f for group in groups for f in group):
             corners = [key(k) for k in loops[f]]
             want = surface_cells[cells[f]]
-            i = corners.index(want[0])
-            assert corners[i:] + corners[:i] == want
+            assert _same_loop(want, corners)
 
     @pytest.mark.parametrize("surface", sorted(_HURWITZ))
     def test_every_cell_is_drawn_and_named_after_its_nearest_copy(self, surface):
@@ -3707,26 +3780,30 @@ class TestHurwitz:
 
     @pytest.mark.parametrize("surface", sorted(_HURWITZ))
     def test_the_view_holds_the_same_share_of_every_surface(self, surface):
-        # the view's area, 2 pi (cosh v - 1), over the surface's, 4 pi (g - 1)
-        genus = CLOSED_SURFACES[surface].genus
-        copies = (math.cosh(cover_view(surface)) - 1) / (2 * (genus - 1))
+        # the view's area, 2 pi (cosh v - 1), over the surface's, -2 pi chi
+        copies = (math.cosh(cover_view(surface)) - 1) / -CLOSED_SURFACES[surface].euler
         assert copies == pytest.approx(COVER_COPIES)
 
     @pytest.mark.parametrize("surface, cells", [
-        ("bolza", (70, 510)), ("dyck", (60, 396)), ("bring", (264, 474))])
+        ("bolza", (70, 510)), ("dyck", (60, 396)), ("bring", (264, 474)),
+        ("genus2hex", (94, 484)), ("schwarz", (104, 428)), ("genus5", (280, 504)),
+        ("doubleklein", (94, 484)), ("crosscap9", (245, 441))])
     def test_the_other_surfaces_subdivided_keep_the_surface(self, surface, cells):
         # The rungs they ship, least and most (the middle ones are built by
         # test_presets): the faces survive whole, and every other cell is
         # a hexagon (q = 3) or a square (q = 4) -- 8n^2 - 2 cells on the Bolza
-        # surface, 16n^2 - 4 on Dyck's and 30n^2 - 6 on Bring's
-        p, q, genus, _ = CLOSED_SURFACES[surface]
-        faces_n = _HURWITZ[surface][1]
-        per = {"bolza": (8, 2), "dyck": (16, 4), "bring": (30, 6)}[surface]
+        # surface, 16n^2 - 4 on Dyck's and 30n^2 - 6 on Bring's, and
+        # so on for the rest
+        p, q, *_ = CLOSED_SURFACES[surface]
+        faces_n = _surface_counts(surface)[0]
+        per = {"bolza": (8, 2), "dyck": (16, 4), "bring": (30, 6),
+               "genus2hex": (6, 2), "schwarz": (12, 4), "genus5": (32, 8),
+               "doubleklein": (6, 2), "crosscap9": (28, 7)}[surface]
         for count in cells:
-            n = next(n for n in range(2, 9) if per[0] * n * n - per[1] == count)
+            n = next(n for n in range(2, 10) if per[0] * n * n - per[1] == count)
             board = hurwitz_board(surface, f"gc{n}", 0, 1)
             assert len(board.adjacency) == count
-            assert _euler_characteristic(board) == 2 - 2 * genus
+            assert _euler_characteristic(board) == CLOSED_SURFACES[surface].euler
             assert _boundary_components(board) == 0
             sides = Counter(len(board.quotient[c]) for c in board.adjacency)
             assert sides == {p: faces_n, 6 if q == 3 else 4: count - faces_n}

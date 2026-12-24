@@ -137,8 +137,7 @@ along the rim, `0`, the arrows, and a touch drag that neither opens nor flags.
 
 #### A board with no rim: the closed surfaces (`discRecentre`)
 
-The closed hyperbolic surfaces (`bolza`, `quartic`, `dyck`, `bring`, `macbeath`,
-`triplet`) are
+The closed hyperbolic surfaces (`CLOSED_SURFACES`: `bolza`, `quartic`, `triplet`, ...) are
 each drawn as a **patch of the disc that covers it** (see "The closed hyperbolic surfaces" in
 [`geometry.md`](../../../docs/agents/geometry.md)): every face shows the cell it
 covers (`Board.faces`), so a cell is drawn several times and its copies paint
@@ -170,7 +169,7 @@ Two things make it *look* continuous, and the pan jumped without either:
   and a recentring snapped it back. So the shader hides every cell whose pivot
   the view draws past `coverClip(cover.view)` (`uDiscClip`; the view is
   sized from the surface's genus to hold three quarters of the surface --
-  `coverView`, 1.57 of hyperbolic distance on the Bolza surface, 2.06 on genus
+  `coverView`, 1.57 of hyperbolic distance where chi = -2 (the Bolza surface), 2.06 on genus
   3 (the quartic and Dyck's), 2.39 on Bring's, 2.99 on Macbeath's, 3.71 on the
   triplet), and a tap out there finds
   nothing (`discSource`). The board is framed to that circle widened by a tile
