@@ -53,7 +53,7 @@ import {
   type CoverStep,
   type DiscView,
 } from "./disc";
-import { CURVED_MODES, CurvedTiles, discCorners, hyperbolicCentre } from "./curvedTiles";
+import { CurvedTiles, discCorners, hyperbolicCentre } from "./curvedTiles";
 import {
   cellStyle,
   cellStyleLoops,
@@ -257,7 +257,7 @@ export class PolygonBoard extends Group implements BoardMesh {
         }
       : null;
 
-    const isCurved = this.disc !== null && CURVED_MODES.has(board.mode);
+    const isCurved = this.disc !== null;
     const discTiles: Cx[][] = [];
 
     const faceCell: number[] = [];
@@ -378,7 +378,7 @@ export class PolygonBoard extends Group implements BoardMesh {
           side: DoubleSide,
           ...translucent,
         });
-    patchMotion(cellMaterial, this.motion.uniforms, "tile", !style.unlit, this.discUniforms);
+    patchMotion(cellMaterial, this.motion.uniforms, "tile", !style.unlit);
     const cells = new Mesh(geometry, cellMaterial);
     cells.name = "cells";
     this.curved = isCurved
@@ -422,7 +422,7 @@ export class PolygonBoard extends Group implements BoardMesh {
         depthWrite: false,
         side: DoubleSide,
       });
-      patchMotion(shadowMaterial, this.motion.uniforms, "tile", false, this.discUniforms);
+      patchMotion(shadowMaterial, this.motion.uniforms, "tile", false);
       const shadowMesh = new Mesh(sg, shadowMaterial);
       shadowMesh.name = "shadows";
       shadowMesh.renderOrder = 0.5;
@@ -545,7 +545,7 @@ export class PolygonBoard extends Group implements BoardMesh {
   }
 
   /** The point of the board as built that is drawn at `p` (mesh units). */
-  discSource(p: Vertex): Vertex {
+  private discSource(p: Vertex): Vertex {
     if (!this.disc) return p;
     const w = this.toDisc(p);
     // Beyond a cover's clip the cells are hidden, so a tap there is a tap on

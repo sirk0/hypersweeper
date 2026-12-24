@@ -40,23 +40,6 @@ import {
 // signed distance to it is asinh of one dot product with the plane's unit
 // normal; those normals are the texture `tileTexture` fills.
 
-/** The boards drawn this way, on trial against the chord-cut drawing the others
- * still get: the first one tried, then the heaviest. Those are the six the
- * chords cost most vertices (five closed surfaces' patches and {9,3}),
- * Macbeath's surface, and 3.16.16, whose sixteen edges a tile are the most a
- * pixel is ever measured against. */
-export const CURVED_MODES: ReadonlySet<string> = new Set([
-  "hyperbolic54",
-  "triplet",
-  "bolza",
-  "dyck",
-  "bring",
-  "quartic",
-  "macbeath",
-  "hyperbolic93",
-  "hyperbolic31616",
-]);
-
 type V3 = readonly [number, number, number];
 
 /** One tile as the shader measures it, in its own frame (centre at 0). */

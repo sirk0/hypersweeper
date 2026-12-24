@@ -928,10 +928,6 @@ export class BoardRenderer {
       const cell = board.cellAt([p.x, p.y]);
       if (cell !== undefined) return cell;
     }
-    // A panned disc is drawn by its vertex shader, so the ray is aimed at the
-    // point of the board as built that the view draws there. The camera looks
-    // straight down at a flat board, so that is the whole correction.
-    if (board.discPans && board.discSource) ndc = this.discNdc(board, ndc);
     this.raycaster.setFromCamera(ndc, this.camera);
     const targets = PICK_LAYERS.map((name) => board.getObjectByName(name)).filter(
       (mesh) => mesh != null,
@@ -941,17 +937,6 @@ export class BoardRenderer {
     const hit = hits[0];
     if (!hit || hit.faceIndex == null) return null;
     return board.cellForFace(hit.faceIndex, hit.object.name as PickLayer);
-  }
-
-  private discNdc(board: BoardMesh, ndc: Vector2): Vector2 {
-    const camera = this.camera;
-    board.updateWorldMatrix(true, false);
-    const p = BOARD_POINT.set(ndc.x, ndc.y, 0).unproject(camera);
-    board.worldToLocal(p);
-    const [x, y] = board.discSource!([p.x, p.y]);
-    p.set(x, y, 0);
-    board.localToWorld(p).project(camera);
-    return new Vector2(p.x, p.y);
   }
 
   private renderOnce = (): void => {

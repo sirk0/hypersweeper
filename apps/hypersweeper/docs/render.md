@@ -114,20 +114,18 @@ read as the board jumping. Three limits keep it under control:
 - `0` (`resetView`) puts the board back as built, as it reframes the zoom; a
   new board always starts that way.
 
-**The pan is the vertex shader's**, not a rewrite of the buffers: a hard board
-is hundreds of thousands of vertices, too many to re-cut per pointer move on a
-phone. `patchMotion` takes the disc's uniforms (`DiscUniforms`) and appends a
-stage after the cell motion: a tile vertex goes through the map, and its height
-is scaled by the map's magnification at the cell's pivot (`discScale`, one
-factor per cell, so a tile keeps its proportions); a **glyph** quad is not
-mapped point by point — the map turns the plane by a different angle
-everywhere, which tipped the numbers over and sheared them — but carried whole
-to its cell's mapped pivot, scaled by the same factor and never turned. Every
-other board compiles without the stage. What the shader moves, the CPU has to
-know about too, and three places do: `cellAnchor` returns the mapped centre
-(so `cellScreenXY`, the particles and the stereo pan follow), `pick` aims its
-ray at the board-as-built point the view draws under the pointer
-(`discSource`), and the flying flag, which is not patched, is placed by hand.
+**The pan is the shaders'**, not a rewrite of the buffers. The tiles are laid
+through the map by `curvedTiles.ts` (see "Tiles with true curves"). For the
+glyphs, `patchMotion` takes the disc's uniforms (`DiscUniforms`) and appends a
+stage after the cell motion. A glyph quad is not mapped point by point — the map
+turns the plane by a different angle everywhere, which tipped the numbers over
+and sheared them — but carried whole to its cell's mapped pivot, scaled by the
+map's magnification there (`discScale`) and never turned. Every other board
+compiles without the stage. What the shaders move, the CPU has to know about
+too, and three places do: `cellAnchor` returns the mapped centre (so
+`cellScreenXY`, the particles and the stereo pan follow), `cellAt` undoes the
+view before it asks which tile holds a point, and the flying flag, which is not
+patched, is placed by hand.
 The meshes skip frustum culling, their bounds being the board as built. The
 reveal ripple and the tile waves still time themselves off the board as built.
 `tests/unit/disc.test.ts` pins the map (an isometry, the finger followed, the
@@ -183,15 +181,13 @@ Two things make it *look* continuous, and the pan jumped without either:
   across.
 
 **And it draws nothing it cannot show.** A closed surface's patch is a
-thousand faces or more, and each point of a cell's outline carries the cell's
-whole bevel, so a frame of the hard quartic once drew 3.3 million vertices and
-the reveal ripple crawled. The pan bounds how big any face can ever be drawn,
-and the builder spends accordingly: a face beyond `patchReach` is never in view
-(`Board.unseen`), and `PolygonBoard` gives it no geometry, no shadow and no
-gradient; and an edge whose geodesic could never miss its chord by half a pixel
-on a disc a thousand device pixels in radius is drawn straight
-(`edgeSegments`), which out at the rim is nearly every edge. Now the hard
-quartic draws about 0.9 million, the hard disc board's budget.
+thousand faces or more. The pan bounds how far any view reaches, so a face
+beyond `patchReach` is never in view (`Board.unseen`) and gets no tile, no
+shadow and no gradient. The board's own outline is thrifty too: an edge whose
+geodesic could never miss its chord by half a pixel on a disc a thousand device
+pixels in radius is stored straight (`edgeSegments`). That outline is what
+measures a number's room; the tiles are drawn from their corners alone, so
+their edges curve wherever they are.
 
 The relabelling reads
 the current label off the face a label is named after (a cell's id is the id
@@ -480,7 +476,7 @@ cannot drop them the way it drops a collinear T-vertex, and the board says which
 points are corners instead: `Board.cornerMask`, the flat twin of the wraps'
 `Board3D.cornerMask`. `PolygonBoard` measures the centre, the radius and the
 shape from the masked corners, and two things from the **drawn** outline: the
-cut itself (the bevel follows the arc) and the glyph's room. A central polygon's
+cut itself (on a disc board `CurvedTiles`, from the corners alone) and the glyph's room. A central polygon's
 sides bow *inward*, so the chord polygon overstates how much space the number
 has; `glyphInradius` is taken off the arc points wherever a mask is set, and off
 the corners as before everywhere else, so no other board's pixels move.
@@ -492,11 +488,10 @@ the outer cells end up a pixel or two across. The Euclidean zoom does not reach
 them; hyperbolic panning, which moves the disc rather than the camera, does —
 see "Hyperbolic panning" under "Zoom".
 
-### Tiles with true curves (`src/render/curvedTiles.ts`, a trial on nine boards)
+### Tiles with true curves (`src/render/curvedTiles.ts`)
 
-The boards in `CURVED_MODES` -- {5,4}, then the heaviest: the closed surfaces,
-{9,3} and 3.16.16 -- do not cut their
-tiles out of triangles. Chords show as kinks when an edge is magnified, and more
+The boards drawn in the Poincaré disc (`Board.disc`) do not cut their tiles out
+of triangles. Chords show as kinks when an edge is magnified, and more
 of them multiply a hard board's vertices. `CurvedTiles` lays one 8-sided hull
 over each tile (instanced), and the fragment shader measures each pixel's
 hyperbolic distance to the tile's edges, in the tile's own frame. The gap, the

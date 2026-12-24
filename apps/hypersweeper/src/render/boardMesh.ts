@@ -329,10 +329,6 @@ export interface BoardMesh extends Group {
   dragDisc?(from: readonly [number, number], to: readonly [number, number]): boolean;
   /** Back to the board as it was built. */
   resetDisc?(): void;
-  /** The point of the board as built that is drawn at `p`. The geometry a
-   * pick ray is cast against is the board as built (the pan is the vertex
-   * shader's), so this is where the ray has to be aimed. */
-  discSource?(p: readonly [number, number]): readonly [number, number];
 
   // -- half-plane panning (see render/halfPlane.ts) ---------------------------
   // A board drawn in the upper half-plane (the binary tiling) is moved by the
