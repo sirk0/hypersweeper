@@ -3,6 +3,7 @@ import {
   APERIODIC_MODES,
   FAMILY_LABELS,
   FRACTAL_MODES,
+  HEESCH_MODES,
   REPTILE_MODES,
   HYPERBOLIC_MODES,
   fullModeLabel,
@@ -490,6 +491,7 @@ export function familyKeyOf(mode: string): string | null {
   if (SPIRAL_MODES.includes(mode)) return "spiral";
   if (REPTILE_MODES.includes(mode)) return "reptile";
   if (FRACTAL_MODES.includes(mode)) return "fractal";
+  if (HEESCH_MODES.includes(mode)) return "heesch";
   if (HYPERBOLIC_MODES.includes(mode)) return "hyperbolic";
   return SOLID_GROUPS.find((g) => g.modes.includes(mode))?.key ?? null;
 }

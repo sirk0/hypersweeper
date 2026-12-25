@@ -287,6 +287,9 @@ SPEC: dict[str, dict] = {
     # tiling it is cut into ({7,3}, 6.6.7 or a subdivision, a rung per
     # difficulty). Every row is held as declared.
     "hurwitz_board": dict(size=(), mine=3, shape=None, rigid=True),
+    # The Heesch board (heesch_pair_board(rings, mines, scale)): the rings are
+    # the difficulty -- two, three and all four -- so there is no size to pick.
+    "heesch_pair_board": dict(size=(), mine=1, shape=None, rigid=True),
     # ...and ``centre``, the half-turn centre the window is cut about, which
     # the search picks from `flat_centres` alongside the two extents
     "archimedean_board": dict(size=(1, 2), mine=3, shape=4, kind="scale", lead=1,

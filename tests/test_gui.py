@@ -12,6 +12,7 @@ from minesweeper.boards import (  # noqa: E402
     APERIODIC_MODES,
     FAMILY_MEMBERS,
     FRACTAL_MODES,
+    HEESCH_MODES,
     MANIFOLD_ORDER,
     MENU_ROOT,
     MODE_LABELS,
@@ -581,7 +582,7 @@ class TestMenu:
         assert self.items(menu) == {
             "regular", "uniform", "dual", "2-uniform", "2-isohedral", "pentagonal",
             "isogonal", "rectangle", "other", "aperiodic", "spiral", "reptile",
-            "fractal", "hyperbolic", "random",
+            "fractal", "heesch", "hyperbolic", "random",
         }
 
     def test_flat_regular_family_lists_the_tilings_and_shaped_boards(self):
@@ -642,6 +643,13 @@ class TestMenu:
         self.click_item(menu, "fractal")
         assert self.items(menu) == set(FRACTAL_MODES)
         assert self.click_item(menu, "carpet") == ("start", "carpet")
+
+    def test_flat_heesch_family_launches_a_mode(self):
+        menu = MenuScreen()
+        self.click_item(menu, "flat")
+        self.click_item(menu, "heesch")
+        assert self.items(menu) == set(HEESCH_MODES)
+        assert self.click_item(menu, "heeschpair") == ("start", "heeschpair")
 
     def test_flat_random_tiling_launches_a_flat_board(self):
         menu = MenuScreen()
@@ -831,6 +839,7 @@ class TestMenu:
         for path in ([], ["flat"], ["flat", "regular"], ["flat", "uniform"],
                      ["flat", "aperiodic"], ["flat", "spiral"],
                      ["flat", "reptile"], ["flat", "fractal"],
+                     ["flat", "heesch"],
                      ["manifolds"], ["manifolds", "klein"],
                      ["manifolds", "klein", "regular"],
                      ["manifolds", "klein", "uniform"],
@@ -918,7 +927,7 @@ class TestIcon:
             | {"random", "hex"}                  # random row + home Flat icon
             | set(MANIFOLD_ORDER)                # the flat-manifold surfaces
             | {"regular", "uniform", "dual", "aperiodic", "spiral",  # families
-               "reptile", "fractal"}
+               "reptile", "fractal", "heesch"}
             | set(TILINGS)                       # every tiling row in the picker
             | set(SOLID_MODES)
             | set(SOLID_GROUP_ORDER)              # the four solid-group rows
@@ -927,6 +936,7 @@ class TestIcon:
             | set(SPIRAL_MODES)
             | set(REPTILE_MODES)
             | set(FRACTAL_MODES)
+            | set(HEESCH_MODES)
         )
         for key in sorted(keys):
             icon = menu_icon(key)

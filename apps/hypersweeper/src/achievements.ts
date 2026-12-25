@@ -61,7 +61,7 @@ const WIN_TIERS = [10, 50, 250];
  * in a test, not on a settings page. `tests/unit/achievements.test.ts` does
  * exactly that and fails if this list is wrong, so a tiling with heptagons
  * cannot slip in without a badge. */
-export const SHAPE_SIDES = [3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 16];
+export const SHAPE_SIDES = [3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16];
 
 export interface Progress {
   /** mode -> difficulty -> wins. The history everything else is derived from. */
@@ -184,8 +184,9 @@ interface Group {
 
 /** Tiling families with no achievement of their own. "Other" is the catch-all
  * for tilings that fit no named family, and "Other" is not a name to award.
- * Its boards still count towards their surface and the whole catalogue. */
-const UNAWARDED_FAMILIES = new Set(["other"]);
+ * Heesch is one board, so its badge would be a single win under a set's name.
+ * Their boards still count towards their surface and the whole catalogue. */
+const UNAWARDED_FAMILIES = new Set(["other", "heesch"]);
 
 /** The tiling families, each gathered across every surface it wraps.
  *

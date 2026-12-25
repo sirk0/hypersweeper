@@ -250,4 +250,9 @@ Times:
      To add a level, add a row to `LEVELS` in the script, re-run it, then run
      `npm run levels` and `ONLY=missing npm run difficulty` in
      `apps/reptiles`.
-   - *Hypersweeper* (copies as cells): still planned.
+   - *Hypersweeper* (copies as cells): done for one shape, `heeschpair`, a
+     pair of hexagons with five bumps and four notches: 2, 3 and 4 full rings,
+     24, 48 and 78 cells ("The Heesch board" in `docs/agents/geometry.md`). It
+     came from a search over marked polyhexes of 1 to 5 hexagons. The one other
+     find with more rings is a straight bar of four hexagons (five rings, 131
+     cells), left out because its first rings are long.

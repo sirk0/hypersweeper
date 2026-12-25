@@ -219,6 +219,12 @@ describe("catalog families", () => {
     expect(families.indexOf("fractal")).toBe(families.indexOf("reptile") + 1);
   });
 
+  it("offers the Heesch family on the plane only", () => {
+    expect(pickerFamilies("flat")).toContain("heesch");
+    expect(pickerFamilies("torus")).not.toContain("heesch");
+    expect(familyRows("heesch", "flat").map((r) => r.mode)).toEqual(["heeschpair"]);
+  });
+
   it("offers the fractal family, with its self-similar boards, on the plane only", () => {
     expect(pickerFamilies("flat")).toContain("fractal");
     expect(pickerFamilies("torus")).not.toContain("fractal");

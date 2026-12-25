@@ -51,6 +51,8 @@
 //  * The **Spectre** is the one board whose page is a relative rather than its
 //    own tile; see SPECTRE_PATTERN. Every page here repeats, with no tier that
 //    is a crop of a real board.
+//  * The **Heesch** board's tile tiles nothing, which is the point of it, so
+//    its page is the plain hexagons it is a notched pair of.
 //  * The spheres have no flat tiling at all, so they get circles, and so do
 //    the hyperbolic boards, whose tiles close up only in the hyperbolic plane.
 //
@@ -62,6 +64,7 @@
 import { type Vertex, archTemplate, templateCells } from "@tiling/geometry";
 import {
   APERIODIC_MODES,
+  HEESCH_MODES,
   HYPERBOLIC_MODES,
   REPTILE_MODES,
   SHAPED_MODES,
@@ -884,6 +887,9 @@ const MODE_PATTERN = new Map<string, string>();
   // ...and so are the brick rings, for the opposite reason: their tile has a
   // period, its winding has not (see BRICK_PATTERN).
   MODE_PATTERN.set("brickrings", BRICK_PATTERN);
+  // The Heesch tile is the one tile here that cannot tile the plane at all, so
+  // no page can repeat it: it takes the hexagons it is a notched pair of.
+  for (const mode of HEESCH_MODES) MODE_PATTERN.set(mode, "hex");
   // The Platonic solids and the frames are folded flat grids — a cube and the
   // stepped bipyramid are squares, a tetrahedron (and every other Platonic
   // solid but the cube) is triangles — so they take that grid.

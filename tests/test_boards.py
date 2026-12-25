@@ -21,6 +21,7 @@ from minesweeper.boards import (
     FRACTAL_MODES,
     GOSPER,
     HALF_TRAPEZOID,
+    HEESCH_MODES,
     HYPERBOLIC_MODES,
     LTETROMINO,
     MODE_LABELS,
@@ -48,6 +49,7 @@ from minesweeper.boards import (
     _finalize_flat,
     _hat_family_patch,
     _hat_metatiles,
+    _heesch_tiles,
     _klaassen_tiles,
     _metatile_cells,
     _pentaspiral_tiles,
@@ -90,6 +92,7 @@ from minesweeper.boards import (
     half_trapezoid_board,
     hat_board,
     hat_metatiles_board,
+    heesch_pair_board,
     hex_board,
     hexhex_board,
     hextriangle_board,
@@ -1205,7 +1208,7 @@ class TestAperiodicVariants:
 
     @pytest.mark.parametrize(
         "mode", ["phyllotaxis", "klaassen", "pentaspiral5", "pentaspiral6",
-                 "pentaspiral7", "brickrings", "square", "sphinx"])
+                 "pentaspiral7", "brickrings", "square", "sphinx", "heeschpair"])
     def test_every_other_board_ignores_the_seed(self, mode):
         # Only the substitution tilings vary. The spiral and the brick
         # rings are nonperiodic by symmetry -- one distinguished centre,
@@ -6882,7 +6885,8 @@ class TestPresets:
     def test_every_mode_appears_exactly_once_in_the_menu(self):
         # the one-off (non-periodic) modes, plus every periodic tiling x surface
         modes = list(APERIODIC_MODES + SPIRAL_MODES + REPTILE_MODES
-                     + FRACTAL_MODES + HYPERBOLIC_MODES + SOLID_MODES)
+                     + FRACTAL_MODES + HEESCH_MODES + HYPERBOLIC_MODES
+                     + SOLID_MODES)
         modes += [m for shaped in SHAPED_MODES.values() for m in shaped]
         modes += [m for _, surfaces in TILINGS.values() for m in surfaces.values()]
         assert sorted(modes) == sorted(MODE_LABELS)
@@ -6891,6 +6895,84 @@ class TestPresets:
     def test_tilings_use_known_surfaces(self):
         for _, surfaces in TILINGS.values():
             assert set(surfaces) <= set(SURFACE_LABELS)
+
+
+class TestHeesch:
+    """The notched hexagon pair: a tile that tiles nothing, in full rings."""
+
+    @staticmethod
+    def edges(corners):
+        return [(p, corners[(i + 1) % len(corners)]) for i, p in enumerate(corners)]
+
+    def test_the_tile_has_one_bump_more_than_it_has_notches(self):
+        # Hexagon on hexagon, that is why it cannot tile: every bump fills a
+        # notch, so a tiling would need as many of one as of the other. The
+        # hexagons' corners have both coordinates in threes, the tips do not.
+        (_, corners, _), *_ = _heesch_tiles(1)
+        on_hexagons = [a % 3 == 0 and b % 3 == 0 for a, b in corners]
+        n = len(corners)
+        bumps = notches = 0
+        for i in range(n):
+            if on_hexagons[i]:
+                continue
+            (ax, ay), (bx, by), (cx, cy) = corners[i - 1], corners[i], corners[(i + 1) % n]
+            if (bx - ax) * (cy - by) - (by - ay) * (cx - bx) > 0:  # a left turn
+                bumps += 1
+            else:
+                notches += 1
+        assert (n, bumps, notches) == (19, 5, 4)
+
+    def test_each_ring_is_full_and_every_tile_touches_the_one_before(self):
+        tiles = _heesch_tiles(4)
+        sizes = Counter(ring for (ring, _), _, _ in tiles)
+        assert [sizes[ring] for ring in range(5)] == [1, 7, 16, 24, 30]
+        corners = {cell: set(points) for cell, points, _ in tiles}
+        edges = Counter(frozenset(e) for _, points, _ in tiles for e in self.edges(points))
+        assert max(edges.values()) == 2
+        for cell, points, _ in tiles:
+            ring = cell[0]
+            if ring < 4:  # surrounded: every edge has a tile on its other side
+                assert all(edges[frozenset(e)] == 2 for e in self.edges(points)), cell
+            if ring:
+                near = {c[0] for c in corners if c != cell and corners[c] & corners[cell]}
+                assert ring - 1 in near and min(near) == ring - 1, cell
+
+    def test_the_tiles_are_congruent_and_wound_one_way(self):
+        def lengths(points):
+            out = []
+            for (a, b), (c, e) in self.edges(points):
+                x, y = c - a, e - b
+                out.append(x * x + x * y + y * y)
+            return out
+
+        def area(points):  # in unit triangles, signed
+            return sum(a * e - b * c for (a, b), (c, e) in self.edges(points))
+
+        tiles = [points for _, points, _ in _heesch_tiles(4)]
+        # two hexagons of side three, 2 * 54 unit triangles, and the odd bump
+        assert {area(points) for points in tiles} == {111}
+        assert {tuple(sorted(lengths(points))) for points in tiles} == {
+            tuple(sorted(lengths(tiles[0])))}
+
+    @pytest.mark.parametrize("rings, cells", [(1, 8), (2, 24), (3, 48), (4, 78)])
+    def test_the_board_is_a_disc(self, rings, cells):
+        board = heesch_pair_board(rings, 3)
+        assert len(board.adjacency) == cells
+        assert _euler_characteristic(board) == 1
+        assert 0.9 < board.width / board.height < 1.3
+
+    def test_a_number_sits_on_the_edge_the_two_hexagons_share(self):
+        board = heesch_pair_board(2, 5)
+        for cell, polygon in board.polygons.items():
+            x, y = board.glyph_anchors[cell]
+            # that edge is three units long, so its ends are half that away
+            near = sorted(math.dist((x, y), p) for p in polygon)
+            assert near[0] == pytest.approx(15) and near[1] == pytest.approx(15)
+
+    @pytest.mark.parametrize("rings", [0, 5])
+    def test_there_is_no_fifth_ring(self, rings):
+        with pytest.raises(ValueError):
+            heesch_pair_board(rings, 3)
 
 
 # The thirteen Catalan solids, in menu order, with the face count each is

@@ -18393,5 +18393,40 @@
         "reason": "the cell count is the solid"
       }
     }
+  },
+  "heeschpair": {
+    "builder": "heesch_pair_board",
+    "args": {
+      "easy": {
+        "args": [
+          2,
+          5,
+          12.0
+        ],
+        "cells": 24,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "medium": {
+        "args": [
+          3,
+          9,
+          10.0
+        ],
+        "cells": 48,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      },
+      "hard": {
+        "args": [
+          4,
+          19,
+          9.0
+        ],
+        "cells": 78,
+        "fixed": true,
+        "reason": "the cell count is the solid"
+      }
+    }
   }
 }

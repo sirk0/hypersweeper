@@ -202,7 +202,8 @@ describe("the list", () => {
     }
   });
 
-  it("awards neither the Other family nor the easy rung", () => {
+  it("awards neither the Other family, the Heesch board nor the easy rung", () => {
+    expect(ACHIEVEMENTS_BY_ID.has("tiling-all:heesch")).toBe(false);
     expect(ACHIEVEMENTS_BY_ID.has("tiling-all:other")).toBe(false);
     expect(ACHIEVEMENTS.some((a) => a.label === "Other")).toBe(false);
     expect(ACHIEVEMENTS_BY_ID.has("difficulty:easy")).toBe(false);
@@ -299,16 +300,18 @@ describe("group membership", () => {
   // off the solids: a Catalan solid is not a tiling of the plane wrapped onto
   // something, it is a solid whose faces were cut up. So the tiling families
   // partition the catalogue minus the solid groups — minus, too, the "Other"
-  // family, which has no achievement of its own — and the geometry groups
+  // family and the one-board Heesch one, which have no achievement of their own — and the geometry groups
   // partition the whole of it. Between them every board is counted at most
   // twice, once each way, and never twice the same way.
   const solids = new Set(SOLID_MODES);
   const unawarded = new Set(
-    SURFACE_SPECS.flatMap((s) => familyRows("other", s.key).map((r) => r.mode)),
+    SURFACE_SPECS.flatMap((s) =>
+      ["other", "heesch"].flatMap((family) => familyRows(family, s.key).map((r) => r.mode)),
+    ),
   );
   const tiled = playable.filter((mode) => !solids.has(mode) && !unawarded.has(mode));
 
-  it("leaves the Other family's boards out of every tiling family", () => {
+  it("leaves the Other and Heesch boards out of every tiling family", () => {
     const other = playable.filter((mode) => unawarded.has(mode));
     expect(other.length).toBeGreaterThan(0);
     for (const id of allIds("tiling-all:")) {

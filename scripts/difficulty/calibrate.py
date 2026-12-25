@@ -145,7 +145,19 @@ FALLBACK_DENSITY = {"easy": 0.13, "medium": 0.16, "hard": 0.20}
 CLASSIC = {"easy": (9, 9, 10), "medium": (16, 16, 40), "hard": (16, 30, 99)}
 
 # ...and the two shipped boards that *are* the classic ones keep its counts.
-PINNED_MINES = {"square": {"easy": 10, "medium": 40}}
+#
+# The Heesch board's easy row is pinned too, for the opposite reason: its two
+# rings are 24 cells, few enough that one mine moves the win rate by six to
+# fourteen points. Six mines win about 78% of games against a 96.5% target, and
+# four are cleared by the first click three times in a hundred; five win about
+# 91%, and the first click clears them once in ninety -- a hair over
+# OPENING_CEILING, which would otherwise push the row to six. So it is the best
+# count there is, and is recorded uncalibrated, with its measured rate.
+PINNED_MINES = {"square": {"easy": 10, "medium": 40}, "heeschpair": {"easy": 5}}
+PINNED_REASON = {
+    "heeschpair": "24 cells: five mines sit between a board the first click "
+    "clears and one that is too hard",
+}
 
 
 def _seed(mode: str, difficulty: str) -> int:
@@ -228,9 +240,10 @@ def calibrate_row(args: tuple) -> dict:
             mines=mines,
             density=round(mines / n, 4),
             winRate=round(rate, 4),
-            calibrated=True,
+            calibrated=mode not in PINNED_REASON,
             fair=True,
-            reason="the reference board, pinned to the classic mine counts",
+            reason=PINNED_REASON.get(
+                mode, "the reference board, pinned to the classic mine counts"),
             seconds=round(time.time() - started, 1),
         )
         return row

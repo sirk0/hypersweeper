@@ -51,6 +51,7 @@ const groups: [string, string[]][] = [
   ["Spirals", MENU.spiral as string[]],
   ["Rep-tiles", MENU.reptile as string[]],
   ["Fractal", MENU.fractal as string[]],
+  ["Heesch", MENU.heesch as string[]],
   ["Hyperbolic", MENU.hyperbolic as string[]],
   ...SOLID_GROUPS.map((group) => [group.label, [...group.modes]] as [string, string[]]),
   ["Shaped boards", Object.values(SHAPED_MODES).flat()],

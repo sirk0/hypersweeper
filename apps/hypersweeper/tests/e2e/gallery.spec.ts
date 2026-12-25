@@ -102,6 +102,9 @@ const MODES = [
   "carpet",
   "pentaflake",
   "gosper",
+  // and the Heesch board, two full rings of a tile that cannot tile the plane:
+  // bumps and notches a third of an edge wide, and numbers centred by hand
+  "heeschpair",
   // the hyperbolic discs: a flat board drawn in the Poincare disc, every edge
   // a geodesic arc through extra points, and cells shrinking toward a rim they
   // never reach -- the shots pin the arcs, the per-cell glyph room and the one

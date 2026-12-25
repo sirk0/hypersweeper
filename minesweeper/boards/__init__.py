@@ -109,6 +109,7 @@ from minesweeper.boards.catalog import (  # noqa: F401
     FLAT_MODES,
     FLAT_ONLY_FAMILIES,
     FRACTAL_MODES,
+    HEESCH_MODES,
     HYPERBOLIC_MODES,
     MANIFOLD_LABELS,
     MANIFOLD_ORDER,
@@ -211,6 +212,10 @@ from minesweeper.boards.hat import (  # noqa: F401
     hat_board,
     hat_metatiles_board,
     turtle_board,
+)
+from minesweeper.boards.heesch import (  # noqa: F401
+    _heesch_tiles,
+    heesch_pair_board,
 )
 from minesweeper.boards.hurwitz import (  # noqa: F401
     CLOSED_SURFACES,

@@ -862,6 +862,24 @@ periodic domain around a seam, and every wrap bar downstream reads it that way.
 A cube has no seam, and read as if it had, the bars threw out the 108-cell
 stacked-bond cube and left 192 against a target of 81.
 
+## Recipe: add a Heesch board
+
+The **Heesch** family (`heesch.py`, `packages/geometry/src/heesch.ts`) holds
+shapes that tile nothing, ringed by their own copies. Another one needs:
+
+1. A patch where **every ring is complete** and the ring count grows with the
+   difficulty. Never cut a ring short because the packing got stuck, and never
+   ship the same cell count twice. Keep it near a circle.
+2. A proof that the shape tiles nothing, off its grid too (counting marks, or
+   `research/heesch/freeplace.py`).
+3. The placements as a table, with exact ids, in both languages, and a test
+   that checks the table (`TestHeesch`).
+4. A mode in `menu.heesch` and `soloLabels`, a preset row, a `SPEC` row in
+   `resize.py` with no size knob, then `resize --only`, `calibrate --only` and
+   `apply`. The icon, background, gallery and test lists are the ones
+   `heeschpair` is in. With a second board, drop `heesch` from
+   `UNAWARDED_FAMILIES` in `apps/hypersweeper/src/achievements.ts`.
+
 ## Recipe: add a rep-tile or fractal (self-similar) board
 
 The **Rep-tiles** and **Fractals** families (both in `fractal.py` and

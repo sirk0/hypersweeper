@@ -2234,6 +2234,35 @@
         "hasCellCycle": false
       }
     },
+    "heeschpair": {
+      "easy": {
+        "cellCount": 24,
+        "mineCount": 5,
+        "euler": 1,
+        "boundaryComponents": 1,
+        "edgeCount": 287,
+        "vertexCount": 264,
+        "hasCellCycle": false
+      },
+      "medium": {
+        "cellCount": 48,
+        "mineCount": 9,
+        "euler": 1,
+        "boundaryComponents": 1,
+        "edgeCount": 531,
+        "vertexCount": 484,
+        "hasCellCycle": false
+      },
+      "hard": {
+        "cellCount": 78,
+        "mineCount": 19,
+        "euler": 1,
+        "boundaryComponents": 1,
+        "edgeCount": 831,
+        "vertexCount": 754,
+        "hasCellCycle": false
+      }
+    },
     "cube3d": {
       "easy": {
         "cellCount": 64,
