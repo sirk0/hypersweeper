@@ -119,6 +119,9 @@ export {
   ttetrominoBoard,
 } from "./fractal";
 
+// The Heesch board: full rings of a tile that cannot tile the plane.
+export { heeschPairBoard } from "./heesch";
+
 // The hyperbolic plane, in the Poincaré disc and the upper half-plane.
 export { binaryBoard, hyperbolicBoard, hyperbolicUniformBoard, type WythoffOp } from "./hyperbolic";
 

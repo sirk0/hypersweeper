@@ -199,6 +199,7 @@
     "carpet": "Sierpiński carpet",
     "pentaflake": "Pentaflake",
     "gosper": "Gosper island",
+    "heeschpair": "Notched hexagon pair",
     "triakistetra": "Triakis tetrahedron",
     "rhombicdodeca": "Rhombic dodecahedron",
     "triakisocta": "Triakis octahedron",
@@ -965,6 +966,12 @@
       "tiling": "",
       "surface": "flat",
       "family": "aperiodic"
+    },
+    "heeschpair": {
+      "label": "Notched hexagon pair",
+      "tiling": "",
+      "surface": "flat",
+      "family": "heesch"
     },
     "herringbone": {
       "label": "Herringbone",
@@ -2606,6 +2613,9 @@
       "pentaflake",
       "gosper"
     ],
+    "heesch": [
+      "heeschpair"
+    ],
     "hyperbolic": [
       "hyperbolic93",
       "hyperbolic83",
@@ -2667,6 +2677,7 @@
       "spiral": "Spirals",
       "reptile": "Rep-tiles",
       "fractal": "Fractals",
+      "heesch": "Heesch",
       "hyperbolic": "Hyperbolic"
     },
     "solidGroups": [

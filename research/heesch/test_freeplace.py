@@ -77,3 +77,19 @@ def test_the_guard_refuses_a_near_miss():
     assert zero(1e-12) and not zero(1e-3)
     with pytest.raises(TooClose):
         zero(1e-6)
+
+
+def test_hypersweepers_heesch_tile_tiles_nothing():
+    """The notched hexagon pair (minesweeper/boards/heesch.py), built from the
+    shipped outline. Its hexagons rule out only the tilings laid on their grid."""
+    from minesweeper.boards.heesch import _e_to_xy, _outline
+
+    corners = [complex(*_e_to_xy(p)) for p in _outline()]
+    ring = list(zip(corners[-1:] + corners[:-1], corners, corners[1:] + corners[:1]))
+    poly = [q for p, q, r in ring if abs(((q - p).conjugate() * (r - q)).imag) > 1e-9]
+    assert len(poly) == 15
+    size = math.sqrt(abs(area(poly)))
+    poly = [q / size for q in poly]
+    if area(poly) < 0:
+        poly.reverse()
+    assert tiles_nothing(poly)

@@ -52,6 +52,7 @@ from minesweeper.boards import (
     build_board,
     family_rows,
     five_triangles,
+    heesch_pair_board,
     hyperbolic_board,
     hyperbolic_uniform_board,
     newell_normal,
@@ -1002,6 +1003,7 @@ _ICON_ALIASES = {
     "spiral": "phyllotaxis",
     "reptile": "sphinx",
     "fractal": "pentaflake",
+    "heesch": "heeschpair",
     "hyperbolic": "hyperbolic73",  # the family row: the game's namesake
     # the solid-group home rows borrow one of their own members' icons:
     # there is no board named "platonic", "archimedean" or "catalan" to draw
@@ -1423,6 +1425,15 @@ def _render_icon(key: str) -> pygame.Surface:
             _icon_shape(s, [(ox + (x - min(xs)) * sc, oy + (max(ys) - y) * sc) for x, y in poly],
                         fill=ICON_BLUE_LIGHT if m.kind == "H" else ICON_BLUE, width=3)
         _icon_gloss(s, pygame.Rect(d * 0.06, d * 0.06, d * 0.88, d * 0.6))
+    elif key == "heeschpair":
+        # the tile alone, as the hat's rows are: a ring of it is a blob this small
+        tile = heesch_pair_board(1, 1, 1).polygons[(0, 0)]
+        xs, ys = [x for x, _ in tile], [y for _, y in tile]
+        sc = d * 0.9 / (max(xs) - min(xs))
+        mx, my = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+        _icon_shape(s, [(d / 2 + (x - mx) * sc, d / 2 + (y - my) * sc) for x, y in tile],
+                    width=4)
+        _icon_gloss(s, pygame.Rect(d * 0.06, d * 0.2, d * 0.88, d * 0.45))
     elif key == "phyllotaxis":
         # the innermost ten tiles of the spiral: the five 72/144 hexagons
         # that meet at the centre, and the five of the odd wedges, offset

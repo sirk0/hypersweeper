@@ -41,10 +41,13 @@ BAND = 0.15
 # the side of the cube, so it offers 64 then 125 around an 81 target and 216
 # then 343 around 256. Hard (512 against 480) lands in the band on its own;
 # the mode is exempted whole because the reason is the geometry, not the row.
+# The Heesch board has four rings and no more, 24, 48 and 78 cells at two, three
+# and four: its tile cannot tile the plane, so there is no bigger one to deal.
 COARSE_GEOMETRY = {"sphinx", "chair", "ltetromino", "ppentomino", "trapezoid",
                    "righttrapezoid", "halftrapezoid", "stretchedchair",
                    "rhombicl", "rightisosceles", "drafter", "ttetromino",
-                   "fivetriangle", "carpet", "pentaflake", "gosper", "cube3d"}
+                   "fivetriangle", "carpet", "pentaflake", "gosper", "cube3d",
+                   "heeschpair"}
 # A closed hyperbolic surface's cell counts are fixed by its genus: the board
 # grows only by changing its tiling, and the rungs are {7,3}, 6.6.7 and the
 # Goldberg--Coxeter subdivisions -- 12(g - 1), 40(g - 1), then 54(g - 1),

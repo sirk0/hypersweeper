@@ -269,6 +269,10 @@ REPTILE_MODES = tuple(_MENU["reptile"])
 # the tile again -- the carpet and the pentaflake leave holes at every scale,
 # the Gosper island's edge roughens. Plane-only one-off modes again.
 FRACTAL_MODES = tuple(_MENU["fractal"])
+# The Heesch family: a tile that cannot tile the plane, in as many full rings
+# of its own copies as the difficulty asks -- the board is the patch, so the
+# plane only (boards/heesch.py).
+HEESCH_MODES = tuple(_MENU["heesch"])
 # The hyperbolic family: regular {p,q} tilings of the hyperbolic plane, drawn
 # in the Poincare disc, and Böröczky's binary tiling, drawn in the upper
 # half-plane. One-off modes again, a disc or a half-plane window rather than a
@@ -289,6 +293,7 @@ FAMILY_MEMBERS = {
     "spiral": SPIRAL_MODES,
     "reptile": REPTILE_MODES,
     "fractal": FRACTAL_MODES,
+    "heesch": HEESCH_MODES,
     "hyperbolic": HYPERBOLIC_MODES,
 }
 # the picker's family rows, in order; the flat-only families (whose members are
@@ -300,7 +305,7 @@ FAMILY_MEMBERS = {
 PICKER_FAMILIES = ("regular", "uniform", "dual", "2-uniform", "2-isohedral",
                    "pentagonal", "isogonal", "rectangle", "other")
 FLAT_ONLY_FAMILIES = ("aperiodic", "spiral", "reptile", "fractal",
-                      "hyperbolic")
+                      "heesch", "hyperbolic")
 
 # The solid pages: Sphere, Platonic solids, Archimedean solids, Catalan solids,
 # Polyhedra and Volumes, each a flat list of boards. Mirrors MANIFOLD_ORDER/MANIFOLD_LABELS -- one order

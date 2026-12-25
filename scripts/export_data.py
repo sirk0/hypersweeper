@@ -37,6 +37,7 @@ from minesweeper.boards.catalog import (
     APERIODIC_MODES,
     FAMILY_LABELS,
     FRACTAL_MODES,
+    HEESCH_MODES,
     HYPERBOLIC_MODES,
     MANIFOLD_LABELS,
     MANIFOLD_ORDER,
@@ -118,6 +119,8 @@ def _mode_family(mode: str, tiling: str) -> str:
         return "reptile"
     if mode in FRACTAL_MODES:
         return "fractal"
+    if mode in HEESCH_MODES:
+        return "heesch"
     if mode in HYPERBOLIC_MODES:
         return "hyperbolic"
     return _MODE_SOLID_GROUP.get(mode, "")
@@ -128,7 +131,7 @@ def _mode_info(mode: str) -> dict:
 
     ``surface`` is the SurfaceSpec key for a (tiling x surface) mode, "solid"
     for a board in a solid group, and "flat" for the rest — the shaped,
-    aperiodic, spiral, rep-tile, fractal and hyperbolic boards are one-off modes with no SurfaceSpec behind
+    aperiodic, spiral, rep-tile, fractal, Heesch and hyperbolic boards are one-off modes with no SurfaceSpec behind
     them, and they are still on the plane. That makes the column total, so a
     dashboard can group by it without a null case.
     """
@@ -184,6 +187,7 @@ def build_catalog() -> dict:
             "spiral": list(SPIRAL_MODES),
             "reptile": list(REPTILE_MODES),
             "fractal": list(FRACTAL_MODES),
+            "heesch": list(HEESCH_MODES),
             "hyperbolic": list(HYPERBOLIC_MODES),
             "familyLabels": dict(FAMILY_LABELS),
             "solidGroups": [

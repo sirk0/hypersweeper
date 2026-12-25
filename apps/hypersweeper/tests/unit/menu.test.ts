@@ -94,6 +94,7 @@ describe("picker pages", () => {
       "spiral",
       "reptile",
       "fractal",
+      "heesch",
     ]);
     // the Klein bottle carries four families: only the plane has shaped
     // boards to fill a Regular page, and aperiodic/spiral/rep-tile/fractal boards

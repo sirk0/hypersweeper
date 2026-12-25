@@ -364,7 +364,7 @@ the canvas-hiding, `view`-preserving machinery they needed has no caller now.
 
 The header's ⓘ answers the question the name raises: *what is this?* The family
 the tiling comes from (Uniform, Laves, 2-uniform, 2-isohedral, Pentagonal, Isogonal, Congruent rectangles, Other,
-Aperiodic, Spirals, Rep-tiles, Fractals, Hyperbolic, or the solid group), the surface it is wrapped on, how many cells there
+Aperiodic, Spirals, Rep-tiles, Fractals, Heesch, Hyperbolic, or the solid group), the surface it is wrapped on, how many cells there
 are and how many mines, and then one row per kind of tile — its name, its count
 and the colour the board paints it in (`iconHex`, the menu icons' saturation;
 the board's own tint is faint by design and reads as off-white at 14px). A board
@@ -1251,9 +1251,10 @@ player has been, and the list of where they have not.
   (`surface-all:cylinder`) so no stamp an older record holds can be mistaken
   for it. **Easy has no rung** for the same reason: a win on easy is the first
   win almost every player makes, and "First clear" already says so.
-- **"Other" earns nothing.** It is the catch-all family for tilings that fit
-  no named one, and not a name to award (`UNAWARDED_FAMILIES`). Its boards still
-  count towards their surface and the whole catalogue.
+- **"Other" and "Heesch" earn nothing.** "Other" is the catch-all family for
+  tilings that fit no named one, and not a name to award; Heesch is one board,
+  so its badge would be a single win under a set's name (`UNAWARDED_FAMILIES`).
+  Their boards still count towards their surface and the whole catalogue.
 - **One declared table, pinned by measurement.** `SHAPE_SIDES` — the side counts
   a board's tiles can have, `[3, 4, 5, 6, 7, 8, 10, 12, 13]` — is the exception,
   because deriving it means building all 200+ boards and running

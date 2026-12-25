@@ -865,8 +865,7 @@ export const GROUPS = [
   },
   {
     key: "heesch",
-    // (Hypersweeper has no such family, so no label of its for it)
-    name: "Heesch",
+    name: familyLabel("heesch"),
     hint: "A shape that tiles nothing, in every ring of itself it can have",
   },
 ] as const;

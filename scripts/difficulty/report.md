@@ -12,8 +12,8 @@ Every board's mine count, chosen so its win probability under the reference solv
 
 ## Coverage
 
-- 1098 rows, 1049 on target (within 4 points of the classic win rate -- about what 350 games per measurement can resolve, and far below what a player would notice)
-- 49 could not be brought on target:
+- 1101 rows, 1051 on target (within 4 points of the classic win rate -- about what 350 games per measurement can resolve, and far below what a player would notice)
+- 50 could not be brought on target:
   - `cube3d`/hard: 33.3% vs 50.9% — the search could not resolve it -- its thinnest measurement finished 0 game(s), so the rate here is noise rather than a crossing the search walked to. Re-measure at a bigger `--budget`
   - `cylhexrows`/medium: 81.7% vs 87.1% — no integer mine count lands within tolerance; this is the closest
   - `cylinder`/easy: 89.1% vs 96.5% — the tiling forces coin flips in the endgame, so even with the fewest mines that stop the opening click clearing the board outright (7, 9%) it plays harder than this difficulty's target; fewer mines would only make it a board the first click can win
@@ -28,6 +28,7 @@ Every board's mine count, chosen so its win probability under the reference solv
   - `dodecasquaredual`/easy: 3.8% vs 96.5% — most cells have an indistinguishable twin, so the win rate is 0.5**mines at any density
   - `drafter`/easy: 84.9% vs 96.5% — the tiling forces coin flips in the endgame, so even with the fewest mines that stop the opening click clearing the board outright (5, 6%) it plays harder than this difficulty's target; fewer mines would only make it a board the first click can win
   - `fannedhex`/easy: 87.1% vs 96.5% — the tiling forces coin flips in the endgame, so even with the fewest mines that stop the opening click clearing the board outright (5, 6%) it plays harder than this difficulty's target; fewer mines would only make it a board the first click can win
+  - `heeschpair`/easy: 90.7% vs 96.5% — 24 cells: five mines sit between a board the first click clears and one that is too hard
   - `hexringsdual`/easy: 91.1% vs 96.5% — the tiling forces coin flips in the endgame, so even with the fewest mines that stop the opening click clearing the board outright (7, 8%) it plays harder than this difficulty's target; fewer mines would only make it a board the first click can win
   - `hyperbolic31414`/easy: 92.3% vs 96.5% — the tiling forces coin flips in the endgame, so even with the fewest mines that stop the opening click clearing the board outright (4, 5%) it plays harder than this difficulty's target; fewer mines would only make it a board the first click can win
   - `hyperbolic31616`/easy: 81.7% vs 96.5% — the tiling forces coin flips in the endgame, so even with the fewest mines that stop the opening click clearing the board outright (1, 1%) it plays harder than this difficulty's target; fewer mines would only make it a board the first click can win
@@ -189,6 +190,7 @@ The only floor under the search is the **opening**: the fewest mines at which th
 | `halftrapezoid` | 7.6 | 64c 6m (9%) 96% | 256c 25m (10%) 85% | 256c 41m (16%) 54% |
 | `hat` | 5.5 | 81c 8m (10%) 97% | 256c 35m (14%) 88% | 480c 90m (19%) 48% |
 | `hatmetatiles` | 5.5 | 81c 6m (7%) 98% | 256c 37m (14%) 83% | 480c 81m (17%) 54% |
+| `heeschpair` | 4.4 | 24c 5m (21%) 91% ⚠ | 48c 9m (19%) 89% | 78c 19m (24%) 51% |
 | `herringbone` | 5.6 | 84c 13m (15%) 95% | 265c 41m (15%) 91% | 480c 98m (20%) 49% |
 | `hex` | 5.6 | 80c 11m (14%) 97% | 255c 43m (17%) 87% | 480c 100m (21%) 49% |
 | `hexbands` | 8.7 | 74c 5m (7%) 96% | 276c 18m (7%) 87% | 488c 47m (10%) 55% |

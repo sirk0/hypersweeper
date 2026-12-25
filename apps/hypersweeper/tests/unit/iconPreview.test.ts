@@ -7,7 +7,13 @@ import {
   previewIcon,
   setIconPalette,
 } from "../../src/ui/icons";
-import { FRACTAL_MODES, MENU, SHAPED_MODES, SOLID_MODES } from "../../src/modes/catalog";
+import {
+  FRACTAL_MODES,
+  HEESCH_MODES,
+  MENU,
+  SHAPED_MODES,
+  SOLID_MODES,
+} from "../../src/modes/catalog";
 import type { Board } from "@tiling/geometry/core";
 import { presetBoard } from "../../src/modes/presets";
 import { theme } from "../../src/ui/theme";
@@ -120,6 +126,7 @@ describe("card previews", () => {
     expect(previewIcon("spiral").svg).toBe(previewIcon("phyllotaxis").svg);
     expect(previewIcon("reptile").svg).toBe(previewIcon("sphinx").svg);
     expect(previewIcon("fractal").svg).toBe(previewIcon("pentaflake").svg);
+    expect(previewIcon("heesch").svg).toBe(previewIcon("heeschpair").svg);
   });
 
   it("fits the whole patch where the board's shape is the point", () => {
@@ -136,7 +143,7 @@ describe("card previews", () => {
     // tiling cut to an outline: either way the picture is the whole board,
     // which a crop or a wallpaper would lose. Every cell of the easy board is
     // one path, so the counts are the boards' own.
-    for (const key of [...FRACTAL_MODES, ...Object.values(SHAPED_MODES).flat()]) {
+    for (const key of [...FRACTAL_MODES, ...HEESCH_MODES, ...Object.values(SHAPED_MODES).flat()]) {
       const preview = previewIcon(key);
       expect(preview.tiled, key).toBe(false);
       const board = presetBoard(key, "easy") as Board;

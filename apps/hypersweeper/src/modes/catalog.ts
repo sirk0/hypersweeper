@@ -241,7 +241,14 @@ export const PICKER_FAMILIES = [
   "rectangle",
   "other",
 ];
-export const FLAT_ONLY_FAMILIES = ["aperiodic", "spiral", "reptile", "fractal", "hyperbolic"];
+export const FLAT_ONLY_FAMILIES = [
+  "aperiodic",
+  "spiral",
+  "reptile",
+  "fractal",
+  "heesch",
+  "hyperbolic",
+];
 export const APERIODIC_MODES = MENU.aperiodic as string[];
 // The spiral family: boards wound round a centre (the phyllotactic and Klaassen
 // spirals, the pentagonal spirals, the brick rings). One-off, plane-only modes
@@ -258,6 +265,9 @@ export const REPTILE_MODES = MENU.reptile as string[];
 // tile again — the carpet and the pentaflake leave holes at every scale, the
 // Gosper island's edge roughens. One-off modes again.
 export const FRACTAL_MODES = MENU.fractal as string[];
+// The Heesch family: a tile that cannot tile the plane, in as many full rings of
+// its own copies as the difficulty asks (packages/geometry/src/heesch.ts).
+export const HEESCH_MODES = MENU.heesch as string[];
 // The hyperbolic family: regular {p,q} tilings of the hyperbolic plane in the
 // Poincaré disc (boards/hyperbolic.ts). One-off modes again, on the plane only.
 export const HYPERBOLIC_MODES = MENU.hyperbolic as string[];
@@ -276,6 +286,7 @@ const FAMILY_MEMBERS: Record<string, string[]> = {
   spiral: SPIRAL_MODES,
   reptile: REPTILE_MODES,
   fractal: FRACTAL_MODES,
+  heesch: HEESCH_MODES,
   hyperbolic: HYPERBOLIC_MODES,
 };
 
@@ -514,6 +525,7 @@ export const MENU_FAMILY_HINTS: Record<string, string> = {
   spiral: "Wound round a centre: sunflower, pentagons, brick rings",
   reptile: "One tile split into smaller copies of itself",
   fractal: "Holes, or a ragged edge, at every scale",
+  heesch: "Full rings of a tile that cannot tile the plane",
   hyperbolic: "Curved space: more round a corner than fit flat",
   "hyperbolic-regular": "One shape throughout: {p,q} is p sides, q to a corner",
   "hyperbolic-uniform": "Two or three shapes, same at every corner",

@@ -66,6 +66,7 @@ from minesweeper.boards.fractal import (
     ttetromino_board,
 )
 from minesweeper.boards.hat import hat_board, hat_metatiles_board, turtle_board
+from minesweeper.boards.heesch import heesch_pair_board
 from minesweeper.boards.hurwitz import hurwitz_board
 from minesweeper.boards.hyperbolic import (
     binary_board,
@@ -265,6 +266,9 @@ _JSON_BUILDERS = {
     "carpet_board": carpet_board,
     "pentaflake_board": pentaflake_board,
     "gosper_board": gosper_board,
+    # heesch_pair_board(rings, mine_count, scale): full rings of the notched
+    # hexagon pair, which tiles nothing and has four of them (boards/heesch.py).
+    "heesch_pair_board": heesch_pair_board,
     # The hyperbolic boards: hyperbolic_board(p, q, shells, mine_count, scale),
     # the {p,q} tiling in the Poincare disc trimmed to the faces at its
     # ``shells`` smallest distances from the centre (boards/hyperbolic.py).

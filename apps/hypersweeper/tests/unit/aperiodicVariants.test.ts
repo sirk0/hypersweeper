@@ -161,6 +161,7 @@ describe("aperiodic patch variants", () => {
       "square",
       "hexhex",
       "sphinx",
+      "heeschpair",
     ]) {
       expect(cells(buildBoard(mode, "easy", 12345) as Board)).toBe(
         cells(buildBoard(mode, "easy") as Board),

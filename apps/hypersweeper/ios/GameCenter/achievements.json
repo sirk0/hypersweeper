@@ -1,6 +1,6 @@
 {
-  "count": 49,
-  "points": 700,
+  "count": 50,
+  "points": 705,
   "achievements": [
     {
       "vendorIdentifier": "hs.first_win",
@@ -323,6 +323,23 @@
         }
       },
       "icon": "ngon:14",
+      "ring": null
+    },
+    {
+      "vendorIdentifier": "hs.shape.15",
+      "referenceName": "shape:15",
+      "points": 5,
+      "showBeforeEarned": true,
+      "repeatable": false,
+      "localizations": {
+        "en-US": {
+          "name": "15-gons",
+          "beforeEarnedDescription": "Win a board whose tiles have 15 sides",
+          "afterEarnedDescription": "You won a board whose tiles have 15 sides",
+          "image": "images/hs.shape.15.png"
+        }
+      },
+      "icon": "ngon:15",
       "ring": null
     },
     {
