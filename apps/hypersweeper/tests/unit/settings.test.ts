@@ -50,6 +50,7 @@ const SETTINGS: Settings = {
   difficulty: "hard",
   animations: false,
   sound: "arcade",
+  soundScale: "hijaz",
   volume: 0.5,
   haptics: false,
   holdToFlagMs: 500,
@@ -183,6 +184,7 @@ describe("settings validation", () => {
       difficulty: DEFAULT_SETTINGS.difficulty,
       animations: null,
       sound: DEFAULT_SETTINGS.sound,
+      soundScale: DEFAULT_SETTINGS.soundScale,
       volume: DEFAULT_SETTINGS.volume,
       haptics: DEFAULT_SETTINGS.haptics,
       holdToFlagMs: DEFAULT_SETTINGS.holdToFlagMs,
@@ -208,6 +210,18 @@ describe("settings validation", () => {
     // And a stored `false` is a choice, so it survives.
     withStorage(fakeStorage({ [KEY]: JSON.stringify({ analytics: false }) }));
     expect(loadSettings().analytics).toBe(false);
+  });
+
+  it("keeps a stored scale, and plays the original notes for an unknown one", () => {
+    for (const [raw, scale] of [
+      ["rast", "rast"],
+      ["polka", "original"],
+      ["toString", "original"],
+      [7, "original"],
+    ] as const) {
+      withStorage(fakeStorage({ [KEY]: JSON.stringify({ soundScale: raw }) }));
+      expect(loadSettings().soundScale, String(raw)).toBe(scale);
+    }
   });
 
   it("clamps a stored volume, and falls back on one that is not a number", () => {
@@ -296,6 +310,7 @@ describe("settings upgrades", () => {
       difficulty: DEFAULT_SETTINGS.difficulty,
       animations: true,
       sound: DEFAULT_SETTINGS.sound,
+      soundScale: DEFAULT_SETTINGS.soundScale,
       volume: DEFAULT_SETTINGS.volume,
       haptics: DEFAULT_SETTINGS.haptics,
       holdToFlagMs: DEFAULT_SETTINGS.holdToFlagMs,
@@ -445,6 +460,7 @@ describe("settings upgrades", () => {
       difficulty: "easy",
       animations: null,
       sound: DEFAULT_SETTINGS.sound,
+      soundScale: DEFAULT_SETTINGS.soundScale,
       volume: DEFAULT_SETTINGS.volume,
       haptics: DEFAULT_SETTINGS.haptics,
       holdToFlagMs: DEFAULT_SETTINGS.holdToFlagMs,
@@ -507,6 +523,7 @@ describe("cross-tab sync", () => {
         difficulty: "easy",
         animations: null,
         sound: DEFAULT_SETTINGS.sound,
+        soundScale: DEFAULT_SETTINGS.soundScale,
         volume: DEFAULT_SETTINGS.volume,
         haptics: DEFAULT_SETTINGS.haptics,
         holdToFlagMs: DEFAULT_SETTINGS.holdToFlagMs,

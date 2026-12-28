@@ -2,8 +2,25 @@ import { checkForUpdate, loadDeployedBuild } from "@tiling/platform";
 import { QUALITY_PREFS, type QualityPref } from "../render/quality";
 import { ACHIEVEMENTS, earned as earnedIds, loadProgress } from "../achievements";
 import { APP_ICONS, appIcon, appIconSupported, appIconUrls, type AppIconKey } from "../appIcon";
-import { SOUND_CHOICES, SOUND_OFF, SOUND_PRESETS, soundLabel, swatchLevels } from "@tiling/sound";
-import { previewSound, setSoundPreset, setSoundVolume } from "../audio/sound";
+import {
+  DEFAULT_SOUND,
+  SCALE_CHOICES,
+  scaleLabel,
+  scaleSwatchLevels,
+  SOUND_CHOICES,
+  SOUND_OFF,
+  SOUND_PRESETS,
+  SOUND_SCALES,
+  soundLabel,
+  swatchLevels,
+} from "@tiling/sound";
+import {
+  previewScale,
+  previewSound,
+  setSoundPreset,
+  setSoundScale,
+  setSoundVolume,
+} from "../audio/sound";
 import { screens } from "../config/screens";
 import { gameCenterSupported, showGameCenterAchievements } from "../gameCenter";
 import { hapticsSupported } from "../haptics";
@@ -86,6 +103,8 @@ export interface SettingsHost {
   animations: boolean | null;
   /** The active sound choice: a key in `SOUND_PRESETS`, or `"off"`. */
   sound: string;
+  /** The scale it plays in: a key in `SOUND_SCALES`, or `"original"`. */
+  soundScale: string;
   /** How loud it plays, 0..1. */
   volume: number;
   /** Whether the game buzzes on a flag, a win and a mine. */
@@ -114,6 +133,7 @@ export interface SettingsHost {
   setDifficulty(key: string): void;
   setAnimations(pref: boolean | null): void;
   setSound(key: string): void;
+  setSoundScale(key: string): void;
   /** Persist the volume. Unlike the other setters this must **not** re-render
    * the page: it is called from a slider the player is still holding. */
   setVolume(level: number): void;
@@ -275,10 +295,25 @@ function appIconSwatch(key: string): HTMLElement {
  * fall away smoothly, Arcade's even ones are missing (the hollow square-wave
  * tone), Blocks' drop off a cliff. `off` shows the same bars flattened. */
 function soundSwatch(key: string): HTMLElement {
+  const el = barSwatch(swatchLevels(SOUND_PRESETS[key] ?? null));
+  el.dataset["sound"] = key;
+  return el;
+}
+
+/** A scale in miniature: a stair with a step per note, each as high as the note
+ * is, so a wide step and a narrow one look it. Original is drawn from the
+ * preset it belongs to. */
+function scaleSwatch(key: string, sound: string): HTMLElement {
+  const preset = SOUND_PRESETS[sound] ?? SOUND_PRESETS[DEFAULT_SOUND]!;
+  const el = barSwatch(scaleSwatchLevels(preset, key));
+  el.classList.add("scale-swatch");
+  return el;
+}
+
+function barSwatch(levels: readonly number[]): HTMLElement {
   const el = document.createElement("span");
   el.className = "sound-swatch";
-  el.dataset["sound"] = key;
-  for (const amp of swatchLevels(SOUND_PRESETS[key] ?? null)) {
+  for (const amp of levels) {
     const bar = document.createElement("span");
     bar.className = "sound-swatch-bar";
     bar.style.height = `${Math.round(12 + 88 * amp)}%`;
@@ -559,7 +594,7 @@ const APP_ICON_HINTS: Record<AppIconKey, string> = {
  * be a list of guesses; and the click that chooses it is a user gesture, which
  * is the only moment a browser will let audio start at all — so the preview is
  * also what unlocks the first sound of the session. */
-export function renderSoundPicker(host: SettingsHost): DocumentFragment {
+export function renderSoundPicker(host: SettingsHost, openScales: () => void): DocumentFragment {
   const frag = document.createDocumentFragment();
   const list = document.createElement("ul");
   list.className = "menu-list";
@@ -588,12 +623,12 @@ export function renderSoundPicker(host: SettingsHost): DocumentFragment {
     if (key === host.sound) btn.classList.add("active");
     list.append(li);
   }
-  // Off has no level to set, so the slider is left out rather than sitting
-  // there doing nothing; picking a preset re-renders the page and brings it
-  // back. It joins the same list as the presets so the page keeps one rhythm —
+  // Off has no level to set and no notes to choose, so the slider and the scale
+  // row are left out rather than sitting there doing nothing; picking a preset re-renders the page and brings them
+  // back. They join the same list as the presets so the page keeps one rhythm —
   // a second `<ul>` would butt against the first, since the rows are spaced by
   // the list's own gap.
-  if (host.sound !== SOUND_OFF) list.append(volumeRow(host));
+  if (host.sound !== SOUND_OFF) list.append(scaleRow(host, openScales), volumeRow(host));
   frag.append(list);
 
   const note = document.createElement("p");
@@ -601,6 +636,61 @@ export function renderSoundPicker(host: SettingsHost): DocumentFragment {
   note.textContent =
     "Tiles are pitched by their shape, panned by where they are on the board, " +
     "and a chain reaction opens as a cascade.";
+  frag.append(note);
+  return frag;
+}
+
+/** The row that opens the scale page, reporting the scale in force. */
+function scaleRow(host: SettingsHost, openScales: () => void): HTMLElement {
+  const chevron = document.createElement("span");
+  chevron.className = "menu-entry-chevron";
+  chevron.textContent = "›";
+  const { li, btn } = buttonRow(
+    [
+      scaleSwatch(host.soundScale, host.sound),
+      textBlock("Scale", scaleLabel(host.soundScale)),
+      chevron,
+    ],
+    openScales,
+    "menu-submenu",
+  );
+  btn.dataset["settingsGroup"] = "scale";
+  return li;
+}
+
+/** The scale page: the preset's own notes, then every scale. Picking one plays
+ * it note by note, for the reason the sound page plays a preset. */
+export function renderScalePicker(host: SettingsHost): DocumentFragment {
+  const frag = document.createDocumentFragment();
+  const list = document.createElement("ul");
+  list.className = "menu-list";
+  for (const key of SCALE_CHOICES) {
+    const check = document.createElement("span");
+    check.className = "settings-check";
+    check.textContent = key === host.soundScale ? "✓" : "";
+    const { li, btn } = buttonRow(
+      [
+        scaleSwatch(key, host.sound),
+        textBlock(scaleLabel(key), SOUND_SCALES[key]?.hint ?? "The notes each sound comes with"),
+        check,
+      ],
+      () => {
+        host.setSoundScale(key);
+        setSoundScale(key);
+        previewScale();
+      },
+      "settings-sound",
+    );
+    btn.dataset["scale"] = key;
+    btn.setAttribute("aria-pressed", String(key === host.soundScale));
+    if (key === host.soundScale) btn.classList.add("active");
+    list.append(li);
+  }
+  frag.append(list);
+
+  const note = document.createElement("p");
+  note.className = "settings-footer";
+  note.textContent = "Heard most in chain reactions, wins and boards of several tile shapes.";
   frag.append(note);
   return frag;
 }

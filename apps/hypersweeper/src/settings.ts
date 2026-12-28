@@ -1,5 +1,12 @@
 import { DEFAULT_APP_ICON, resolveAppIcon, type AppIconKey } from "./appIcon";
-import { clampVolume, DEFAULT_SOUND, DEFAULT_VOLUME, resolveSound } from "@tiling/sound";
+import {
+  clampVolume,
+  DEFAULT_SCALE,
+  DEFAULT_SOUND,
+  DEFAULT_VOLUME,
+  resolveScale,
+  resolveSound,
+} from "@tiling/sound";
 import { hasDifficulty, screens } from "./config/screens";
 import { clampHoldMs, DEFAULT_HOLD_MS } from "./input/hold";
 import { DEFAULT_SHAPE, resolveShape } from "./render/cellStyle";
@@ -75,6 +82,9 @@ export interface Settings {
   /** A key in `SOUND_PRESETS`, or `"off"` — what the game sounds like. Read on
    * every event, so a change applies to the board already in play. */
   sound: string;
+  /** A key in `SOUND_SCALES`, or `"original"` — the scale that preset is played
+   * in. Kept while sound is off. Read on every event, like `sound`. */
+  soundScale: string;
   /** How loud that is, 0..1 — the ceiling every voice is scaled by. Separate
    * from `sound` because it is a level rather than a character: turning it down
    * keeps the preset, and `off` is still the only silence with no audio graph
@@ -142,6 +152,7 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: screens.defaultDifficulty,
   animations: null,
   sound: DEFAULT_SOUND,
+  soundScale: DEFAULT_SCALE,
   volume: DEFAULT_VOLUME,
   haptics: true,
   holdToFlagMs: DEFAULT_HOLD_MS,
@@ -325,6 +336,9 @@ function parseRecord(rec: Record<string, unknown>): Settings {
     // sound) falls back rather than silencing the game by accident. `"off"` is
     // a valid stored value and survives.
     sound: resolveSound(typeof rec["sound"] === "string" ? rec["sound"] : null),
+    // Additive field: a record from a build without scales lacks it and keeps the
+    // sound it had.
+    soundScale: resolveScale(typeof rec["soundScale"] === "string" ? rec["soundScale"] : null),
     // Additive field, and a number rather than a key: anything that is not a
     // finite 0..1 level (a string, a NaN, a record from a build without it)
     // falls back to full volume, which is what every earlier build played at.

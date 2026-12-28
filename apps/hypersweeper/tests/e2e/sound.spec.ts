@@ -83,6 +83,40 @@ test.describe("sound settings", () => {
     await expect(page.locator('.menu-entry[data-settings-group="sound"]')).toContainText("Arcade");
   });
 
+  test("picking a scale plays it, reaches the engine and survives a reload", async ({ page }) => {
+    await countOscillators(page);
+    await page.reload();
+    await expect(page.locator("body[data-ready]")).toBeVisible();
+    await page.locator('.menu-header-btn[data-action="settings"]').click();
+    await page.locator('.menu-entry[data-settings-group="sound"]').click();
+    const row = page.locator('.menu-entry[data-settings-group="scale"]');
+    await expect(row).toContainText("Original");
+    await row.click();
+    await expect(page.locator(".menu-entry[data-scale]")).toHaveCount(8);
+
+    const before = await oscillators(page);
+    await page.locator('.menu-entry[data-scale="hijaz"]').click();
+    await expect(page.locator('.menu-entry[data-scale="hijaz"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // Seven notes and the octave.
+    expect((await oscillators(page)) - before).toBe(8);
+    expect(await page.evaluate(() => window.__ms?.state().soundScale)).toBe("hijaz");
+
+    // Back is the sound page, whose row reports it; Off has no scale to pick.
+    await page.locator('.menu-entry[data-action="back"]').click();
+    await expect(row).toContainText("Hijaz");
+    await page.locator('.menu-entry[data-sound="off"]').click();
+    await expect(row).toHaveCount(0);
+    await page.locator('.menu-entry[data-sound="chime"]').click();
+    await expect(row).toContainText("Hijaz");
+
+    await page.reload();
+    await expect(page.locator("body[data-ready]")).toBeVisible();
+    expect(await page.evaluate(() => window.__ms?.state().soundScale)).toBe("hijaz");
+  });
+
   test("the volume slider caps the engine and survives a reload", async ({ page }) => {
     await page.locator('.menu-header-btn[data-action="settings"]').click();
     await page.locator('.menu-entry[data-settings-group="sound"]').click();

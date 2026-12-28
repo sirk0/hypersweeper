@@ -5,6 +5,7 @@ import {
   glideVoice,
   gridNote,
   playVoices,
+  scaleVoices,
   semitones,
   strikeVoice,
   type CellSound,
@@ -36,9 +37,11 @@ export {
   noteFor,
   partialsFor,
   setSoundPreset,
+  setSoundScale,
   setSoundVolume,
   soundChoice,
   soundEnabled,
+  soundScale,
   soundVolume,
   unlockAudio,
 } from "@tiling/sound";
@@ -58,7 +61,9 @@ export type SoundEvent =
   /** One step of the Klein bottle's ring scroll. */
   | { kind: "scroll"; direction: number }
   /** The figure the settings picker plays when a preset is chosen. */
-  | { kind: "preview" };
+  | { kind: "preview" }
+  /** The run the settings picker plays when a scale is chosen. */
+  | { kind: "scale" };
 
 /** Thin a flood's cells down to at most `max` grains, keeping the spread: the
  * list is sampled at an even stride across the whole ring range, so the first
@@ -81,11 +86,12 @@ function thin(cells: readonly CellSound[], max: number): CellSound[] {
  * The rules:
  *   - **shape**: pitch and partial count both come from the cell's side count,
  *     so a triangle, a square, a pentagon and a hexagon are four voices.
- *   - **one collection**: every pitch here is a degree of the preset's grid —
+ *   - **one collection**: every pitch here is a degree of the preset's grid (its
+ *     own, or the player's scale put in its place by `inScale`) —
  *     the shapes, the cascade's rise, the chord's bass note and the win
  *     flourish alike. A move opens several shapes at once, and their voices
  *     have to be a chord rather than a coincidence; keeping the whole engine
- *     on one pentatonic is what guarantees it whatever the board.
+ *     on one collection, spelled for the boards, is what guarantees it.
  *   - **stereo**: a grain is panned where its cell is on screen, so a board
  *     opened on the left is heard on the left.
  *   - **a click vs. a flood**: one opened cell is one note; a recursive
@@ -221,6 +227,9 @@ export function voicesFor(event: SoundEvent, preset: SoundPreset): Voice[] {
       ];
     }
 
+    case "scale":
+      return scaleVoices(preset);
+
     case "preview": {
       // Enough of the preset to recognise it: two tiles of different shapes
       // opening across the field, then a flag going down between them.
@@ -244,6 +253,11 @@ export function voicesFor(event: SoundEvent, preset: SoundPreset): Voice[] {
  */
 export function playSound(event: SoundEvent): void {
   playVoices((preset) => voicesFor(event, preset));
+}
+
+/** Play the current scale, note by note, for the settings' scale picker. */
+export function previewScale(): void {
+  playSound({ kind: "scale" });
 }
 
 /** Play the settings picker's sample of the current preset. */
