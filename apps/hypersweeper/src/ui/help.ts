@@ -106,7 +106,7 @@ const SECTIONS: Section[] = [
         "Each deals a random board — a flat tiling, or a manifold, sphere " + "or polyhedron.",
       ],
       [
-        "Custom",
+        "All boards",
         "Every board there is, by geometry: the plane, the flat manifolds " +
           "(cylinder, Möbius strip, torus, Klein bottle), the sphere, the " +
           "polyhedra and the volumes. Each surface lists its tilings.",
@@ -114,7 +114,8 @@ const SECTIONS: Section[] = [
       [
         "Difficulty",
         "The row at the bottom of the menu sets how big the board is and how " +
-          "many mines it holds. Your best three times per board are kept under " +
+          "many mines it holds. Custom asks for both when you pick a board; its " +
+          "wins are not kept as best times or achievements. Your best three times per board are kept under " +
           "the gear, along with themes, cell styles and sound.",
       ],
     ],

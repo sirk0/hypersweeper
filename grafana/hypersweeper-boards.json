@@ -1182,7 +1182,7 @@
         "name": "difficulty",
         "label": "Difficulty",
         "description": "",
-        "query": "all,easy,medium,hard",
+        "query": "all,easy,medium,hard,custom",
         "current": {
           "selected": true,
           "text": "all",
@@ -1208,6 +1208,11 @@
             "selected": false,
             "text": "hard",
             "value": "hard"
+          },
+          {
+            "selected": false,
+            "text": "custom",
+            "value": "custom"
           }
         ],
         "multi": false,

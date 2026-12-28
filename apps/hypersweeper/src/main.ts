@@ -14,7 +14,7 @@ import { setAnalyticsEnabled, trackGame, trackMigration } from "./analytics";
 import { clipBoard, tellClip } from "./appClip";
 import { cloudRecordSupported, startCloudRecord, syncCloudRecord } from "./cloudRecord";
 import { migrationIn, takeMigration } from "./migration";
-import type { MigrationOutcome } from "./analyticsEvent";
+import { CUSTOM_DIFFICULTY, type MigrationOutcome } from "./analyticsEvent";
 import { subscribeFavourites } from "./favourites";
 import type { PreviousState, StartTrigger } from "./analyticsEvent";
 import { applyWebAppIcon, nativeAppIcon, setAppIcon, type AppIconKey } from "./appIcon";
@@ -45,12 +45,14 @@ import { BoardRenderer, initialOrientation, KEY_ROTATE_STEP } from "./render/ren
 import { bestTimes, recordTime, type ScoreEntry } from "./leaderboard";
 import { boardFacts } from "./ui/boardFacts";
 import { BoardInfo } from "./ui/boardInfo";
+import { openCustomDialog } from "./ui/customDialog";
 import { openInfoDialog } from "./ui/infoDialog";
 import { symmetryPictures } from "./ui/symmetryIcon";
 import { boardConditions, Hud } from "./ui/hud";
 import { Menu } from "./ui/menu";
 import type { ModalHandle } from "./ui/modal";
 import { openScoreDialog } from "./ui/scoreDialog";
+import { customMineCount } from "./modes/custom";
 import type { SettingsHost } from "./ui/settings";
 import { boardStyleKey, cellStyle } from "./render/cellStyle";
 import { applyTheme, onSchemeChange, theme, type SchemePref } from "./ui/theme";
@@ -108,6 +110,8 @@ class App {
   private scoreDialog: ModalHandle | null = null;
   /** The info window (what this board is), while it is up. */
   private infoDialog: ModalHandle | null = null;
+  /** The window a board opens while the difficulty row is on Custom. */
+  private customDialog: ModalHandle | null = null;
   /** Its pending open (the delay that lets the win animation play), so a
    * restart or a walk back to the menu during that window cancels it rather
    * than popping a card over the next board. */
@@ -202,11 +206,16 @@ class App {
     setIconPalette(theme(this.settings.theme).icons);
     this.menu = new Menu(
       // Flat and 3D deal a board; every other row names one.
-      (sel) =>
+      (sel) => {
+        if (sel.custom) {
+          this.showCustomDialog(sel.mode, sel.difficulty);
+          return;
+        }
         this.startGame(sel.mode, sel.difficulty, {
           trigger: sel.random ? "random" : "menu",
           ...(sel.random ? { dealtAtRandom: true } : {}),
-        }),
+        });
+      },
       this.settingsHost(),
     );
     this.boardInfo = new BoardInfo((action) => this.onAction(action));
@@ -334,6 +343,9 @@ class App {
       get difficulty() {
         return app.settings.difficulty;
       },
+      get custom() {
+        return app.settings.custom;
+      },
       get animations() {
         return app.settings.animations;
       },
@@ -377,6 +389,7 @@ class App {
       setShape: (key) => this.setShape(key),
       setScheme: (pref) => this.setScheme(pref),
       setDifficulty: (key) => this.setDifficulty(key),
+      setCustom: (on) => this.setCustom(on),
       setAnimations: (pref) => this.setAnimations(pref),
       setSound: (key) => this.setSound(key),
       setVolume: (level) => this.setVolume(level),
@@ -443,9 +456,31 @@ class App {
   }
 
   private setDifficulty(key: string): void {
-    this.settings = { ...this.settings, difficulty: key };
+    this.settings = { ...this.settings, difficulty: key, custom: false };
     saveSettings(this.settings);
     setMenuBarDifficulty(key);
+  }
+
+  /** Put the difficulty row on Custom, or back on the ordinary difficulty it
+   * left. */
+  private setCustom(on: boolean): void {
+    this.settings = { ...this.settings, custom: on };
+    saveSettings(this.settings);
+  }
+
+  /** Ask for a board's size and mines, then deal it. */
+  private showCustomDialog(mode: string, difficulty: string): void {
+    this.dismissDialogs();
+    this.customDialog = openCustomDialog(this.ui, {
+      mode,
+      difficulty,
+      animate: this.animationsEnabled,
+      onPlay: (setup) =>
+        this.startGame(mode, setup.difficulty, { mineCount: setup.mines, trigger: "menu" }),
+      onClose: () => {
+        this.customDialog = null;
+      },
+    });
   }
 
   /** Pick what the game sounds like (a preset, or off). Unlike the cell style
@@ -600,6 +635,7 @@ class App {
     if (fairnessOf(link.mode, this.settings.difficulty) === "blocked") return false;
     this.startGame(link.mode, this.settings.difficulty, {
       ...(link.seed !== null ? { seed: link.seed } : {}),
+      ...(link.mines !== null ? { mineCount: link.mines } : {}),
       trigger: "link",
     });
     return true;
@@ -623,6 +659,9 @@ class App {
     opts: {
       seed?: number;
       mines?: CellId[];
+      /** A mine count of the player's own (modes/custom.ts). One the board
+       * cannot take, or the preset's own, deals the preset. */
+      mineCount?: number | undefined;
       dealtAtRandom?: boolean;
       trigger?: StartTrigger;
     } = {},
@@ -648,7 +687,11 @@ class App {
     // "another board of this kind". Re-rolling is the smiley (or Play again),
     // which comes back through here with no seed and so deals a new one.
     const seed = opts.mines ? undefined : (opts.seed ?? (Math.random() * 2 ** 32) >>> 0);
+    const mineCount = opts.mines
+      ? undefined
+      : customMineCount(mode, difficulty, opts.mineCount, seed);
     this.session = new GameSession(mode, difficulty, {
+      ...(mineCount !== undefined ? { mineCount } : {}),
       ...(seed !== undefined ? { seed } : {}),
       ...(opts.mines ? { minePositions: opts.mines } : {}),
       cellStyle: boardStyleKey(this.settings.shape, this.settings.theme),
@@ -669,7 +712,7 @@ class App {
     });
     // A board built from an explicit mine layout (the test seam) is not
     // reproducible from a link, so it does not claim one.
-    if (!opts.mines) this.syncLocation(boardLinkQuery(mode, difficulty, seed));
+    if (!opts.mines) this.syncLocation(boardLinkQuery(mode, difficulty, seed, mineCount));
     this.renderer.setBoard(this.session.mesh);
     this.session.mesh.setAnimationsEnabled(this.animationsEnabled);
     // A new board assembles from its middle out (a no-op with motion off).
@@ -698,7 +741,7 @@ class App {
     trackGame({
       kind: "start",
       mode,
-      difficulty,
+      difficulty: mineCount === undefined ? difficulty : CUSTOM_DIFFICULTY,
       trigger: this.trigger,
       from: this.from,
       cells: this.session.cellCount,
@@ -866,6 +909,7 @@ class App {
       // A re-deal of the same board, so it is the same board as far as where it
       // came from goes.
       this.startGame(this.session.mode, this.session.difficulty, {
+        mineCount: this.session.customMines ?? undefined,
         dealtAtRandom: this.dealtAtRandom,
         trigger: "again",
       });
@@ -925,7 +969,11 @@ class App {
       this.setDifficulty(arg);
       this.menu.syncDifficulty();
       const session = this.session;
-      if (this.screen === "game" && session && session.difficulty !== arg) {
+      if (
+        this.screen === "game" &&
+        session &&
+        (session.difficulty !== arg || session.customMines !== null)
+      ) {
         // The same board re-dealt, as the smiley would, only harder or easier.
         this.startGame(session.mode, arg, {
           dealtAtRandom: this.dealtAtRandom,
@@ -967,7 +1015,13 @@ class App {
       return;
     }
     this.infoDialog = openInfoDialog(this.ui, {
-      facts: boardFacts(session.mode, session.difficulty, session.board, session.game.mineCount),
+      facts: boardFacts(
+        session.mode,
+        session.difficulty,
+        session.board,
+        session.game.mineCount,
+        session.customMines !== null,
+      ),
       // A Classic board is gray whatever its tiles are, so it gets no swatches.
       coloured: !cellStyle(session.cellStyle).monochrome,
       animate: this.animationsEnabled,
@@ -1131,7 +1185,9 @@ class App {
     this.counted = true;
     // A clip earns nothing: it is one board, and its record would be wiped
     // with the clip anyway, never reaching the app it is a taste of.
-    if (this.clip) return;
+    // Nor does a custom board: its mine count is the player's own, so a win on
+    // it says nothing the lists could compare (modes/custom.ts).
+    if (this.clip || session.customMines !== null) return;
     const ids = recordWin({
       mode: session.mode,
       difficulty: session.difficulty,
@@ -1162,7 +1218,7 @@ class App {
     trackGame({
       kind: "end",
       mode: session.mode,
-      difficulty: session.difficulty,
+      difficulty: session.customMines === null ? session.difficulty : CUSTOM_DIFFICULTY,
       outcome: status,
       ms: session.elapsedMs(),
       trigger: this.trigger,
@@ -1184,6 +1240,7 @@ class App {
     const session = this.session;
     if (!session || this.scored || session.status !== "won") return;
     this.scored = true;
+    if (session.customMines !== null) return; // see `countWin`
     // A clip files no time and puts up no card. Its storage goes with it, so
     // a "best time" there is one that is never kept, and it earns nothing
     // (`countWin`); the win is only the moment the native side offers the full
@@ -1302,6 +1359,8 @@ class App {
     this.scoreDialog = null;
     this.infoDialog?.close();
     this.infoDialog = null;
+    this.customDialog?.close();
+    this.customDialog = null;
   }
 
   private tickTimer(): void {

@@ -13,6 +13,7 @@ describe("parseBoardLink", () => {
       mode: "kleintriakis",
       difficulty: "easy",
       seed: null,
+      mines: null,
     });
   });
 
@@ -26,7 +27,7 @@ describe("parseBoardLink", () => {
   });
 
   it("returns nothing for an empty query", () => {
-    expect(parseBoardLink("")).toEqual({ mode: null, difficulty: null, seed: null });
+    expect(parseBoardLink("")).toEqual({ mode: null, difficulty: null, seed: null, mines: null });
   });
 
   it("ignores parameters it does not know", () => {
@@ -40,6 +41,7 @@ describe("parseBoardLink", () => {
       mode: "kleintriakis",
       difficulty: "easy",
       seed: null,
+      mines: null,
     });
   });
 });
@@ -53,6 +55,7 @@ describe("parseBoardLink drops values this build does not have", () => {
       mode: null,
       difficulty: "easy", // the known key is still read
       seed: null,
+      mines: null,
     });
   });
 
@@ -61,6 +64,7 @@ describe("parseBoardLink drops values this build does not have", () => {
       mode: "hex",
       difficulty: null,
       seed: null,
+      mines: null,
     });
   });
 
@@ -86,6 +90,7 @@ describe("parseBoardLink drops values this build does not have", () => {
       mode: null,
       difficulty: null,
       seed: null,
+      mines: null,
     });
   });
 
@@ -102,6 +107,7 @@ describe("boardLinkQuery", () => {
       mode: "kleintriakis",
       difficulty: "easy",
       seed: null,
+      mines: null,
     });
   });
 
