@@ -116,6 +116,7 @@ import {
   torusTriangleBoard,
 } from "@tiling/geometry";
 import { DIFFICULTIES } from "./catalog";
+import { sizeArgs } from "./sizes";
 
 // The Archimedean/Laves builders take the tiling key as their first argument,
 // so a preset's args are a mix of that leading string and numbers. The dispatch
@@ -313,11 +314,19 @@ export function windowFor(mode: string, difficulty: string, seed: number): numbe
  * boards/aperiodic.ts); every other mode builds the same board whatever it is
  * passed, so a caller can hand the seed along blindly. A re-deal is a new
  * window, and a share link — which carries the seed — reopens the one it names.
+ *
+ * `size` names a custom board's size (modes/custom.ts) in place of the
+ * preset's. Its windows are not measured, so it is always the centred one.
  */
-export function buildBoard(mode: string, difficulty: string, seed = 0): AnyBoard {
-  const { builder, args, variant } = presetBuilder(mode, difficulty);
-  const patch = variant ? windowFor(mode, difficulty, seed) : 0;
-  const key = `${mode}|${difficulty}|${patch}`;
+export function buildBoard(
+  mode: string,
+  difficulty: string,
+  seed = 0,
+  size: string | null = null,
+): AnyBoard {
+  const { builder, args, variant } = presetBuilder(mode, difficulty, size);
+  const patch = variant && size === null ? windowFor(mode, difficulty, seed) : 0;
+  const key = `${mode}|${size ?? difficulty}|${patch}`;
   let board = BUILT.get(key);
   if (board) {
     BUILT.delete(key); // re-inserted below, as the most recent
@@ -335,8 +344,12 @@ export function buildBoard(mode: string, difficulty: string, seed = 0): AnyBoard
  * `BUILT`, which exists for restarts: a page of cards would push the board
  * just played out of it. A variant mode gets its centred window.
  */
-export function presetBoard(mode: string, difficulty: string): AnyBoard {
-  const { builder, args, variant } = presetBuilder(mode, difficulty);
+export function presetBoard(
+  mode: string,
+  difficulty: string,
+  size: string | null = null,
+): AnyBoard {
+  const { builder, args, variant } = presetBuilder(mode, difficulty, size);
   return variant ? builder(...args, 0) : builder(...args);
 }
 
@@ -348,7 +361,8 @@ export function presetMineCount(mode: string, difficulty: string): number {
 function presetBuilder(
   mode: string,
   difficulty: string,
-): { builder: Builder; args: Arg[]; mineCount: number; variant: boolean } {
+  size: string | null = null,
+): { builder: Builder; args: unknown[]; mineCount: number; variant: boolean } {
   const spec = PRESETS[mode];
   if (!spec) throw new Error(`unknown mode ${mode}`);
   if (!DIFFICULTIES.includes(difficulty)) {
@@ -359,7 +373,7 @@ function presetBuilder(
   if (!builder || !args) throw new Error(`no preset for ${mode}/${difficulty}`);
   return {
     builder,
-    args: args.filter((_, i) => i !== spec.mineArg),
+    args: size === null ? args.filter((_, i) => i !== spec.mineArg) : sizeArgs(mode, size),
     mineCount: Number(args[spec.mineArg]),
     variant: VARIANT_BUILDERS.has(spec.builder),
   };

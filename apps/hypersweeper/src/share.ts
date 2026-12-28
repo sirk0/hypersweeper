@@ -1,6 +1,7 @@
 import { fullModeLabel } from "./modes/catalog";
 import { difficulty as difficultySpec, hasDifficulty } from "./config/screens";
 import { boardLinkQuery } from "./link";
+import type { CustomSetup } from "./modes/custom";
 
 // Handing a board to someone else.
 //
@@ -24,8 +25,8 @@ export interface ShareBoard {
   mode: string;
   difficulty: string;
   seed: number | null;
-  /** A custom board's mine count (modes/custom.ts); null on a preset's. */
-  mines?: number | null;
+  /** A custom board's setup (modes/custom.ts); null on a preset. */
+  custom?: CustomSetup | null;
   /** A finished game's time, when the share is of a win. */
   elapsedMs?: number | undefined;
 }
@@ -38,12 +39,7 @@ export interface ShareBoard {
  * parameters are the whole link, and a stale `seed` from the current board
  * would otherwise ride along. */
 export function shareUrlFor(board: ShareBoard, base: Base): string {
-  const query = boardLinkQuery(
-    board.mode,
-    board.difficulty,
-    board.seed ?? undefined,
-    board.mines ?? undefined,
-  );
+  const query = boardLinkQuery(board.mode, board.difficulty, board.seed ?? undefined, board.custom);
   return `${base.origin}${base.pathname}${query}`;
 }
 
@@ -78,8 +74,11 @@ export function shareTextFor(board: ShareBoard): string {
   const diff = hasDifficulty(board.difficulty)
     ? difficultySpec(board.difficulty).label
     : board.difficulty;
-  const mines = board.mines ? `, ${board.mines} mine${board.mines === 1 ? "" : "s"}` : "";
-  const name = `${fullModeLabel(board.mode)} · ${diff}${mines}`;
+  const { custom } = board;
+  const what = custom
+    ? `${custom.cells} tiles, ${custom.mines} mine${custom.mines === 1 ? "" : "s"}`
+    : diff;
+  const name = `${fullModeLabel(board.mode)} · ${what}`;
   return board.elapsedMs === undefined
     ? `Hypersweeper — ${name}`
     : `Hypersweeper — ${name} in ${formatSeconds(board.elapsedMs)}`;

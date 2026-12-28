@@ -19,3 +19,4 @@ app-store-screenshots/
 app-store-previews/
 # Merge-conflict backups left by `git mergetool`.
 *.orig
+scripts/difficulty/sizes.jsonl

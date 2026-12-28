@@ -52,7 +52,7 @@ import { boardConditions, Hud } from "./ui/hud";
 import { Menu } from "./ui/menu";
 import type { ModalHandle } from "./ui/modal";
 import { openScoreDialog } from "./ui/scoreDialog";
-import { customMineCount } from "./modes/custom";
+import { customSetup, presetOf, type CustomSetup } from "./modes/custom";
 import type { SettingsHost } from "./ui/settings";
 import { boardStyleKey, cellStyle } from "./render/cellStyle";
 import { applyTheme, onSchemeChange, theme, type SchemePref } from "./ui/theme";
@@ -475,8 +475,7 @@ class App {
       mode,
       difficulty,
       animate: this.animationsEnabled,
-      onPlay: (setup) =>
-        this.startGame(mode, setup.difficulty, { mineCount: setup.mines, trigger: "menu" }),
+      onPlay: (setup) => this.startGame(mode, setup.difficulty, { custom: setup, trigger: "menu" }),
       onClose: () => {
         this.customDialog = null;
       },
@@ -635,7 +634,7 @@ class App {
     if (fairnessOf(link.mode, this.settings.difficulty) === "blocked") return false;
     this.startGame(link.mode, this.settings.difficulty, {
       ...(link.seed !== null ? { seed: link.seed } : {}),
-      ...(link.mines !== null ? { mineCount: link.mines } : {}),
+      custom: customSetup(link.mode, this.settings.difficulty, link.size, link.mines),
       trigger: "link",
     });
     return true;
@@ -659,13 +658,17 @@ class App {
     opts: {
       seed?: number;
       mines?: CellId[];
-      /** A mine count of the player's own (modes/custom.ts). One the board
-       * cannot take, or the preset's own, deals the preset. */
-      mineCount?: number | undefined;
+      /** A size and mine count of the player's own (modes/custom.ts). One that
+       * is a preset's deals the preset. */
+      custom?: CustomSetup | null;
       dealtAtRandom?: boolean;
       trigger?: StartTrigger;
     } = {},
   ): void {
+    // A setup that is a preset, mines and all, is dealt as that preset.
+    const preset = opts.custom ? presetOf(mode, opts.custom) : null;
+    difficulty = preset ?? opts.custom?.difficulty ?? difficulty;
+    const custom = preset === null ? (opts.custom ?? null) : null;
     this.dismissDialogs();
     this.scored = false;
     this.tracked = false;
@@ -687,11 +690,8 @@ class App {
     // "another board of this kind". Re-rolling is the smiley (or Play again),
     // which comes back through here with no seed and so deals a new one.
     const seed = opts.mines ? undefined : (opts.seed ?? (Math.random() * 2 ** 32) >>> 0);
-    const mineCount = opts.mines
-      ? undefined
-      : customMineCount(mode, difficulty, opts.mineCount, seed);
     this.session = new GameSession(mode, difficulty, {
-      ...(mineCount !== undefined ? { mineCount } : {}),
+      ...(custom ? { custom } : {}),
       ...(seed !== undefined ? { seed } : {}),
       ...(opts.mines ? { minePositions: opts.mines } : {}),
       cellStyle: boardStyleKey(this.settings.shape, this.settings.theme),
@@ -712,7 +712,7 @@ class App {
     });
     // A board built from an explicit mine layout (the test seam) is not
     // reproducible from a link, so it does not claim one.
-    if (!opts.mines) this.syncLocation(boardLinkQuery(mode, difficulty, seed, mineCount));
+    if (!opts.mines) this.syncLocation(boardLinkQuery(mode, difficulty, seed, custom));
     this.renderer.setBoard(this.session.mesh);
     this.session.mesh.setAnimationsEnabled(this.animationsEnabled);
     // A new board assembles from its middle out (a no-op with motion off).
@@ -741,7 +741,7 @@ class App {
     trackGame({
       kind: "start",
       mode,
-      difficulty: mineCount === undefined ? difficulty : CUSTOM_DIFFICULTY,
+      difficulty: custom === null ? difficulty : CUSTOM_DIFFICULTY,
       trigger: this.trigger,
       from: this.from,
       cells: this.session.cellCount,
@@ -909,7 +909,7 @@ class App {
       // A re-deal of the same board, so it is the same board as far as where it
       // came from goes.
       this.startGame(this.session.mode, this.session.difficulty, {
-        mineCount: this.session.customMines ?? undefined,
+        custom: this.session.custom,
         dealtAtRandom: this.dealtAtRandom,
         trigger: "again",
       });
@@ -972,7 +972,7 @@ class App {
       if (
         this.screen === "game" &&
         session &&
-        (session.difficulty !== arg || session.customMines !== null)
+        (session.difficulty !== arg || session.custom !== null)
       ) {
         // The same board re-dealt, as the smiley would, only harder or easier.
         this.startGame(session.mode, arg, {
@@ -1020,7 +1020,7 @@ class App {
         session.difficulty,
         session.board,
         session.game.mineCount,
-        session.customMines !== null,
+        session.custom !== null,
       ),
       // A Classic board is gray whatever its tiles are, so it gets no swatches.
       coloured: !cellStyle(session.cellStyle).monochrome,
@@ -1187,7 +1187,7 @@ class App {
     // with the clip anyway, never reaching the app it is a taste of.
     // Nor does a custom board: its mine count is the player's own, so a win on
     // it says nothing the lists could compare (modes/custom.ts).
-    if (this.clip || session.customMines !== null) return;
+    if (this.clip || session.custom !== null) return;
     const ids = recordWin({
       mode: session.mode,
       difficulty: session.difficulty,
@@ -1218,7 +1218,7 @@ class App {
     trackGame({
       kind: "end",
       mode: session.mode,
-      difficulty: session.customMines === null ? session.difficulty : CUSTOM_DIFFICULTY,
+      difficulty: session.custom === null ? session.difficulty : CUSTOM_DIFFICULTY,
       outcome: status,
       ms: session.elapsedMs(),
       trigger: this.trigger,
@@ -1240,7 +1240,7 @@ class App {
     const session = this.session;
     if (!session || this.scored || session.status !== "won") return;
     this.scored = true;
-    if (session.customMines !== null) return; // see `countWin`
+    if (session.custom !== null) return; // see `countWin`
     // A clip files no time and puts up no card. Its storage goes with it, so
     // a "best time" there is one that is never kept, and it earns nothing
     // (`countWin`); the win is only the moment the native side offers the full
@@ -1437,7 +1437,9 @@ class App {
       cellScreenXY: (cell) => this.cellScreenXY(cell),
       cellAtScreenXY: (x, y) => this.cellAtScreenXY(x, y),
       startBoard: (mode, difficulty, opts) => {
-        this.startGame(mode, difficulty, opts ?? {});
+        const { mineCount = null, size = null, ...rest } = opts ?? {};
+        const custom = customSetup(mode, difficulty, size, mineCount);
+        this.startGame(mode, difficulty, { ...rest, custom });
       },
       reveal: (cell) => {
         this.session?.reveal(cell);

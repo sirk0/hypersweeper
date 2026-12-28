@@ -2746,23 +2746,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.custom-sizes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.custom-size {
-  padding-inline: 4px;
-}
-
-.custom-size[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--selected);
-  color: var(--accent);
-}
-
-.custom-mines {
+.custom-slider {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2794,8 +2778,28 @@ body {
 }
 
 @media (max-height: 500px) {
+  .custom-dialog {
+    padding-block: 10px;
+  }
+
+  .custom-dialog .dialog-title {
+    margin-top: 0;
+  }
+
   .custom-preview {
     display: none;
+  }
+
+  .custom-row {
+    margin: 4px 2px 2px;
+  }
+
+  .custom-step {
+    height: 36px;
+  }
+
+  .custom-dialog .dialog-actions {
+    margin-top: 8px;
   }
 }
 

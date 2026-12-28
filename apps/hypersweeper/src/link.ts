@@ -23,8 +23,9 @@ export interface BoardLink {
   mode: string | null;
   difficulty: string | null;
   seed: number | null;
-  /** A custom board's mine count: a whole number from 1. Whether this board
-   * takes that many is `customMineCount`'s to say (modes/custom.ts). */
+  /** A custom board's size and mine count, well-formed only: whether this board
+   * takes them is `customSetup`'s to say (modes/custom.ts). */
+  size: string | null;
   mines: number | null;
 }
 
@@ -42,7 +43,7 @@ export function parseBoardLink(search: string): BoardLink {
   try {
     params = new URLSearchParams(search);
   } catch {
-    return { mode: null, difficulty: null, seed: null, mines: null };
+    return { mode: null, difficulty: null, seed: null, size: null, mines: null };
   }
   const mode = normalise(params.get("mode"));
   const difficulty = normalise(params.get("difficulty"));
@@ -51,6 +52,7 @@ export function parseBoardLink(search: string): BoardLink {
     mode: mode !== null && hasMode(mode) ? mode : null,
     difficulty: difficulty !== null && hasDifficulty(difficulty) ? difficulty : null,
     seed: parseSeed(seed),
+    size: parseSize(params.get("size")),
     mines: parseMines(params.get("mines")),
   };
 }
@@ -62,6 +64,12 @@ function parseSeed(raw: string | null): number | null {
   if (raw === null || raw.trim() === "") return null;
   const n = Number(raw);
   return Number.isSafeInteger(n) ? n : null;
+}
+
+/** A cell count, or Classic's `<width>x<height>`. */
+function parseSize(raw: string | null): string | null {
+  const size = normalise(raw);
+  return size !== null && /^\d{1,4}(x\d{1,2})?$/.test(size) ? size : null;
 }
 
 function parseMines(raw: string | null): number | null {
@@ -79,11 +87,14 @@ export function boardLinkQuery(
   mode: string,
   difficulty: string,
   seed?: number | undefined,
-  mines?: number | undefined,
+  custom?: { size: string | null; mines: number } | null,
 ): string {
   const params = new URLSearchParams({ mode, difficulty });
   if (seed !== undefined) params.set("seed", String(seed));
-  // A build from before custom boards ignores this one and opens the preset.
-  if (mines !== undefined) params.set("mines", String(mines));
+  // A build from before custom boards ignores these and opens the preset.
+  if (custom) {
+    if (custom.size !== null) params.set("size", custom.size);
+    params.set("mines", String(custom.mines));
+  }
   return `?${params.toString()}`;
 }
