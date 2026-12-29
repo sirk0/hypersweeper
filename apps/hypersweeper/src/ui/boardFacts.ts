@@ -520,14 +520,16 @@ export function boardFacts(
   difficulty: string,
   board: AnyBoard,
   mines: number,
+  custom = false,
 ): BoardFacts {
   const surface = surfaceOf(mode);
   const tilingKey = tilingOf(mode) ?? shapedTiling(mode);
   const tiling = tilingKey ? (TILINGS_BY_KEY.get(tilingKey)?.label ?? null) : null;
   const shapes = shapeFacts(mode, board);
+  const level = hasDifficulty(difficulty) ? difficultySpec(difficulty).label : difficulty;
   return {
     name: fullModeLabel(mode),
-    difficulty: hasDifficulty(difficulty) ? difficultySpec(difficulty).label : difficulty,
+    difficulty: custom ? `Custom · ${level} size` : level,
     family: familyOf(mode),
     // The name already carries the tiling wherever there is one to carry; the
     // row exists for the shaped boards, whose name ("Hexagonal hexagon") does

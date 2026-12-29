@@ -23,6 +23,9 @@ export interface BoardLink {
   mode: string | null;
   difficulty: string | null;
   seed: number | null;
+  /** A custom board's mine count: a whole number from 1. Whether this board
+   * takes that many is `customMineCount`'s to say (modes/custom.ts). */
+  mines: number | null;
 }
 
 /** Mode and difficulty keys are lowercase throughout `data/`, so a link that
@@ -39,7 +42,7 @@ export function parseBoardLink(search: string): BoardLink {
   try {
     params = new URLSearchParams(search);
   } catch {
-    return { mode: null, difficulty: null, seed: null };
+    return { mode: null, difficulty: null, seed: null, mines: null };
   }
   const mode = normalise(params.get("mode"));
   const difficulty = normalise(params.get("difficulty"));
@@ -48,6 +51,7 @@ export function parseBoardLink(search: string): BoardLink {
     mode: mode !== null && hasMode(mode) ? mode : null,
     difficulty: difficulty !== null && hasDifficulty(difficulty) ? difficulty : null,
     seed: parseSeed(seed),
+    mines: parseMines(params.get("mines")),
   };
 }
 
@@ -60,6 +64,11 @@ function parseSeed(raw: string | null): number | null {
   return Number.isSafeInteger(n) ? n : null;
 }
 
+function parseMines(raw: string | null): number | null {
+  const n = parseSeed(raw);
+  return n !== null && n >= 1 ? n : null;
+}
+
 /** The query string for a board, for the address bar. Only the parameters that
  * identify the board — and the seed is one of them: every ordinary game is
  * dealt from a seed (`App.startGame`), so the link names *this* layout and a
@@ -70,8 +79,11 @@ export function boardLinkQuery(
   mode: string,
   difficulty: string,
   seed?: number | undefined,
+  mines?: number | undefined,
 ): string {
   const params = new URLSearchParams({ mode, difficulty });
   if (seed !== undefined) params.set("seed", String(seed));
+  // A build from before custom boards ignores this one and opens the preset.
+  if (mines !== undefined) params.set("mines", String(mines));
   return `?${params.toString()}`;
 }

@@ -43,7 +43,12 @@ export { MAX_SECONDS, type DeviceClass, type ShellKind };
  * boards, and a set built from `Object.keys` cannot think they are. */
 const MODES: ReadonlySet<string> = new Set(Object.keys(presetsData.presets));
 
-const DIFFICULTIES: ReadonlySet<string> = new Set(catalogData.difficulties);
+/** What a custom board (modes/custom.ts) reports as its difficulty. Its mine
+ * count is the player's, so counted under the preset it borrows its size from
+ * it would bend that preset's win rate; `cells` and `mines` say what it was. */
+export const CUSTOM_DIFFICULTY = "custom";
+
+const DIFFICULTIES: ReadonlySet<string> = new Set([...catalogData.difficulties, CUSTOM_DIFFICULTY]);
 
 /** What the collector says a board *is*: the full name it goes by, and the
  * three taxonomy keys worth grouping by. */

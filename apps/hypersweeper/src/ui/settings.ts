@@ -82,6 +82,8 @@ export interface SettingsHost {
   scheme: SchemePref;
   /** The difficulty the menu launches boards at. */
   difficulty: string;
+  /** Whether the difficulty row is on Custom. */
+  custom: boolean;
   /** The stored animations preference; `null` follows the OS setting. */
   animations: boolean | null;
   /** The active sound choice: a key in `SOUND_PRESETS`, or `"off"`. */
@@ -111,7 +113,9 @@ export interface SettingsHost {
   setTheme(key: string): void;
   setShape(key: string): void;
   setScheme(pref: SchemePref): void;
+  /** Pick an ordinary difficulty, which also leaves Custom. */
   setDifficulty(key: string): void;
+  setCustom(on: boolean): void;
   setAnimations(pref: boolean | null): void;
   setSound(key: string): void;
   /** Persist the volume. Unlike the other setters this must **not** re-render

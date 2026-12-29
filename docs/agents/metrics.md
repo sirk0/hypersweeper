@@ -76,7 +76,7 @@ them. Change one, change all three.
 | --- | --- | --- |
 | `index1` | mode | the mode id, `torushexhex` |
 | `blob1` | kind | `start`, `end`, or `migrate` (see *Moving address* below) |
-| `blob2` | difficulty | `easy`, `medium`, `hard` |
+| `blob2` | difficulty | `easy`, `medium`, `hard`, or `custom` — a mine count of the player's own (`cells` and `mines` say which) |
 | `blob3` | outcome | `won`, `lost`; empty on a start |
 | `blob4` | board | the full name, `Hexagons · Torus` |
 | `blob5` | tiling | tiling key; empty for a one-off board |
