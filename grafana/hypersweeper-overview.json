@@ -774,6 +774,21 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "custom"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
           }
         ]
       },
@@ -838,7 +853,7 @@
           },
           "format": "time_series",
           "editorMode": "sql",
-          "query": "SELECT\n  intDiv(toUInt32(timestamp), $bucket) * $bucket * 1000 AS t,\n  sum(if(blob1 = 'start' AND blob2 = 'easy', _sample_interval, 0)) AS easy,\n  sum(if(blob1 = 'start' AND blob2 = 'medium', _sample_interval, 0)) AS medium,\n  sum(if(blob1 = 'start' AND blob2 = 'hard', _sample_interval, 0)) AS hard\nFROM hypersweeper_game_events\nWHERE timestamp >= toDateTime(${__from:date:seconds})\n  AND timestamp <= toDateTime(${__to:date:seconds})\n  AND ('$difficulty' = 'all' OR blob2  = '$difficulty')\n  AND ('$surface'    = 'all' OR blob6  = '$surface')\n  AND ('$family'     = 'all' OR blob7  = '$family')\n  AND ('$device'     = 'all' OR blob10 = '$device')\n  AND ('$shell'      = 'all' OR blob11 = '$shell')\nGROUP BY t\nORDER BY t",
+          "query": "SELECT\n  intDiv(toUInt32(timestamp), $bucket) * $bucket * 1000 AS t,\n  sum(if(blob1 = 'start' AND blob2 = 'easy', _sample_interval, 0)) AS easy,\n  sum(if(blob1 = 'start' AND blob2 = 'medium', _sample_interval, 0)) AS medium,\n  sum(if(blob1 = 'start' AND blob2 = 'hard', _sample_interval, 0)) AS hard,\n  sum(if(blob1 = 'start' AND blob2 = 'custom', _sample_interval, 0)) AS custom\nFROM hypersweeper_game_events\nWHERE timestamp >= toDateTime(${__from:date:seconds})\n  AND timestamp <= toDateTime(${__to:date:seconds})\n  AND ('$difficulty' = 'all' OR blob2  = '$difficulty')\n  AND ('$surface'    = 'all' OR blob6  = '$surface')\n  AND ('$family'     = 'all' OR blob7  = '$family')\n  AND ('$device'     = 'all' OR blob10 = '$device')\n  AND ('$shell'      = 'all' OR blob11 = '$shell')\nGROUP BY t\nORDER BY t",
           "database": "",
           "table": "",
           "dateTimeType": "DATETIME",
@@ -944,6 +959,21 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "custom"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
                 }
               }
             ]
@@ -2476,7 +2506,7 @@
         "name": "difficulty",
         "label": "Difficulty",
         "description": "",
-        "query": "all,easy,medium,hard",
+        "query": "all,easy,medium,hard,custom",
         "current": {
           "selected": true,
           "text": "all",
@@ -2502,6 +2532,11 @@
             "selected": false,
             "text": "hard",
             "value": "hard"
+          },
+          {
+            "selected": false,
+            "text": "custom",
+            "value": "custom"
           }
         ],
         "multi": false,

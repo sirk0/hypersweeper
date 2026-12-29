@@ -2722,6 +2722,94 @@ body {
   line-height: 1.4;
 }
 
+/* --- The custom board window (ui/customDialog.ts) --- */
+.custom-preview {
+  height: 150px;
+  margin: 12px 0 0;
+}
+
+.custom-preview svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.custom-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 16px 2px 8px;
+}
+
+.custom-label {
+  font-weight: 600;
+}
+
+.custom-value {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.custom-size {
+  padding-inline: 4px;
+}
+
+.custom-size[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--selected);
+  color: var(--accent);
+}
+
+.custom-mines {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.custom-range {
+  max-width: none;
+}
+
+.custom-step {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* The controls are what the window is for: on a short screen the picture gives
+   up its room, so that Play is on screen without scrolling. */
+@media (max-height: 640px) {
+  .custom-preview {
+    height: 84px;
+  }
+
+  .custom-row {
+    margin-top: 10px;
+  }
+}
+
+@media (max-height: 500px) {
+  .custom-preview {
+    display: none;
+  }
+}
+
+/* Two lines held open, so the window keeps its height as the text changes
+   under a moving slider. */
+.custom-note {
+  min-height: 2.8em;
+}
+
 .info-warning {
   margin: 14px 0 0;
   color: var(--muted);

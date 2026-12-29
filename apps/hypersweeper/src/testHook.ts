@@ -59,7 +59,7 @@ export interface MsHook {
      * that deal one pick the mode themselves, so they cannot be combined with a
      * fixture mine layout — and a test that has to *win* a board needs to know
      * what is under it. */
-    opts?: { seed?: number; mines?: CellId[]; dealtAtRandom?: boolean },
+    opts?: { seed?: number; mines?: CellId[]; mineCount?: number; dealtAtRandom?: boolean },
   ): void;
   reveal(cell: CellId): void;
   flag(cell: CellId): void;

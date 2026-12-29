@@ -1,3 +1,4 @@
+import { CUSTOM_DIFFICULTY } from "../../src/analyticsEvent";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -49,8 +50,11 @@ type Dashboard = {
  * filter has to offer. */
 const modeInfo = catalog.modeInfo as Record<string, { surface: string; family: string }>;
 
+/** The difficulties the collector accepts: the catalogue's, and `custom`. */
+const TIERS: ReadonlySet<string> = new Set([...catalog.difficulties, CUSTOM_DIFFICULTY]);
+
 const TAXONOMIES: readonly (readonly [string, ReadonlySet<string>])[] = [
-  ["difficulty", new Set<string>(catalog.difficulties)],
+  ["difficulty", TIERS],
   ["surface", new Set(Object.values(modeInfo).map((board) => board.surface))],
   ["family", new Set(Object.values(modeInfo).map((board) => board.family))],
 ];
@@ -235,12 +239,12 @@ describe.each(dashboards)("$file", ({ doc }) => {
 
   // The difficulty panels pivot on the tier *values*, not on a column number —
   // the one place a dashboard hard-codes a vocabulary. `parseEvent` rejects any
-  // difficulty outside `catalog.difficulties`, so a tier added there and not
+  // difficulty outside `TIERS`, so a tier added there and not
   // here would simply stop being counted: the stacked trend would quietly not
   // add up to the total beside it. Same idea as the blob table in
   // analyticsSchema.test.ts, one level down.
-  it("names exactly the difficulty tiers the catalogue defines", () => {
-    const tiers = new Set<string>(catalog.difficulties);
+  it("names exactly the difficulty tiers the collector accepts", () => {
+    const tiers = TIERS;
     const seen = new Set<string>();
     for (const { where, sql } of queriesOf(doc)) {
       for (const match of sql.matchAll(/blob2\s*=\s*'([^']*)'/g)) {

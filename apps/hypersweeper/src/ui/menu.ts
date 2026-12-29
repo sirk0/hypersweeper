@@ -45,7 +45,7 @@ import {
 
 // Play-first menu. The home page is Classic (flat squares, launched straight
 // away), Flat and 3D — one tap each for a random board from that half of the
-// catalogue — and Custom, which opens the geometry-first tree the pygame
+// catalogue — and All boards, which opens the geometry-first tree the pygame
 // MenuScreen (gui.py) shows at its root — Flat, Flat manifolds, Hyperbolic,
 // Sphere, then the polyhedra gathered onto one Solids page, and Volumes. The plane and every flat manifold (cylinder, Möbius, Klein,
 // torus) open the same tiling picker: the three regular tilings promoted to
@@ -66,6 +66,10 @@ export interface MenuSelection {
    * a different action for a dealt board (ui/scoreDialog.ts), and the metrics
    * event records it as the start trigger (docs/agents/metrics.md). */
   random?: boolean;
+  /** Whether the difficulty row was on Custom, so the board's size and mine
+   * count are asked for before it opens (ui/customDialog.ts). Never set on a
+   * random board, which is dealt at `difficulty`. */
+  custom?: boolean;
 }
 
 /** The one-line description of a surface's picker: what is on its page — the
@@ -622,6 +626,7 @@ export class Menu {
       shape: this.settings.shape,
       scheme: this.settings.scheme,
       difficulty: this.settings.difficulty,
+      custom: this.settings.custom,
       animations: this.settings.animations,
       sound: this.settings.sound,
       soundScale: this.settings.soundScale,
@@ -651,6 +656,10 @@ export class Menu {
       },
       setDifficulty: (key) => {
         this.settings.setDifficulty(key);
+        page();
+      },
+      setCustom: (on) => {
+        this.settings.setCustom(on);
         page();
       },
       setAnimations: (pref) => {
@@ -859,6 +868,12 @@ export class Menu {
     );
   }
 
+  /** Open a board the player named, as the difficulty row has it. */
+  private choose(mode: string): void {
+    const { difficulty, custom } = this.settings;
+    this.onSelect({ mode, difficulty, ...(custom ? { custom } : {}) });
+  }
+
   /** The desktop Quick start page: the same entries as cards.
    *
    * The hint rides along as a caption line rather than being dropped as it is
@@ -871,9 +886,7 @@ export class Menu {
       btn.className = "menu-entry menu-board-card";
       if (e.kind === "mode") {
         btn.dataset.mode = e.key;
-        btn.addEventListener("click", () =>
-          this.onSelect({ mode: e.key, difficulty: this.settings.difficulty }),
-        );
+        btn.addEventListener("click", () => this.choose(e.key));
       } else {
         btn.dataset.random = e.key;
         btn.addEventListener("click", () => {
@@ -905,7 +918,7 @@ export class Menu {
   }
 
   /** The home page: the board that opens straight away (Classic), one
-   * random board from each pool (flat, 3D, hyperbolic), and Custom
+   * random board from each pool (flat, 3D, hyperbolic), and All boards
    * for the whole tree. On desktop the sidebar covers this ground instead —
    * see `showRoot`, which only reaches here below the breakpoint (or once
    * the breakpoint is crossed while this page happens to be on screen). */
@@ -924,7 +937,7 @@ export class Menu {
       btn.dataset.group = "custom";
       btn.append(
         iconEl("custom"),
-        textBlock("Custom", this.groups.map((g) => g.label).join(" · ")),
+        textBlock("All boards", this.groups.map((g) => g.label).join(" · ")),
       );
       btn.addEventListener("click", () => this.showCustom());
       li.append(btn);
@@ -953,7 +966,7 @@ export class Menu {
     this.go(() => this.renderCustom());
   }
 
-  /** The Custom page: pick a geometry — the plane, a flat manifold, the
+  /** The All boards page (`custom` in the code, its first name): pick a geometry — the plane, a flat manifold, the
    * sphere or a polyhedron — and drill down from there. On desktop the
    * sidebar's geometry group lists every page directly (see `buildSidebar`),
    * so this page has no desktop equivalent — reached only below the
@@ -977,7 +990,7 @@ export class Menu {
       list.append(li);
     }
     this.body.replaceChildren(
-      this.backRow("Custom", () => this.showRoot()),
+      this.backRow("All boards", () => this.showRoot()),
       list,
     );
   }
@@ -1335,9 +1348,7 @@ export class Menu {
       // screen reader and tell every actionability check not to click it.
       btn.addEventListener("click", () => this.showBlocked(mode, label));
     } else {
-      btn.addEventListener("click", () =>
-        this.onSelect({ mode, difficulty: this.settings.difficulty }),
-      );
+      btn.addEventListener("click", () => this.choose(mode));
     }
     li.append(btn);
     // A blocked board cannot be played, so there is nothing to come back to.
@@ -1601,9 +1612,7 @@ export class Menu {
     btn.dataset.mode = mode;
     btn.append(iconEl(icon), textBlock(label, hint));
     this.addDoneMark(btn, mode);
-    btn.addEventListener("click", () =>
-      this.onSelect({ mode, difficulty: this.settings.difficulty }),
-    );
+    btn.addEventListener("click", () => this.choose(mode));
     li.append(btn);
     return li;
   }
@@ -1633,7 +1642,8 @@ export class Menu {
   /** The difficulty pills. The choice is persisted (settings.ts), so it is
    * read from the store rather than held here, and `syncDifficultyRow` repaints
    * the pills when it changes — from a click here, or from another tab. */
-  /** The persistent difficulty picker: a heading and the three pills.
+  /** The persistent difficulty picker: a heading, the three pills and Custom,
+   * which has a board row ask for its size and mines (ui/customDialog.ts).
    *
    * The heading is not decoration — without it the home page ends in three bare
    * words with nothing saying what they select, which is the first thing a new
@@ -1664,6 +1674,16 @@ export class Menu {
       });
       row.append(btn);
     }
+    const custom = document.createElement("button");
+    custom.className = "difficulty-btn";
+    custom.dataset.key = "custom";
+    custom.textContent = "Custom";
+    custom.title = "Pick a board, then its size and its mines";
+    custom.addEventListener("click", () => {
+      this.settings.setCustom(true);
+      this.syncDifficultyRow();
+    });
+    row.append(custom);
     this.difficultyRowEl = row;
     this.syncDifficultyRow();
     wrap.append(heading, row);
@@ -1672,7 +1692,7 @@ export class Menu {
   }
 
   private syncDifficultyRow(): void {
-    const active = this.settings.difficulty;
+    const active = this.settings.custom ? "custom" : this.settings.difficulty;
     for (const b of this.difficultyRowEl?.querySelectorAll(".difficulty-btn") ?? []) {
       b.classList.toggle("active", (b as HTMLElement).dataset["key"] === active);
     }

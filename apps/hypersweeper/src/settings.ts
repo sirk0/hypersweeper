@@ -76,6 +76,10 @@ export interface Settings {
   scheme: SchemePref;
   /** A key in `screens.difficulties` — the board size the menu launches at. */
   difficulty: string;
+  /** Whether the menu's difficulty row is on Custom: a board row then asks for
+   * a size and a mine count first (ui/customDialog.ts). `difficulty` keeps the
+   * last ordinary choice, which is what a random board is still dealt at. */
+  custom: boolean;
   /** `null` follows the OS `prefers-reduced-motion` setting; a boolean is an
    * explicit override from the settings screen. */
   animations: boolean | null;
@@ -150,6 +154,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shape: DEFAULT_SHAPE,
   scheme: DEFAULT_SCHEME,
   difficulty: screens.defaultDifficulty,
+  custom: false,
   animations: null,
   sound: DEFAULT_SOUND,
   soundScale: DEFAULT_SCALE,
@@ -331,6 +336,8 @@ function parseRecord(rec: Record<string, unknown>): Settings {
       typeof rec["difficulty"] === "string" && hasDifficulty(rec["difficulty"])
         ? rec["difficulty"]
         : DEFAULT_SETTINGS.difficulty,
+    // Additive: a record from before custom boards lacks the key.
+    custom: typeof rec["custom"] === "boolean" ? rec["custom"] : DEFAULT_SETTINGS.custom,
     animations: typeof rec["animations"] === "boolean" ? rec["animations"] : null,
     // Same treatment: an unknown preset (or a `null` from a build that had no
     // sound) falls back rather than silencing the game by accident. `"off"` is
