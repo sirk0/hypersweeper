@@ -17,6 +17,8 @@ sounds as. The split is the point:
   holds the guards a stored record has to pass before it reaches the engine:
   `resolveSound` for the key, `clampVolume` for the level. A preset is shared,
   so a change there is heard in Rep-tiles too.
+- **`packages/sound/src/scales.ts`** — the scales a preset can be played in
+  (see "The scales" below).
 - **`packages/sound/src/figures.ts`** — the voices both games build from, each
   a pure function of a preset: `strikeVoice` (a tile struck — a cell opening
   here, a tile landing there — and, by ring, one grain of a cascade),
@@ -103,6 +105,32 @@ Two consequences worth knowing before touching the numbers:
 
 `flag.interval` is the one pitch left in semitones. A flag is a lone gesture
 rather than part of a chord, so its glide is free to leave the grid.
+
+### The scales
+
+Settings › Sound › **Scale** swaps the preset's collection for another: Blues,
+Whole tone, Augmented, Diminished, Hijaz, Rast (with quarter tones) and Seven
+equal. `inScale(preset, key)` replaces `grid` and `degrees` and leaves the rest
+of the preset alone, so every scale works with every preset, and the engine's
+`activePreset()` applies it before any `voicesFor` sees the preset. The
+default, `original`, returns the preset untouched. The choice is stored beside
+the preset (`soundScale`) and kept while sound is off. Rep-tiles does not offer
+it.
+
+Semitones and tritones are what these scales are *for*, so the "no two members
+clash" guarantee above holds for `original` only: a flood in Hijaz overlaps
+neighbouring notes, on purpose. What still has to blend is the shapes of one
+board, which ring at the same instant. So each scale carries its own spelling,
+found by searching for one that puts every measured shape set on thirds, fourths,
+fifths, sixths or octaves (a neutral third counts), close to Chime's pitches
+and no deeper than three octaves, Blocks' 52 Hz floor.
+`soundHarmony.test.ts` checks every scale against the measured boards, so a new
+scale is a row in the table plus a spelling that passes. Five equal steps to the
+octave was tried and left out: the search found no spelling for it that blends.
+
+`cascade.rise` is in degrees, so `inScale` stretches it to the new octave's
+length and a flood climbs as fast in eight notes as in five. Picking a scale
+plays it note by note (`scaleVoices`).
 
 ### Why it does not sound like a machine
 

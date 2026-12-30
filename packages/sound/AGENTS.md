@@ -9,13 +9,17 @@ Games import the index (`@tiling/sound`) alone.
   Arcade, Blocks), plain numbers the engine reads; `off` is the absence of
   one. Also the guards a stored record passes before it reaches the engine,
   `resolveSound` and `clampVolume`.
+- `src/scales.ts` — the scales a preset can be played in (Blues, Hijaz, …), each
+  a pitch collection and a spelling of shapes onto it; `inScale` applies one and
+  `original` leaves the preset alone. Only Hypersweeper offers them.
 - `src/figures.ts` — the voices a game's events are built from, each a pure
   function of a preset: `strikeVoice` (a tile struck, and by `ring` a grain
   of a cascade), `glideVoice` (a short glide up, or the same figure down),
-  `flourishVoices` (a finished board's rising run), and `swatchLevels`, a
+  `flourishVoices` (a finished board's rising run), `scaleVoices` (an octave of
+  the scale, for its picker), and `swatchLevels`, a
   preset's spectrum for a settings swatch.
 - `src/engine.ts` — the pitch helpers (`gridNote`, `noteFor`, `partialsFor`)
-  and the player: `setSoundPreset`, `setSoundVolume`, `unlockAudio` (the
+  and the player: `setSoundPreset`, `setSoundScale`, `setSoundVolume`, `unlockAudio` (the
   `AudioContext` is built on the first gesture, never before) and
   `playVoices(build)`, which does nothing while sound is off, the tab is
   hidden or there is no audio stack.

@@ -1921,6 +1921,11 @@ body {
   background: var(--accent);
 }
 
+/* A scale has up to nine bars where a preset has five. */
+.scale-swatch {
+  gap: 1px;
+}
+
 /* Off has no preset, so its bars come out at the floor height already; grey
    them too, so the row reads as silence rather than as a missing swatch. */
 .sound-swatch[data-sound="off"] .sound-swatch-bar {

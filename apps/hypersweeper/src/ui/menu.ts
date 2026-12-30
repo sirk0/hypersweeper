@@ -34,6 +34,7 @@ import {
 import {
   GEAR_ICON,
   renderAppIconPicker,
+  renderScalePicker,
   renderSchemePicker,
   renderShapePicker,
   renderSettings,
@@ -628,6 +629,7 @@ export class Menu {
       custom: this.settings.custom,
       animations: this.settings.animations,
       sound: this.settings.sound,
+      soundScale: this.settings.soundScale,
       volume: this.settings.volume,
       haptics: this.settings.haptics,
       holdToFlagMs: this.settings.holdToFlagMs,
@@ -684,6 +686,10 @@ export class Menu {
         this.settings.setSound(key);
         page();
       },
+      setSoundScale: (key) => {
+        this.settings.setSoundScale(key);
+        page();
+      },
       // No re-render: these arrive from a slider the player is still holding,
       // and rebuilding the page would pull it out from under them.
       setVolume: (level) => {
@@ -736,7 +742,21 @@ export class Menu {
     this.root.classList.add("settings-open");
     this.body.replaceChildren(
       this.backRow("Sound", () => this.showSettings()),
-      renderSoundPicker(host),
+      renderSoundPicker(host, () => this.showScalePicker()),
+    );
+  }
+
+  /** The scale page — a page below the sound page. */
+  private showScalePicker(): void {
+    this.go(() => this.renderScalePage());
+  }
+
+  private renderScalePage(): void {
+    const host = this.settingsPageHost(() => this.renderScalePage());
+    this.root.classList.add("settings-open");
+    this.body.replaceChildren(
+      this.backRow("Scale", () => this.showSoundPicker()),
+      renderScalePicker(host),
     );
   }
 

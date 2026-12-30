@@ -114,6 +114,24 @@ export function flourishVoices(preset: SoundPreset, pan: number): Voice[] {
   }));
 }
 
+/** One octave of the preset's collection, note by note from an octave below the
+ * root up to it — what a settings page plays when a scale is picked, since a
+ * scale is only recognised by hearing its steps in order. */
+export function scaleVoices(preset: SoundPreset): Voice[] {
+  const n = preset.grid.length;
+  return Array.from({ length: n + 1 }, (_, i) => ({
+    delay: i * 0.12,
+    freq: semitones(preset.rootHz, gridNote(preset, n - i)),
+    pan: 0,
+    duration: preset.open.duration,
+    attack: preset.open.attack,
+    gain: preset.open.gain,
+    partials: Math.min(preset.timbre.partialCap, 4),
+    noise: preset.noise,
+    noiseDecay: preset.strike,
+  }));
+}
+
 /** A preset's voice in miniature, for a settings swatch: the loudness of each
  * of its first `bars` partials, 0..1 — the spectrum the engine synthesises, so
  * the swatches differ exactly where the presets do (Chime's harmonics fall away
