@@ -73,7 +73,8 @@ export interface SoundPreset {
    * is a member — the shapes, the cascade's rise and the win flourish all
    * land on it — which is what keeps simultaneous voices consonant however
    * they are combined. All three are anhemitonic pentatonics: no semitone, no
-   * tritone, so no pair of members can clash. */
+   * tritone, so no pair of members can clash. A scale (scales.ts) replaces
+   * this and `degrees` together. */
   grid: readonly number[];
   /** Which degree of `grid` each side count takes, indexed by `sides - 3` for
    * 3..13 and clamped at both ends (a triangle at the root, the Spectre's

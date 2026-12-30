@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import presets from "@tiling/data/presets.json";
 import { buildBoard } from "../../src/modes/presets";
 import { cellSides } from "../../src/render/shapePalette";
-import { SOUND_PRESETS, type SoundPreset } from "@tiling/sound";
+import { inScale, SOUND_PRESETS, SOUND_SCALES, type SoundPreset } from "@tiling/sound";
 import { gridNote, noteFor, voicesFor, type CellSound } from "../../src/audio/sound";
 
 // What a board sounds like when several of its cells open at once. A move can
@@ -194,4 +194,34 @@ describe("the win flourish is a chord too", () => {
       }
     }
   });
+});
+
+// The player's scales (Settings › Sound › Scale) hold to a looser rule. They
+// have semitones and tritones, and a flood runs through them: that is what
+// they are chosen for. The shapes of one board still ring at the same instant,
+// so those must blend — with room for the neutral thirds and slightly wide
+// fourths of the microtonal ones, which no whole number of semitones names.
+describe("every scale keeps the shapes of a board in tune", () => {
+  /** How far apart two voices are, folded to 0 (an octave) .. 6 (a tritone). */
+  function folded(preset: SoundPreset, a: number, b: number): number {
+    const steps = Math.abs(Math.log2(noteFor(preset, a) / noteFor(preset, b)) * 12) % 12;
+    return Math.min(steps, 12 - steps);
+  }
+  const blends = (x: number): boolean => x < 0.01 || (x > 2.9 && x < 4.1) || (x > 4.8 && x < 5.2);
+
+  for (const scale of Object.keys(SOUND_SCALES)) {
+    it(scale, () => {
+      for (const [key, original] of Object.entries(SOUND_PRESETS)) {
+        const preset = inScale(original, scale);
+        for (const [name, sides] of SETS) {
+          for (const a of sides) {
+            for (const b of sides) {
+              const gap = folded(preset, a, b);
+              expect(blends(gap), `${key} ${name}: ${a}/${b} = ${gap}`).toBe(true);
+            }
+          }
+        }
+      }
+    });
+  }
 });

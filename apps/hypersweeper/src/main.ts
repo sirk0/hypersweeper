@@ -21,8 +21,10 @@ import { applyWebAppIcon, nativeAppIcon, setAppIcon, type AppIconKey } from "./a
 import {
   playSound,
   setSoundPreset,
+  setSoundScale,
   setSoundVolume,
   soundChoice,
+  soundScale,
   soundVolume,
   unlockAudio,
 } from "./audio/sound";
@@ -179,6 +181,7 @@ class App {
     this.paintTheme(); // before anything measures or paints
     applyWebAppIcon(this.settings.appIcon);
     setSoundPreset(this.settings.sound);
+    setSoundScale(this.settings.soundScale);
     setSoundVolume(this.settings.volume);
     setHapticsEnabled(this.settings.haptics);
     setAnalyticsEnabled(this.settings.analytics);
@@ -352,6 +355,9 @@ class App {
       get sound() {
         return app.settings.sound;
       },
+      get soundScale() {
+        return app.settings.soundScale;
+      },
       get volume() {
         return app.settings.volume;
       },
@@ -392,6 +398,7 @@ class App {
       setCustom: (on) => this.setCustom(on),
       setAnimations: (pref) => this.setAnimations(pref),
       setSound: (key) => this.setSound(key),
+      setSoundScale: (key) => this.setSoundScale(key),
       setVolume: (level) => this.setVolume(level),
       setHaptics: (on) => this.setHaptics(on),
       setHoldToFlag: (ms) => this.setHoldToFlag(ms),
@@ -491,6 +498,14 @@ class App {
     setSoundPreset(key);
   }
 
+  /** Pick the scale the preset is played in. Heard on the next event, like the
+   * preset itself. */
+  private setSoundScale(key: string): void {
+    this.settings = { ...this.settings, soundScale: key };
+    saveSettings(this.settings);
+    setSoundScale(key);
+  }
+
   /** Set how loud the game plays. Like the preset, this reaches the graph
    * already running, so the slider is audible while it is dragged; unlike it,
    * the engine has usually been told already (the slider feeds it live) and
@@ -585,6 +600,7 @@ class App {
     this.paintTheme();
     applyWebAppIcon(this.settings.appIcon);
     setSoundPreset(settings.sound);
+    setSoundScale(settings.soundScale);
     setSoundVolume(settings.volume);
     setHapticsEnabled(settings.haptics);
     setAnalyticsEnabled(settings.analytics);
@@ -1486,6 +1502,7 @@ class App {
           dealtAtRandom: s ? this.dealtAtRandom : false,
           cellStyle: s?.cellStyle ?? boardStyleKey(this.settings.shape, this.settings.theme),
           sound: soundChoice(),
+          soundScale: soundScale(),
           volume: soundVolume(),
           glow: s?.mesh.markerGlowLevel?.() ?? null,
         };

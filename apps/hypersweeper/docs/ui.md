@@ -949,7 +949,9 @@ level rather than a character, so turning it down keeps the preset, and it is
 left off the page entirely under `off`, where there is nothing to set. It sits
 in the *same* list as the presets — `.menu-body` is a gapless flex column, so a
 second `<ul>` would butt straight against the first. The settings row above
-reports both ("Chime · 60%").
+reports both ("Chime · 60%"). Between the presets and the volume, a **Scale**
+row opens a page of its own with the scales the preset can be played in; it too
+is left off under `off`.
 
 **Hold to flag.** How long a press has to be held on a touch screen before it
 plants a flag — a slider under Behaviour, `src/input/hold.ts` for the range

@@ -7,6 +7,7 @@ import {
   soundPreset,
   type SoundPreset,
 } from "./presets";
+import { DEFAULT_SCALE, inScale, resolveScale } from "./scales";
 
 // The synthesiser every game shares. Two halves, deliberately kept apart:
 //
@@ -100,6 +101,7 @@ export function partialsFor(preset: SoundPreset, sides: number): number {
 // -- the player ---------------------------------------------------------------
 
 let choice: string = DEFAULT_SOUND;
+let scale: string = DEFAULT_SCALE;
 /** The ceiling every voice is scaled by (a game's volume setting), 0..1. The
  * presets' own gains are the *balance* between a game's sounds — a flag
  * against a cascade — and this is how loud that whole balance plays, so it
@@ -120,6 +122,17 @@ const waveCache = new Map<string, PeriodicWave>();
 export function setSoundPreset(key: string | null | undefined): void {
   choice = resolveSound(key);
   rampMaster();
+}
+
+/** Choose the scale the preset is played in (a key in SOUND_SCALES, or
+ * `original` for the preset's own notes). Validated here, like the preset. */
+export function setSoundScale(key: string | null | undefined): void {
+  scale = resolveScale(key);
+}
+
+/** The scale in force — what a settings page ticks. */
+export function soundScale(): string {
+  return scale;
 }
 
 /** Set the ceiling every sound plays at, 0..1. Clamped here, so a stored
@@ -157,9 +170,10 @@ export function soundChoice(): string {
   return choice;
 }
 
-/** The preset in force, or `null` when sound is off. */
+/** The preset in force, in the scale in force, or `null` when sound is off. */
 export function activePreset(): SoundPreset | null {
-  return soundPreset(choice);
+  const preset = soundPreset(choice);
+  return preset && inScale(preset, scale);
 }
 
 /** Whether anything would be heard. Call sites check this before doing the

@@ -395,6 +395,7 @@ describe("every grain is playable", () => {
     { kind: "unlock", count: 6 },
     { kind: "scroll", direction: -1 },
     { kind: "preview" },
+    { kind: "scale" },
   ] as const;
 
   it("emits finite, positive, audible numbers for every event and preset", () => {
