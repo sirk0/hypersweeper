@@ -1,6 +1,7 @@
 import type { GameStats } from "./analyticsEvent";
 import { playSound, soundEnabled, type CellSound } from "./audio/sound";
 import { surfaceOf } from "./modes/catalog";
+import type { CustomSetup } from "./modes/custom";
 import { buildBoard, presetMineCount } from "./modes/presets";
 import {
   invertCycle,
@@ -108,9 +109,9 @@ export class GameSession {
    * `share.ts` — so it is carried here rather than only in the address bar. */
   readonly seed: number | null;
 
-  /** The player's own mine count, on a custom board (modes/custom.ts); `null`
-   * on a preset's. Its wins are filed nowhere. */
-  readonly customMines: number | null;
+  /** The player's own size and mine count, on a custom board
+   * (modes/custom.ts); `null` on a preset. Its wins are filed nowhere. */
+  readonly custom: CustomSetup | null;
 
   private exploded: CellId | null = null;
   private startedAt: number | null = null;
@@ -168,8 +169,8 @@ export class GameSession {
     opts: {
       seed?: number;
       minePositions?: CellId[];
-      /** A custom mine count, already checked by `customMineCount`. */
-      mineCount?: number;
+      /** A custom board, already checked by `customSetup`. */
+      custom?: CustomSetup;
       cellStyle?: string;
       finish?: Finish;
       panOf?: (geomCell: CellId) => number | null;
@@ -178,13 +179,13 @@ export class GameSession {
   ) {
     this.mode = mode;
     this.difficulty = difficulty;
-    this.customMines = opts.mineCount ?? null;
+    this.custom = opts.custom ?? null;
     // The seed picks the *window* as well as the mines: on the aperiodic
     // substitution boards a re-deal is played somewhere else in the tiling —
     // one of the windows measured to play like the calibrated board
     // (modes/presets.ts `windowFor`) — and a share link, which carries the
     // seed, reopens the one it names. Every other mode ignores it.
-    this.board = buildBoard(mode, difficulty, opts.seed ?? 0);
+    this.board = buildBoard(mode, difficulty, opts.seed ?? 0, this.custom?.size);
     // The cell style is baked into the mesh: a profile's loop count fixes the
     // vertex count per cell, so it is chosen here, once, and a change takes
     // effect on the next board (it can only be changed from the menu, where no
@@ -204,7 +205,7 @@ export class GameSession {
     this.seed = opts.minePositions ? null : (opts.seed ?? null);
     const rng: Rng | undefined = opts.seed !== undefined ? mulberry32(opts.seed >>> 0) : undefined;
     this.game = new Game(this.board.adjacency, {
-      mineCount: this.customMines ?? presetMineCount(mode, difficulty),
+      mineCount: this.custom?.mines ?? presetMineCount(mode, difficulty),
       ...(opts.minePositions ? { minePositions: opts.minePositions } : {}),
       ...(rng ? { rng } : {}),
     });

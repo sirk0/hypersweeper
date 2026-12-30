@@ -28,6 +28,7 @@ describe("shareUrlFor", () => {
       mode: "kleintriakis",
       difficulty: "easy",
       seed: 42,
+      size: null,
       mines: null,
     });
   });

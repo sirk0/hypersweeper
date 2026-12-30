@@ -28,18 +28,19 @@ test("a board opens with the size and mines chosen, and remembers them", async (
   const dialog = page.locator('[data-dialog="custom"]');
   await expect(dialog).toContainText("81 tiles");
   await expect(dialog).toContainText("standard Easy board");
-  await dialog.locator('[data-size="medium"]').click();
-  await expect(dialog).toContainText("256 tiles");
-  await expect(dialog.locator("input")).toHaveValue("40");
-  await dialog.locator("input").fill("60");
-  await dialog.locator('[data-step="1"]').click();
-  await expect(dialog).toContainText("61 · 24%");
+  await dialog.locator('[data-custom="width"]').fill("20");
+  await dialog.locator('[data-custom="height"]').fill("12");
+  await expect(dialog).toContainText("12 · 240 tiles");
+  await dialog.locator('[data-custom="mines"]').fill("60");
+  await dialog.locator('[data-step="mines1"]').click();
+  await expect(dialog).toContainText("61 · 25%");
   await dialog.locator('[data-action="play"]').click();
 
   await expect(dialog).toHaveCount(0);
   const state = () => page.evaluate(() => (window as unknown as Win).__ms.state());
-  expect(await state()).toMatchObject({ difficulty: "medium", cellCount: 256, minesRemaining: 61 });
+  expect(await state()).toMatchObject({ difficulty: "medium", cellCount: 240, minesRemaining: 61 });
   expect(page.url()).toContain("difficulty=medium");
+  expect(page.url()).toContain("size=20x12");
   expect(page.url()).toContain("mines=61");
 
   // The smiley re-deals the same setup, and a reload reopens the link's board.
@@ -53,9 +54,20 @@ test("a board opens with the size and mines chosen, and remembers them", async (
   await page.waitForFunction(ready);
   await expect(page.locator(".difficulty-btn.active")).toHaveAttribute("data-key", "custom");
   await page.locator('.menu-body [data-mode="square"]').first().click();
-  await expect(dialog).toContainText("61 · 24%");
+  await expect(dialog).toContainText("61 · 25%");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+});
+
+test("a tiling's size steps through the ones measured for it", async ({ page }) => {
+  await page.goto("/?mode=basketweave&difficulty=easy&size=338&mines=50");
+  await page.waitForFunction(ready);
+  const state = () => page.evaluate(() => (window as unknown as Win).__ms.state());
+  expect(await state()).toMatchObject({ cellCount: 338, minesRemaining: 50, difficulty: "hard" });
+
+  // The smiley keeps the size too.
+  await page.locator(".hud-smiley").click();
+  expect((await state()).cellCount).toBe(338);
 });
 
 test("a custom win files no time and unlocks nothing", async ({ page }) => {

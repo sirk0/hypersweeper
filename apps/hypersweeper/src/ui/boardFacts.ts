@@ -529,7 +529,7 @@ export function boardFacts(
   const level = hasDifficulty(difficulty) ? difficultySpec(difficulty).label : difficulty;
   return {
     name: fullModeLabel(mode),
-    difficulty: custom ? `Custom · ${level} size` : level,
+    difficulty: custom ? "Custom" : level,
     family: familyOf(mode),
     // The name already carries the tiling wherever there is one to carry; the
     // row exists for the shaped boards, whose name ("Hexagonal hexagon") does

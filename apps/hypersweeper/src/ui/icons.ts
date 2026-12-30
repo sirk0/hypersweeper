@@ -2658,19 +2658,23 @@ export function cachedLevelPreview(mode: string, difficulty: string): Preview | 
 
 /** The card for `mode` at `difficulty`: its real board, built fresh
  * (`presetBoard`, which leaves the game's restart cache alone) and drawn whole. */
-export function levelPreview(mode: string, difficulty: string): Preview {
-  const key = `${mode}|${difficulty}`;
+export function levelPreview(
+  mode: string,
+  difficulty: string,
+  size: string | null = null,
+): Preview {
+  const key = `${mode}|${size ?? difficulty}`;
   let preview = levelCache.get(key);
   if (preview === undefined) {
-    preview = muted(() => buildLevel(mode, difficulty));
+    preview = muted(() => buildLevel(mode, difficulty, size));
     levelCache.set(key, preview);
     if (levelCache.size > LEVEL_KEEP) levelCache.delete(levelCache.keys().next().value!);
   }
   return preview;
 }
 
-function buildLevel(mode: string, difficulty: string): Preview {
-  const board = presetBoard(mode, difficulty);
+function buildLevel(mode: string, difficulty: string, size: string | null): Preview {
+  const board = presetBoard(mode, difficulty, size);
   if (isBoard3D(board)) {
     // Seen as its row icon is, from the surface's view for a wrapped tiling
     // (a torus of triangles turns like the torus), and painted the same way.

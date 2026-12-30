@@ -40,6 +40,10 @@ twice.
   **measured**, not exported: `scripts/difficulty/windows.py` writes it, it
   costs solver time no CI job should spend, and `data-sync` therefore does
   not regenerate it.
+- `data/sizes.json` — the sizes a custom board can have in the TypeScript app,
+  and the presets' cell counts. Also measured: `scripts/difficulty/sizes.py`
+  writes it with `resize.py`'s own search. Re-run it with `--only <mode>` for a
+  new board or a preset whose window moved; `custom.test.ts` fails until then.
 
 - `data/distortion.json` — the wrapped boards whose cells their surface draws
   too far out of shape, per difficulty, with what was measured (cell shape

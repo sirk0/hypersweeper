@@ -432,22 +432,35 @@ neither of them individually.
 ## Custom boards
 
 **Custom** is the fourth pill of the difficulty row. While it is on, a row that
-names a board opens a window first (`src/ui/customDialog.ts`): the board's size,
-which is one of its three presets, and its mine count, from 1 to 40% of the
-tiles. The window opens on the setup last played on that board (`ms:custom`,
-`src/modes/custom.ts`), or on the difficulty the row was at.
+names a board opens a window first (`src/ui/customDialog.ts`): the board's size
+and its mine count, from 1 to 40% of the tiles, with a preview. It opens on the
+setup last played on that board (`ms:custom`, `src/modes/custom.ts`), or on the
+difficulty the row was at.
 
+- **The sizes are measured, not invented**: the three presets and the windows
+  `scripts/difficulty/sizes.py` found between and beyond them, 24 to about 1000
+  tiles, in `data/sizes.json`. Each passed the bars a preset's window does. Re-run
+  it with `--only <mode>` when a board is added or its presets move;
+  `custom.test.ts` builds every size and fails on a stale one. A board whose
+  size cannot move has its presets alone. Classic takes any width and height
+  from 5 to 32 instead.
+- **The mine count a size opens on is interpolated** from the density of the
+  presets either side (`standardMines`), and changing the size keeps the board
+  about as dense. It is a start for the slider, not a calibration.
 - **`settings.custom` is a flag beside `settings.difficulty`, not a fourth
   value of it.** `difficulty` keeps the last ordinary choice, so a random board,
   a card's preview and the distortion marks have a preset to read.
-- **A preset's own mine count is not custom.** The board is then the preset:
-  the same link, and its win counts. Any other count makes
-  `GameSession.customMines` non-null, and a win goes to neither the best times
-  nor the achievements nor Game Center. The metrics report it under the
-  difficulty `custom`, so it cannot bend a preset's win rate.
-- **The link carries `mines`** beside the preset's `difficulty`. A count the
-  board cannot take is dropped, and an older build ignores it; both open the
-  preset.
+- **A setup equal to a preset is not custom.** The board is then the preset:
+  the same link, and its win counts. Anything else makes `GameSession.custom`
+  non-null, and a win goes to neither the best times nor the achievements nor
+  Game Center. The metrics report it under the difficulty `custom`, so it cannot
+  bend a preset's win rate.
+- **The link carries `size` and `mines`** beside `difficulty`, which is then the
+  nearest preset. `size` is the cell count, or `<width>x<height>` on Classic, and
+  is left out at a preset's size. If the board cannot take either value, both
+  are dropped, and an older build ignores them; that opens the preset.
+- An aperiodic board at a custom size is always the centred window: only the
+  presets' windows are measured.
 - The smiley re-deals the same setup. The die deals an ordinary board.
 
 The phone home page's row to the whole catalogue is **All boards**. It was
@@ -486,8 +499,8 @@ the others:
 - an unknown `difficulty` still launches the board, at the stored one;
 - a `seed` is used only when it is a safe integer, since `mulberry32` does
   `seed >>> 0` and a fraction or infinity would not reproduce the sharer's board;
-- a `mines` count is used only when it is a whole number from 1 that the board
-  can take (see "Custom boards");
+- `size` and `mines` are used only when the board can take both (see "Custom
+  boards");
 - unknown parameters are ignored, so tracking/campaign query strings are
   harmless.
 
